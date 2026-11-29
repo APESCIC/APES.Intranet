@@ -3,9 +3,27 @@
 namespace Modules\Agreements\Models;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $type
+ * @property string $status
+ * @property string $title
+ * @property int|null $template_version_id
+ * @property Carbon|null $starts_on
+ * @property Carbon|null $ends_on
+ * @property Carbon|null $signed_at
+ * @property string|null $signed_pdf_path
+ * @property string|null $signature_path
+ * @property string|null $content_hash
+ * @property string|null $version_label
+ * @property string|null $signed_ip
+ * @property string|null $signed_user_agent
+ */
 class Agreement extends Model
 {
     public const STATUS_DRAFT = 'draft';
