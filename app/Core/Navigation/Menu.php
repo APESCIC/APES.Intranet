@@ -52,9 +52,6 @@ final class Menu
                 NavItem::route('access-guide', 'Who can see what', 'key-round', AccessMatrix::INTRANET_ACCESS, 'access-guide'),
                 NavItem::route('change-log', 'Change log', 'history', AccessMatrix::INTRANET_ACCESS, 'change-log.index', 'change-log.*'),
             ], icon: 'life-buoy'),
-            new NavGroup('hr-legal', 'Support extras', [
-                NavItem::soon('agreements', 'Agreements', 'file-pen', AccessMatrix::LEGAL_ACCESS),
-            ], foldInto: 'support'),
         ];
     }
 

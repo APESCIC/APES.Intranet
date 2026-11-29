@@ -43,8 +43,13 @@
         "items": [
             "access-guide",
             "change-log",
-            "agreements",
-            "help-desk"
+            "help-desk",
+            "agreements-register",
+            "agreements-send",
+            "agreements-mine",
+            "legal-register",
+            "agreement-templates",
+            "official-policies"
         ]
     },
     {

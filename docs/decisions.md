@@ -68,11 +68,13 @@ Do not change any of them without her approval. Terms are explained in the
   [web-push-notifications.md](dpia/web-push-notifications.md) (not complete).
 - Chat stays in Teams. The intranet only links to it.
 - HR at full scope, including appraisals and recognition.
-- Agreements: register, templates, versions, renewals, and e-signing via
-  DocuSeal on Cloudron (free open-source edition). Send links and email, and
-  file the signed PDF and audit log in SharePoint. DocuSeal Pro is an
-  optional later upgrade, not part of the first release.
-- Files stay in SharePoint.
+- Agreements: register, templates, versions, renewals, and built-in
+  e-signing inside the intranet (authenticated members; signature pad;
+  Dompdf PDF). Send notification and email links into the app, and store
+  the signed PDF and audit evidence privately on the Cloudron server under
+  `/app/data`.
+- Official policy files and signed agreements are stored on the Cloudron
+  server, not as a SharePoint record copy.
 
 ## Hosting
 
@@ -103,6 +105,10 @@ Do not change any of them without her approval. Terms are explained in the
   answer to `Back up, then <change> (Recommended)` first. Every change starts
   with a Cloudron backup. Never print `.env` values, `APP_KEY` or addon
   credentials. How to deploy: [deploy/cloudron.md](deploy/cloudron.md).
+- Decided 22 November 2026 (#403): Cloudron deploys ship only via GitHub
+  Actions (`deploy-cloudron.yml`). Local `deploy.ps1` is retired. The release
+  stamps `VERSION` with the full tag `vX.Y.Z` at build time; that file is not
+  committed.
 
 ## Local development
 
@@ -193,7 +199,7 @@ v0.3.12 platform releases). Open, in this order:
    [learning/standards.md](learning/standards.md). Moodle stays live and
    untouched until a later, separately approved decision.
 3. **v0.7.0 Agreements and legal.** Agreements register, templates, versions,
-   renewals, and DocuSeal e-signing.
+   renewals, and built-in e-signing.
 4. **v0.8.0 Hiring and integrations.** Hiring, and links to the LMS, MyAPES
    and the other APES systems.
 5. **v1.0.0 Launch.** Go-live checks (below) and owner sign-off.
@@ -222,8 +228,10 @@ Decided on 12 November 2026 (#271).
 - Agents never hand a document off to SharePoint, and never ask anyone to
   file one there.
 - Neither repository ever holds secrets or personal data.
-- The intranet's own content files (policy files, signed agreements) still
-  live in SharePoint, as in [Features](#features).
+- Official policy files and signed agreements live on the Cloudron server,
+  under `/app/data`, as in [Features](#features). They are not a SharePoint
+  record copy. Disk encryption of this Linode was confirmed by Bambie on
+  12 November 2026, Europe/London.
 
 ## Data
 

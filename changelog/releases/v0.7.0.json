@@ -1,0 +1,45 @@
+{
+    "version": "v0.7.0",
+    "released_at": "2026-11-29",
+    "title": "Agreements and legal",
+    "summary": "Legal and Admin can manage member agreements and organisational contracts on the intranet, send agreements for built-in signing, and keep official policy files on the private server store. Members can review and sign their own agreements while signed in.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "Agreements register for Legal and Admin, with filters, CSV export and links to signed PDFs.",
+            "My agreements for every signed-in member, including a Sign now link when a signature is needed.",
+            "Send for signing: Legal picks a member and a frozen template version; the member gets an intranet notification and signs with a drawing pad or typed name.",
+            "Agreement templates with version history so new wording does not change agreements already signed.",
+            "Legal register for organisational contracts, MOUs and data-sharing agreements, with expiry reminders to the owner.",
+            "Renewal reminders 30 days before an agreement ends, and an Expired flag on the register.",
+            "Official policy file upload, index and download on the private store, with virus scanning before a file is kept.",
+            "Configurable retention and a daily tidy-up for old policy files and signed artefacts."
+        ],
+        "changed": [
+            "Agreements live on the Cloudron private store instead of SharePoint; signing is built into the intranet (no DocuSeal)."
+        ],
+        "security": [
+            "Signed PDFs and audit evidence are only downloadable by authorised roles.",
+            "Official uploads are scanned before they are kept; known bad test files are rejected and the outcome is audited."
+        ]
+    },
+    "internal_notes": [
+        "Epic #56. Issues #281, #58, #63, #59, #62, #60, #61, #277, #279, #278. #57 closed not planned (DocuSeal). Do not store real official documents on live until private .github-private #17 and #18 are done or accepted."
+    ],
+    "module_versions": {
+        "core": "v0.7.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}
