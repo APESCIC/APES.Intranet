@@ -52,6 +52,15 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                     'agreements.legal.*',
                     'agreements',
                 ),
+                NavItem::route(
+                    'agreement-templates',
+                    'Agreement templates',
+                    'file-pen',
+                    AccessMatrix::LEGAL_ACCESS,
+                    'agreements.templates.index',
+                    'agreements.templates.*',
+                    'agreements',
+                ),
             ], icon: 'file-pen', foldInto: 'support'),
         ];
     }
