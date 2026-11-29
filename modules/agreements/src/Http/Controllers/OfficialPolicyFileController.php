@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Modules\Agreements\Models\OfficialPolicyFile;
+use Modules\Agreements\VirusScan\VirusScanner;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class OfficialPolicyFileController
@@ -30,7 +31,7 @@ final class OfficialPolicyFileController
         ]);
     }
 
-    public function store(Request $request, AuditLogger $audit): RedirectResponse
+    public function store(Request $request, AuditLogger $audit, VirusScanner $scanner): RedirectResponse
     {
         abort_unless($request->user()?->can(AccessMatrix::LEGAL_ACCESS), 403);
 
@@ -40,6 +41,23 @@ final class OfficialPolicyFileController
         ]);
 
         $upload = $data['file'];
+        $contents = (string) $upload->get();
+        $scan = $scanner->scan($contents, $upload->getClientOriginalName());
+
+        $audit->record('agreements.policy_virus_scan', null, [
+            'filename' => $upload->getClientOriginalName(),
+            'title' => $data['title'],
+            'status' => $scan->status,
+            'engine' => $scan->engine,
+            'detail' => $scan->detail,
+        ]);
+
+        if ($scan->shouldReject((bool) config('agreements.virus_scan_required'))) {
+            return redirect()
+                ->route('agreements.policies.index')
+                ->withErrors(['file' => 'Upload rejected: '.$scan->detail]);
+        }
+
         $disk = (string) config('agreements.uploads.disk');
         $slug = Str::slug($data['title']);
         $baseSlug = $slug !== '' ? $slug : 'policy';
@@ -51,8 +69,7 @@ final class OfficialPolicyFileController
         }
 
         $path = 'agreements/policies/'.$slug.'-'.Str::random(8).'.'.$upload->getClientOriginalExtension();
-        $contents = file_get_contents($upload->getRealPath());
-        Storage::disk($disk)->put($path, $contents === false ? '' : $contents);
+        Storage::disk($disk)->put($path, $contents);
 
         $file = OfficialPolicyFile::query()->create([
             'title' => $data['title'],
@@ -61,13 +78,14 @@ final class OfficialPolicyFileController
             'disk_path' => $path,
             'mime_type' => $upload->getClientMimeType(),
             'size_bytes' => $upload->getSize() ?: 0,
-            'checksum_sha256' => hash_file('sha256', $upload->getRealPath()) ?: null,
+            'checksum_sha256' => hash('sha256', $contents),
             'uploaded_by_id' => $request->user()->id,
         ]);
 
         $audit->record('agreements.policy_uploaded', $file, [
             'title' => $file->title,
             'disk_path' => $file->disk_path,
+            'virus_scan' => $scan->detail,
         ]);
 
         return redirect()
