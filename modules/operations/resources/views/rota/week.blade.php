@@ -8,7 +8,7 @@
         </p>
     @endif
 
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <div class="mb-6 flex flex-wrap items-center gap-3" data-rota-week-actions>
         <form method="post" action="{{ route('operations.rota.weeks.publish', $week) }}">
             @csrf
             <button type="submit" class="sg-btn sg-btn-primary sg-btn-sm">{{ $week->isPublished() ? 'Publish changes and email members' : 'Publish and email members' }}</button>
@@ -17,6 +17,8 @@
             @csrf
             <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy to next week</button>
         </form>
+        <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-print onclick="window.print()">Print week</button>
+        <a class="sg-btn sg-btn-secondary sg-btn-sm" href="{{ route('operations.rota.weeks.export', $week) }}" data-rota-export>Download CSV</a>
         @if ($week->isPublished())
             <span class="sg-badge sg-badge--ok">Published {{ $week->published_at?->format('j M H:i') }}</span>
         @endif
@@ -29,6 +31,42 @@
             </p>
         @enderror
     </div>
+
+    <style>
+        @media print {
+            header, footer, nav, [data-rota-week-actions], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .sg-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            [data-rota-grid] {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            [data-rota-grid] th,
+            [data-rota-grid] td {
+                border: 1px solid #ccc;
+                padding: 0.35rem;
+                vertical-align: top;
+            }
+            [data-rota-grid] button {
+                border: none !important;
+                background: transparent !important;
+                padding: 0.15rem 0 !important;
+                color: #000 !important;
+            }
+            .sticky {
+                position: static !important;
+            }
+        }
+    </style>
 
     <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading">
         <h2 id="week-grid-heading" class="mb-3 font-serif text-xl font-semibold">Week grid</h2>
