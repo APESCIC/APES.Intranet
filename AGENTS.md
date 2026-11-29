@@ -125,6 +125,7 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 - Ask before `demo:reset`, installing any system tool, or ad-hoc migrations outside `scripts\preview.ps1` / `scripts\herd-setup.ps1` (those already run pending migrations locally).
 - Do not rename or delete milestones or labels; do not change DNS or Cloudflare.
 - Docs live in this repo; anything that must not be public goes in `APESCIC/.github-private` `docs/apes-intranet/`. Never hand a document off to SharePoint.
+- Official policy files and signed agreements are stored privately on the Cloudron server under `/app/data`, not as a SharePoint record copy. Never place them in a public web root, and never put real agreement files in this repository.
 - Free GitHub features only. Security reviews use tests and the `review-security` skill, never Aikido.
 
 ## Decisions and gotchas

@@ -6,7 +6,10 @@ out, timesheets, tasks, checklists, forms, the help desk and the handbook, with
 HR, training, agreements and hiring to come.
 
 It is a Laravel app, live at <https://intranet.apes.org.uk> on Cloudron.
-Sign-in is through Cloudron.
+Sign-in is through Cloudron. The live app runs on Cloudron on Akamai
+Connected Cloud (Linode) in London. Official policy files and signed
+agreements are stored privately on that server. Disk encryption was
+confirmed by Bambie on 12 November 2026.
 
 ## Quick start
 
