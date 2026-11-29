@@ -39,6 +39,8 @@ class ShiftTemplateController
             'weekdays.*' => ['integer', 'between:1,7'],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'different:starts_at'],
+            'colour' => ['nullable', 'string', 'max:32', 'regex:/^#([0-9A-Fa-f]{6})$/'],
+            'break_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
         ]);
 
         $site = Site::query()->findOrFail($data['site_id']);
@@ -52,6 +54,8 @@ class ShiftTemplateController
                 'weekday' => (int) $weekday,
                 'starts_at' => $data['starts_at'],
                 'ends_at' => $data['ends_at'],
+                'colour' => $data['colour'] ?? null,
+                'break_minutes' => $data['break_minutes'] ?? null,
                 'active' => true,
             ]);
             $audit->record('operations.shift_template_created', $template, ['site_id' => $site->id]);
@@ -71,9 +75,19 @@ class ShiftTemplateController
             'weekday' => ['required', 'integer', 'between:1,7'],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'different:starts_at'],
+            'colour' => ['nullable', 'string', 'max:32', 'regex:/^#([0-9A-Fa-f]{6})$/'],
+            'break_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
         ]);
 
-        $template->update($data);
+        $template->update([
+            'name' => $data['name'],
+            'role' => $data['role'],
+            'weekday' => $data['weekday'],
+            'starts_at' => $data['starts_at'],
+            'ends_at' => $data['ends_at'],
+            'colour' => $data['colour'] ?? null,
+            'break_minutes' => $data['break_minutes'] ?? null,
+        ]);
         $audit->record('operations.shift_template_updated', $template, ['site_id' => $template->site_id]);
 
         return back()->with('status', 'Shift template updated. New draft weeks and cell adds use the new times.');

@@ -220,6 +220,52 @@ it('shows hours totals per person and day matching the shifts on the week', func
         ->toContain('data-rota-row-total="open">3h');
 });
 
+it('shows template colour on the grid, copies a day, and subtracts unpaid breaks from totals', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $staff = Operations::member(RoleName::Staff, ['name' => 'Colour Keeper']);
+    $weekStart = CarbonImmutable::parse('2026-11-16');
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, $weekStart);
+    $template = ShiftTemplate::query()->create([
+        'site_id' => $this->site->id,
+        'name' => 'Coloured feed',
+        'role' => 'Animal care',
+        'weekday' => 1,
+        'starts_at' => '09:00',
+        'ends_at' => '17:00',
+        'colour' => '#112233',
+        'break_minutes' => 30,
+        'active' => true,
+    ]);
+
+    $this->actingAs($supervisor)->post(route('operations.rota.weeks.shifts.store', $week), [
+        'shift_template_id' => $template->id,
+        'day' => '2026-11-16',
+        'user_id' => $staff->id,
+    ])->assertRedirect();
+
+    $shift = $week->shifts()->where('shift_template_id', $template->id)->firstOrFail();
+
+    $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week))
+        ->assertOk()
+        ->assertSee('data-template-colour="#112233"', false)
+        ->assertSee('data-rota-row-total="user:'.$staff->id.'">7.5h', false)
+        ->assertSee('data-rota-day-total="2026-11-16">7.5h', false);
+
+    $this->actingAs($supervisor)->post(route('operations.rota.weeks.copy-day', $week), [
+        'from_day' => '2026-11-16',
+        'to_day' => '2026-11-17',
+    ])->assertRedirect()->assertSessionHas('status');
+
+    expect($week->shifts()->whereDate('starts_at', '2026-11-17')->count())->toBe(1)
+        ->and($week->shifts()->whereDate('starts_at', '2026-11-17')->first()->role)->toBe('Animal care')
+        ->and($week->shifts()->whereDate('starts_at', '2026-11-17')->first()->user_id)->toBe($staff->id)
+        ->and($shift->fresh()->exists)->toBeTrue();
+
+    $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week))
+        ->assertOk()
+        ->assertDontSee('No 20-minute break planned for a shift longer than 6 hours');
+});
+
 it('warns on UK Working Time rest risks without blocking assignment', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
     $staff = Operations::member(RoleName::Staff, ['name' => 'Wtr Keeper']);
