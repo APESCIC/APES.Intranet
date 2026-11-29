@@ -41,7 +41,8 @@
             "Modules\\Operations\\": "modules/operations/src/",
             "Modules\\Helpdesk\\": "modules/helpdesk/src/",
             "Modules\\Hr\\": "modules/hr/src/",
-            "Modules\\Learning\\": "modules/learning/src/"
+            "Modules\\Learning\\": "modules/learning/src/",
+            "Modules\\Agreements\\": "modules/agreements/src/"
         }
     },
     "autoload-dev": {

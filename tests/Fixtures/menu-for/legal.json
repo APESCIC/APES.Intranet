@@ -43,8 +43,9 @@
         "items": [
             "access-guide",
             "change-log",
-            "agreements",
-            "help-desk"
+            "help-desk",
+            "agreements-register",
+            "agreements-mine"
         ]
     },
     {

@@ -1,0 +1,49 @@
+<?php
+
+namespace Modules\Agreements\Navigation;
+
+use App\Core\Access\AccessMatrix;
+use App\Core\Modules\BelongsToModule;
+use App\Core\Navigation\MenuContributor;
+use App\Core\Navigation\MenuMode;
+use App\Core\Navigation\NavGroup;
+use App\Core\Navigation\NavItem;
+use App\Models\User;
+
+final class AgreementsMenuContributor implements BelongsToModule, MenuContributor
+{
+    public function moduleSlug(): string
+    {
+        return 'agreements';
+    }
+
+    public function groups(User $user, MenuMode $mode): array
+    {
+        if ($mode === MenuMode::Admin) {
+            return [];
+        }
+
+        return [
+            new NavGroup('agreements', 'Agreements', [
+                NavItem::route(
+                    'agreements-register',
+                    'Agreements register',
+                    'file-pen',
+                    AccessMatrix::LEGAL_ACCESS,
+                    'agreements.register.index',
+                    'agreements.register.*',
+                    'agreements',
+                ),
+                NavItem::route(
+                    'agreements-mine',
+                    'My agreements',
+                    'file-check',
+                    AccessMatrix::INTRANET_ACCESS,
+                    'agreements.mine',
+                    'agreements.mine',
+                    'agreements',
+                ),
+            ], icon: 'file-pen', foldInto: 'support'),
+        ];
+    }
+}

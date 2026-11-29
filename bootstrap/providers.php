@@ -2,6 +2,7 @@
 
 use App\Core\CoreServiceProvider;
 use App\Providers\AppServiceProvider;
+use Modules\Agreements\AgreementsServiceProvider;
 use Modules\Communications\CommunicationsServiceProvider;
 use Modules\Helpdesk\HelpdeskServiceProvider;
 use Modules\Hr\HrServiceProvider;
@@ -20,4 +21,5 @@ return [
     HelpdeskServiceProvider::class,
     HrServiceProvider::class,
     LearningServiceProvider::class,
+    AgreementsServiceProvider::class,
 ];
