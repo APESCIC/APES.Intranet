@@ -28,6 +28,8 @@ it('lists module schedules with the same cadence as before the move', function (
     'operations missed checklists' => ['operations:alert-missed-checklists', '*/5 * * * *'],
     'HR identity checks' => ['hr:remind-identity-check-expiry', '15 9 * * *'],
     'learning certificates' => ['learning:remind-certificate-expiry', '30 9 * * *'],
+    'agreements legal expiry' => ['agreements:remind-legal-expiry', '20 9 * * *'],
+    'agreements member expiry' => ['agreements:remind-expiry', '25 9 * * *'],
 ]);
 
 it('keeps core schedules in routes/console.php only', function () {
