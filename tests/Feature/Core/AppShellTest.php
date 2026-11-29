@@ -65,21 +65,21 @@ it('shows menu items only to roles with their permission', function (RoleName $r
         expect($keys)->not->toContain($key);
     }
 })->with([
-    'staff' => [RoleName::Staff, [], ['hr-records', 'agreements', 'roles', 'audit']],
-    'volunteer' => [RoleName::Volunteer, [], ['hr-records', 'agreements', 'roles', 'audit']],
-    'student' => [RoleName::Student, [], ['hr-records', 'agreements', 'roles', 'audit']],
-    'supervisor' => [RoleName::Supervisor, [], ['hr-records', 'agreements', 'roles', 'audit']],
-    'management' => [RoleName::Management, ['hr-records'], ['agreements', 'roles', 'audit']],
-    'hr' => [RoleName::Hr, ['hr-records'], ['agreements', 'roles', 'audit']],
-    'legal' => [RoleName::Legal, ['agreements'], ['hr-records', 'roles', 'audit']],
-    'admin' => [RoleName::Admin, ['hr-records', 'agreements'], ['roles', 'audit']],
+    'staff' => [RoleName::Staff, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
+    'volunteer' => [RoleName::Volunteer, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
+    'student' => [RoleName::Student, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
+    'supervisor' => [RoleName::Supervisor, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
+    'management' => [RoleName::Management, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
+    'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
+    'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine'], ['hr-records', 'roles', 'audit']],
+    'admin' => [RoleName::Admin, ['hr-records', 'agreements-register', 'agreements-mine'], ['roles', 'audit']],
 ]);
 
 it('keeps system admin items out of the Staff menu for admins', function () {
     $keys = menuKeysFor(userWithRole(RoleName::Admin), MenuMode::Staff);
 
     expect($keys)->not->toContain('admin-overview', 'roles', 'audit', 'access-review', 'system', 'totp')
-        ->and($keys)->toContain('hr-records', 'agreements', 'updates');
+        ->and($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates');
 });
 
 it('shows only the Admin inventory in the Admin panel, starting with the overview', function () {
@@ -119,13 +119,13 @@ it('leaves out a menu group when none of its items are allowed', function () {
         ->and($headings)->not->toContain('More');
 });
 
-it('folds soon Agreements into Support without duplicating HR', function () {
+it('folds Agreements into Support without duplicating HR', function () {
     $menu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
     $support = $menu->firstWhere('key', 'support');
 
     expect($menu->pluck('heading'))->toContain('Support', 'Work', 'HR')
         ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support extras', 'Operations')
-        ->and(collect($support?->items ?? [])->pluck('key')->all())->toContain('agreements')
+        ->and(collect($support?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
         ->not->toContain('hr');
 });
 
@@ -198,7 +198,7 @@ it('does not render hidden menu items or the Admin switcher for non-admins', fun
     $this->actingAs(userWithRole(RoleName::Volunteer))->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('data-nav-key="roles"', false)
-        ->assertDontSee('data-nav-key="agreements"', false)
+        ->assertDontSee('data-nav-key="agreements-register"', false)
         ->assertDontSee('data-panel-switch', false)
         ->assertSee('data-brand-panel>APES CIC<', false)
         ->assertDontSee('Staff panel')
@@ -210,8 +210,10 @@ it('opens Teams in a new tab and marks planned features as not available yet', f
         ->assertSee(Menu::TEAMS_URL, false)
         ->assertSee('(opens in a new tab)');
 
-    $this->actingAs(userWithRole(RoleName::Legal))->get(route('dashboard'))
-        ->assertSee('not available yet');
+    $adminMenu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Admin));
+    $soon = collect($adminMenu->flatMap(fn ($group) => $group->items))->firstWhere('key', 'legal-audit');
+    expect($soon)->not->toBeNull()
+        ->and($soon->isSoon())->toBeTrue();
 });
 
 it('shows the Admin panel to an admin on an admin route', function () {

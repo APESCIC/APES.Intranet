@@ -44,11 +44,12 @@
         "items": [
             "access-guide",
             "change-log",
-            "agreements",
             "help-desk",
             "helpdesk-it",
             "helpdesk-management",
-            "helpdesk-reports"
+            "helpdesk-reports",
+            "agreements-register",
+            "agreements-mine"
         ]
     },
     {

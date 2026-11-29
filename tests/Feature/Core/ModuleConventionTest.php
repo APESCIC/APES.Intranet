@@ -5,6 +5,7 @@ use Tests\Support\ModuleConventions;
 
 it('discovers every modules folder with a manifest', function () {
     expect(ModuleConventions::shippedSlugs())->toBe([
+        'agreements',
         'communications',
         'helpdesk',
         'hr',
