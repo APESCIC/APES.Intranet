@@ -28,5 +28,6 @@ Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:
             Route::get('/templates/{template}/versions/new', [AgreementTemplateController::class, 'create'])->name('templates.create-version')->whereNumber('template');
             Route::post('/templates/{template}/versions', [AgreementTemplateController::class, 'store'])->name('templates.store-version')->whereNumber('template');
             Route::get('/{agreement}/pdf', [AgreementRegisterController::class, 'pdf'])->whereNumber('agreement')->name('files.pdf');
+            Route::get('/{agreement}/audit', [AgreementRegisterController::class, 'auditEvidence'])->whereNumber('agreement')->name('files.audit');
         });
     });

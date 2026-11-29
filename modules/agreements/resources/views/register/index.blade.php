@@ -30,6 +30,7 @@
                     <th class="px-4 py-3 font-medium" scope="col">Version</th>
                     <th class="px-4 py-3 font-medium" scope="col">Ends</th>
                     <th class="px-4 py-3 font-medium" scope="col">Signed PDF</th>
+                    <th class="px-4 py-3 font-medium" scope="col">Audit</th>
                 </tr>
             </thead>
             <tbody>
@@ -55,10 +56,17 @@
                                 —
                             @endif
                         </td>
+                        <td class="px-4 py-3">
+                            @if ($agreement->hasAuditEvidence())
+                                <a class="sg-link" href="{{ route('agreements.files.audit', $agreement) }}">Evidence</a>
+                            @else
+                                —
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td class="px-4 py-6 text-sg-muted" colspan="7">No agreements matched.</td>
+                        <td class="px-4 py-6 text-sg-muted" colspan="8">No agreements matched.</td>
                     </tr>
                 @endforelse
             </tbody>

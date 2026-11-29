@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Carbon|null $expiry_reminded_at
  * @property Carbon|null $signed_at
  * @property string|null $signed_pdf_path
+ * @property string|null $audit_evidence_path
  * @property string|null $signature_path
  * @property string|null $content_hash
  * @property string|null $version_label
@@ -59,6 +60,7 @@ class Agreement extends Model
         'expiry_reminded_at',
         'signed_at',
         'signed_pdf_path',
+        'audit_evidence_path',
         'signature_path',
         'content_hash',
         'version_label',
@@ -98,6 +100,11 @@ class Agreement extends Model
     public function hasStoredPdf(): bool
     {
         return is_string($this->signed_pdf_path) && $this->signed_pdf_path !== '';
+    }
+
+    public function hasAuditEvidence(): bool
+    {
+        return is_string($this->audit_evidence_path) && $this->audit_evidence_path !== '';
     }
 
     public function isExpired(): bool

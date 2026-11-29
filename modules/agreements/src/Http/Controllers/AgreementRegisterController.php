@@ -77,10 +77,27 @@ final class AgreementRegisterController
         $sensitive->openLegalRecord($agreement);
         abort_unless($agreement->hasStoredPdf(), 404);
 
-        $disk = (string) config('agreements.uploads.disk');
-        abort_unless(Storage::disk($disk)->exists($agreement->signed_pdf_path), 404);
+        return $this->privateFileResponse($agreement->signed_pdf_path, 'application/pdf');
+    }
 
-        return Storage::disk($disk)->response($agreement->signed_pdf_path, null, [
+    public function auditEvidence(Request $request, Agreement $agreement, SensitiveData $sensitive): StreamedResponse
+    {
+        abort_unless($request->user()?->can(AccessMatrix::LEGAL_ACCESS), 403);
+        $sensitive->openLegalRecord($agreement);
+        abort_unless($agreement->hasAuditEvidence(), 404);
+
+        return $this->privateFileResponse($agreement->audit_evidence_path, 'application/json');
+    }
+
+    private function privateFileResponse(?string $path, string $contentType): StreamedResponse
+    {
+        abort_unless(is_string($path) && $path !== '', 404);
+
+        $disk = (string) config('agreements.uploads.disk');
+        abort_unless(Storage::disk($disk)->exists($path), 404);
+
+        return Storage::disk($disk)->response($path, null, [
+            'Content-Type' => $contentType,
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'",
             'Cache-Control' => 'private, no-store',
