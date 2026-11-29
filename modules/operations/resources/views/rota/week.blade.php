@@ -69,8 +69,24 @@
     </form>
 
     <style>
+        [data-rota-grid] button:focus-visible,
+        [data-rota-week-actions] :focus-visible,
+        [data-rota-copy-day] :focus-visible,
+        dialog :focus-visible {
+            outline: 2px solid var(--sg-teal, #0d9488);
+            outline-offset: 2px;
+        }
+        @media (max-width: 40rem) {
+            [data-rota-grid] {
+                font-size: 0.9rem;
+            }
+            [data-rota-grid] th,
+            [data-rota-grid] td {
+                min-width: 8.5rem;
+            }
+        }
         @media print {
-            header, footer, nav, [data-rota-week-actions], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
+            header, footer, nav, [data-rota-week-actions], [data-rota-copy-day], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
                 display: none !important;
             }
             body {
@@ -343,6 +359,28 @@
             const editEnds = editDialog.querySelector('[data-rota-edit-ends]');
             const editUser = editDialog.querySelector('[data-rota-edit-user]');
 
+            let lastTrigger = null;
+
+            const openDialog = (dialog, trigger, focusEl) => {
+                lastTrigger = trigger;
+                dialog.setAttribute('data-rota-dialog-open', 'true');
+                dialog.showModal();
+                focusEl?.focus();
+            };
+
+            const bindClose = (dialog) => {
+                dialog.addEventListener('close', () => {
+                    dialog.removeAttribute('data-rota-dialog-open');
+                    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+                        lastTrigger.focus();
+                    }
+                    lastTrigger = null;
+                });
+            };
+
+            bindClose(addDialog);
+            bindClose(editDialog);
+
             const toggleOneOff = () => {
                 const fromTemplate = Boolean(addTemplate.value);
                 oneOffFields.forEach((el) => { el.hidden = fromTemplate; });
@@ -368,8 +406,7 @@
                     addStarts.value = day + 'T09:00';
                     addEnds.value = day + 'T17:00';
                     toggleOneOff();
-                    addDialog.showModal();
-                    addTemplate.focus();
+                    openDialog(addDialog, button, addTemplate);
                 });
             });
 
@@ -384,8 +421,7 @@
                     editStarts.value = button.getAttribute('data-shift-starts') || '';
                     editEnds.value = button.getAttribute('data-shift-ends') || '';
                     editUser.value = button.getAttribute('data-shift-user') || '';
-                    editDialog.showModal();
-                    editRole.focus();
+                    openDialog(editDialog, button, editRole);
                 });
             });
 
