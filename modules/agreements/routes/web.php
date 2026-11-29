@@ -3,6 +3,7 @@
 use App\Core\Access\AccessMatrix;
 use Illuminate\Support\Facades\Route;
 use Modules\Agreements\Http\Controllers\AgreementRegisterController;
+use Modules\Agreements\Http\Controllers\AgreementTemplateController;
 use Modules\Agreements\Http\Controllers\LegalRegisterController;
 use Modules\Agreements\Http\Controllers\MyAgreementsController;
 
@@ -17,6 +18,10 @@ Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:
             Route::get('/register/export', [AgreementRegisterController::class, 'export'])->name('register.export');
             Route::get('/legal', [LegalRegisterController::class, 'index'])->name('legal.index');
             Route::post('/legal', [LegalRegisterController::class, 'store'])->name('legal.store');
+            Route::get('/templates', [AgreementTemplateController::class, 'index'])->name('templates.index');
+            Route::get('/templates/{template}', [AgreementTemplateController::class, 'show'])->name('templates.show')->whereNumber('template');
+            Route::get('/templates/{template}/versions/new', [AgreementTemplateController::class, 'create'])->name('templates.create-version')->whereNumber('template');
+            Route::post('/templates/{template}/versions', [AgreementTemplateController::class, 'store'])->name('templates.store-version')->whereNumber('template');
             Route::get('/{agreement}/pdf', [AgreementRegisterController::class, 'pdf'])->whereNumber('agreement')->name('files.pdf');
         });
     });

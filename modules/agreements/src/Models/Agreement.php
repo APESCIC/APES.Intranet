@@ -84,6 +84,14 @@ class Agreement extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<AgreementTemplateVersion, $this>
+     */
+    public function templateVersion(): BelongsTo
+    {
+        return $this->belongsTo(AgreementTemplateVersion::class, 'template_version_id');
+    }
+
     public function hasStoredPdf(): bool
     {
         return is_string($this->signed_pdf_path) && $this->signed_pdf_path !== '';
