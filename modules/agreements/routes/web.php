@@ -7,6 +7,7 @@ use Modules\Agreements\Http\Controllers\AgreementSigningController;
 use Modules\Agreements\Http\Controllers\AgreementTemplateController;
 use Modules\Agreements\Http\Controllers\LegalRegisterController;
 use Modules\Agreements\Http\Controllers\MyAgreementsController;
+use Modules\Agreements\Http\Controllers\OfficialPolicyFileController;
 
 Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:agreements'])
     ->prefix('agreements')
@@ -27,6 +28,10 @@ Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:
             Route::get('/templates/{template}', [AgreementTemplateController::class, 'show'])->name('templates.show')->whereNumber('template');
             Route::get('/templates/{template}/versions/new', [AgreementTemplateController::class, 'create'])->name('templates.create-version')->whereNumber('template');
             Route::post('/templates/{template}/versions', [AgreementTemplateController::class, 'store'])->name('templates.store-version')->whereNumber('template');
+            Route::get('/policies', [OfficialPolicyFileController::class, 'index'])->name('policies.index');
+            Route::post('/policies', [OfficialPolicyFileController::class, 'store'])->name('policies.store');
+            Route::get('/policies/{officialPolicyFile}/download', [OfficialPolicyFileController::class, 'download'])->whereNumber('officialPolicyFile')->name('policies.download');
+            Route::post('/policies/{officialPolicyFile}/withdraw', [OfficialPolicyFileController::class, 'withdraw'])->whereNumber('officialPolicyFile')->name('policies.withdraw');
             Route::get('/{agreement}/pdf', [AgreementRegisterController::class, 'pdf'])->whereNumber('agreement')->name('files.pdf');
             Route::get('/{agreement}/audit', [AgreementRegisterController::class, 'auditEvidence'])->whereNumber('agreement')->name('files.audit');
         });
