@@ -220,6 +220,27 @@ it('shows hours totals per person and day matching the shifts on the week', func
         ->toContain('data-rota-row-total="open">3h');
 });
 
+it('exports every shift on the week as CSV for managers only', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $staff = Operations::member(RoleName::Staff, ['name' => 'Csv Keeper']);
+    $weekStart = CarbonImmutable::parse('2026-11-16');
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, $weekStart);
+    Operations::shift($week, $staff, $weekStart->setTime(9, 0), 8, 'Day care');
+    Operations::shift($week, null, $weekStart->addDay()->setTime(10, 0), 4, 'Open clean');
+
+    $csv = $this->actingAs($supervisor)->get(route('operations.rota.weeks.export', $week));
+    $csv->assertOk()
+        ->assertHeader('content-type', 'text/csv; charset=utf-8');
+    $body = $csv->getContent();
+    expect($body)
+        ->toContain('Person,Role,Day,Start,End,Site')
+        ->toContain('"Csv Keeper","Day care","2026-11-16","09:00","17:00","Reptile house"')
+        ->toContain('"Open","Open clean","2026-11-17","10:00","14:00","Reptile house"');
+    expect(AuditLog::query()->where('event', 'operations.rota_week_exported')->exists())->toBeTrue();
+
+    $this->actingAs(Operations::member())->get(route('operations.rota.weeks.export', $week))->assertForbidden();
+});
+
 it('lets a manager add and change shifts from a table cell', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
     $member = Operations::member(RoleName::Staff, ['name' => 'Cell Member']);

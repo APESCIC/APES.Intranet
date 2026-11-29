@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\Operations\Models\RotaWeek;
@@ -208,6 +209,40 @@ class RotaController
         return back()->with('status', 'Shift removed.');
     }
 
+    public function exportWeek(Request $request, RotaWeek $week, AuditLogger $audit): Response
+    {
+        $this->authoriseManage($request, $week);
+
+        $week->load(['site', 'shifts.member']);
+        $shifts = $week->shifts
+            ->sortBy(fn (Shift $shift) => $shift->starts_at->format('Y-m-d H:i').'|'.$shift->role)
+            ->values();
+
+        $lines = ['Person,Role,Day,Start,End,Site'];
+        foreach ($shifts as $shift) {
+            $lines[] = implode(',', [
+                self::csvField($shift->member !== null ? $shift->member->name : 'Open'),
+                self::csvField($shift->role),
+                self::csvField($shift->starts_at->format('Y-m-d')),
+                self::csvField($shift->starts_at->format('H:i')),
+                self::csvField($shift->ends_at->format('H:i')),
+                self::csvField($week->site->name),
+            ]);
+        }
+
+        $audit->record('operations.rota_week_exported', $week, [
+            'shifts' => $shifts->count(),
+            'site_id' => $week->site_id,
+        ]);
+
+        $filename = 'rota-week-'.$week->week_start->format('Y-m-d').'-'.$week->id.'.csv';
+
+        return response(implode("\n", $lines)."\n", 200, [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
     public function copyWeek(Request $request, RotaWeek $week, RotaBuilder $builder): RedirectResponse
     {
         $this->authoriseManage($request, $week);
@@ -249,5 +284,12 @@ class RotaController
         abort_if($week === null, 404);
         $week->loadMissing('site');
         abort_unless(TeamAccess::canManageSite($request->user(), $week->site, OperationsPermissions::ROTA_MANAGE), 403);
+    }
+
+    private static function csvField(?string $value): string
+    {
+        $value ??= '';
+
+        return '"'.str_replace('"', '""', $value).'"';
     }
 }
