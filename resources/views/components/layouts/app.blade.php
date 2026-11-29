@@ -1,18 +1,51 @@
 @props(['title' => null, 'subtitle' => null])
+@php
+    use App\Core\Appearance\AppearancePreferences;
+    use App\Core\Navigation\MenuMode;
+
+    $appearanceBoot = $appearanceServer ?? AppearancePreferences::defaults();
+    $resolvedAppearanceMode = AppearancePreferences::resolvedMode($appearanceBoot['mode']);
+    $isAdminPanel = ($shellPanel ?? null) === MenuMode::Admin;
+    $adminBreadcrumbs = [];
+    if ($isAdminPanel) {
+        $onOverview = ($adminPage?->routeName ?? null) === 'admin.overview';
+        $adminBreadcrumbs[] = $onOverview
+            ? ['label' => 'Admin panel', 'current' => true]
+            : ['label' => 'Admin panel', 'url' => route('admin.overview')];
+        if ($adminSection !== null && ($adminSection->key ?? null) !== 'home') {
+            $adminBreadcrumbs[] = ['label' => $adminSection->heading];
+        }
+        if ($adminPage !== null && ! $onOverview) {
+            $adminBreadcrumbs[] = ['label' => $adminPage->label, 'current' => true];
+        }
+    }
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    data-theme="{{ $appearanceBoot['theme'] }}"
+    data-mode="{{ $resolvedAppearanceMode }}"
+    data-appearance-mode="{{ $appearanceBoot['mode'] }}"
+    @if ($appearanceBoot['reducedTransparency']) data-reduced-transparency @endif
+>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#d2f4fa">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="theme-color" content="#c8eaf1">
         <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name') }}</title>
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('brand/apes-favicon-32.png') }}">
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/apple-touch-icon.png') }}">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="apple-mobile-web-app-title" content="Intranet">
+        <x-appearance.boot :appearance-server="$appearanceServer ?? null" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="workspace-shell">
+    <body
+        class="workspace-shell"
+        data-appearance-root
+        @auth data-appearance-save-url="{{ route('appearance.preferences.update') }}" @endauth
+    >
         <a class="skip-link" href="#main-content">Skip to main content</a>
 
         <div class="sg-page" data-workspace-page>
@@ -31,11 +64,19 @@
                         :recent-notifications="$recentNotifications ?? collect()"
                     />
 
-                    @if ($title)
+                    @if ($title || $isAdminPanel)
                         <header class="sg-page-header">
-                            <h1 class="sg-page-header__title">{{ $title }}</h1>
-                            @if ($subtitle)
-                                <p class="sg-page-header__subtitle">{{ $subtitle }}</p>
+                            @if ($isAdminPanel)
+                                <x-shell.breadcrumbs :items="$adminBreadcrumbs" />
+                            @endif
+                            @if ($title)
+                                <h1 class="sg-page-header__title">{{ $title }}</h1>
+                                @if ($subtitle)
+                                    <p class="sg-page-header__subtitle">{{ $subtitle }}</p>
+                                @endif
+                            @endif
+                            @if ($isAdminPanel && $adminSection !== null)
+                                <x-shell.admin-sub-nav :group="$adminSection" />
                             @endif
                         </header>
                     @endif
@@ -44,18 +85,13 @@
                         @if ($qaProfile)
                             <x-qa.notices :profile="$qaProfile" :confirm="$qaConfirm" :notice="$qaNotice" />
                         @endif
+                        @auth
+                            <x-legal.updated-notice :notices="$legalUpdatedNotices ?? []" />
+                        @endauth
                         {{ $slot }}
                     </main>
 
-                    <footer class="site-footer">
-                        <span>&copy; {{ now()->year }} Association of Protecting Exotic Species CIC</span>
-                        @if ($footerVersion)
-                            <a class="site-footer__version" href="{{ $footerVersion['url'] }}" data-app-version><span class="sr-only">{{ $footerVersion['hiddenBefore'] }}</span>{{ $footerVersion['label'] }}@if ($footerVersion['hiddenAfter'])<span class="sr-only">{{ $footerVersion['hiddenAfter'] }}</span>@endif</a>
-                        @endif
-                        <nav class="site-footer__links" aria-label="Legal">
-                            <a href="{{ route('privacy') }}" @if (request()->routeIs('privacy')) aria-current="page" @endif>Privacy notice</a>
-                        </nav>
-                    </footer>
+                    <x-shell.site-footer :footer-version="$footerVersion" />
                 </div>
             </div>
         </div>

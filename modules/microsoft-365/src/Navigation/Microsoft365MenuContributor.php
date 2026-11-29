@@ -15,6 +15,8 @@ use Modules\Microsoft365\Support\MicrosoftHelp;
 
 final class Microsoft365MenuContributor implements BelongsToModule, MenuContributor
 {
+    public const TEAMS_URL = 'https://teams.microsoft.com/';
+
     public function __construct(private readonly MicrosoftLinkRegistry $links) {}
 
     public function moduleSlug(): string
@@ -26,7 +28,7 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
     {
         if ($mode === MenuMode::Admin) {
             return [
-                new NavGroup('admin-m365', 'Microsoft 365 admin', [
+                new NavGroup('admin-apps', 'Apps and content', [
                     NavItem::route(
                         'm365-links',
                         'Microsoft 365 links',
@@ -35,18 +37,24 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
                         'admin.m365-links.index',
                         'admin.m365-links.*',
                         'microsoft-365',
+                        'Links shown under Apps for staff',
                     ),
-                ]),
+                ], icon: 'app-window'),
             ];
         }
 
-        $links = $this->links->forUser($user);
-        if ($links->isEmpty()) {
-            return [];
-        }
+        $items = [
+            NavItem::external(
+                'teams',
+                'Chat in Teams',
+                'messages-square',
+                AccessMatrix::INTRANET_ACCESS,
+                self::TEAMS_URL,
+                'microsoft-365',
+            ),
+        ];
 
-        $items = [];
-        foreach ($links as $link) {
+        foreach ($this->links->forUser($user) as $link) {
             $items[] = NavItem::external(
                 'm365-'.$link->key,
                 $link->name,
@@ -57,6 +65,6 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
             );
         }
 
-        return [new NavGroup('microsoft-365', 'Apps', $items, MicrosoftHelp::note(), MicrosoftHelp::links())];
+        return [new NavGroup('microsoft-365', 'Apps', $items, MicrosoftHelp::note(), MicrosoftHelp::links(), 'app-window')];
     }
 }

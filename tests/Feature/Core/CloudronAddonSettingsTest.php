@@ -108,21 +108,15 @@ it('falls back to the database for cache, sessions and queues without Redis', fu
         ->and(configWithEnv('queue', $env)['default'])->toBe('database');
 });
 
-it('reads the live sendmail and LDAP addon values before anything in .env', function () {
+it('reads the live sendmail addon values before anything in .env', function () {
     $mail = configWithEnv('mail', [
         'CLOUDRON_MAIL_SMTP_SERVER' => 'mail.addon', 'MAIL_HOST' => 'stale',
         'CLOUDRON_MAIL_SMTP_PASSWORD' => 'rotated', 'MAIL_PASSWORD' => 'stale', 'MAIL_MAILER' => 'log',
     ]);
-    $intranet = configWithEnv('intranet', [
-        'CLOUDRON_LDAP_HOST' => 'ldap.addon', 'LDAP_HOST' => 'stale',
-        'CLOUDRON_LDAP_BIND_PASSWORD' => 'rotated', 'LDAP_BIND_PASSWORD' => 'stale',
-    ]);
 
     expect($mail['default'])->toBe('smtp')
         ->and($mail['mailers']['smtp']['host'])->toBe('mail.addon')
-        ->and($mail['mailers']['smtp']['password'])->toBe('rotated')
-        ->and($intranet['ldap']['host'])->toBe('ldap.addon')
-        ->and($intranet['ldap']['bind_password'])->toBe('rotated');
+        ->and($mail['mailers']['smtp']['password'])->toBe('rotated');
 });
 
 it('documents every addon variable it reads', function () {
@@ -132,5 +126,82 @@ it('documents every addon variable it reads', function () {
         foreach ($addon['variables'] as $variable) {
             expect($docs)->toContain($variable);
         }
+    }
+});
+
+/**
+ * @param  list<string>  $keys
+ * @return array<string, array{0: string|false, 1: mixed, 2: mixed}>
+ */
+function clearCloudronEnv(array $keys): array
+{
+    $saved = [];
+    foreach ($keys as $key) {
+        $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
+        putenv($key);
+        unset($_ENV[$key], $_SERVER[$key]);
+    }
+
+    return $saved;
+}
+
+/**
+ * @param  array<string, array{0: string|false, 1: mixed, 2: mixed}>  $saved
+ */
+function restoreCloudronEnv(array $saved): void
+{
+    foreach ($saved as $key => [$env, $envArray, $server]) {
+        $env === false ? putenv($key) : putenv("{$key}={$env}");
+        if ($envArray === null) {
+            unset($_ENV[$key]);
+        } else {
+            $_ENV[$key] = $envArray;
+        }
+        if ($server === null) {
+            unset($_SERVER[$key]);
+        } else {
+            $_SERVER[$key] = $server;
+        }
+    }
+}
+
+it('treats an addon as present when System status already listed its variables', function () {
+    $redisKeys = CloudronAddons::definitions()['redis']['variables'];
+    $saved = clearCloudronEnv($redisKeys);
+    config(['intranet.cloudron_variables' => ['CLOUDRON_MYSQL_HOST', 'CLOUDRON_MYSQL_PASSWORD']]);
+
+    try {
+        expect(CloudronAddons::looksPresent('mysql'))->toBeTrue()
+            ->and(CloudronAddons::looksPresent('redis'))->toBeFalse();
+    } finally {
+        restoreCloudronEnv($saved);
+    }
+});
+
+it('treats an addon as present when the value is only available via getenv', function () {
+    $key = 'CLOUDRON_REDIS_HOST';
+    $redisKeys = CloudronAddons::definitions()['redis']['variables'];
+    $saved = clearCloudronEnv($redisKeys);
+    config(['intranet.cloudron_variables' => []]);
+
+    try {
+        putenv("{$key}=redis.addon-only-getenv");
+        unset($_ENV[$key], $_SERVER[$key]);
+
+        expect(CloudronAddons::looksPresent('redis'))->toBeTrue();
+    } finally {
+        restoreCloudronEnv($saved);
+    }
+});
+
+it('still reports an addon as missing when no variable is set', function () {
+    $keys = CloudronAddons::definitions()['sendmail']['variables'];
+    $saved = clearCloudronEnv($keys);
+    config(['intranet.cloudron_variables' => []]);
+
+    try {
+        expect(CloudronAddons::looksPresent('sendmail'))->toBeFalse();
+    } finally {
+        restoreCloudronEnv($saved);
     }
 });

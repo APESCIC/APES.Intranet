@@ -1,9 +1,11 @@
 <?php
 
 use App\Core\Access\AccessMatrix;
+use App\Core\Access\CoreAccessCatalog;
 use App\Core\Access\RoleName;
 use App\Core\Access\RoleStacks;
 use App\Models\User;
+use Database\Seeders\HrPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,15 +22,16 @@ const EXPECTED_GRANTS = [
     'supervisor' => ['intranet.access', 'team.supervise'],
     'management' => ['hr.access', 'hr.special_category.view', 'intranet.access', 'team.manage', 'team.supervise'],
     'hr' => ['admin.access_review.view', 'hr.access', 'hr.special_category.view', 'intranet.access'],
-    'legal' => ['intranet.access', 'legal.access'],
+    'legal' => ['intranet.access', 'legal.access', 'legal.pages.manage'],
     'admin' => [
         'admin.access_review.view', 'admin.audit.view', 'admin.modules.manage', 'admin.roles.view', 'admin.system.view', 'hr.access', 'hr.special_category.view',
-        'intranet.access', 'legal.access', 'student.area', 'team.manage', 'team.supervise',
+        'intranet.access', 'legal.access', 'legal.pages.manage', 'student.area', 'team.manage', 'team.supervise',
     ],
 ];
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
+    $this->seed(HrPermissionsSeeder::class);
     fakeCloudron($this);
 });
 
@@ -55,10 +58,10 @@ it('matches the approved matrix exactly', function () {
         sort($permissions);
 
         return $permissions;
-    }, AccessMatrix::grants());
+    }, CoreAccessCatalog::roleGrants());
 
     expect($actual)->toBe(EXPECTED_GRANTS)
-        ->and(array_keys(AccessMatrix::permissions()))->toEqualCanonicalizing(EXPECTED_GRANTS['admin']);
+        ->and(array_keys(CoreAccessCatalog::permissions()))->toEqualCanonicalizing(EXPECTED_GRANTS['admin']);
 });
 
 it('covers the 8 groups and the 4 common stacks', function () {
@@ -78,7 +81,7 @@ it('grants each group and stack exactly its permissions after signing in', funct
     signInWithCloudron($this, $groups)->assertRedirect(route('dashboard'));
     $user = User::where('email', 'alex@example.test')->firstOrFail();
 
-    foreach (array_keys(AccessMatrix::permissions()) as $permission) {
+    foreach (array_keys(CoreAccessCatalog::permissions()) as $permission) {
         expect($user->can($permission))->toBe(in_array($permission, $expected, true), "{$profile} / {$permission}");
     }
 })->with([

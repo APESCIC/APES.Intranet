@@ -13,36 +13,28 @@ return [
     'qa_login_enabled' => (bool) env('QA_LOGIN_ENABLED', false),
 
     /*
+    | Organisation Director email. Gates "Set as shared default" on the admin
+    | dashboard layout. Not a Spatie role — compare case-insensitively to the
+    | signed-in user's email. Name only in .env.example; value in APES Vault.
+    */
+    'director_email' => env('INTRANET_DIRECTOR_EMAIL'),
+
+    /*
     | HR and agreements pages ask for a new Cloudron sign-in when the last one
     | is older than this many minutes.
     */
     'fresh_signin_minutes' => max(1, (int) (env('FRESH_SIGNIN_MINUTES') ?: 15)),
 
     /*
-    | Cloudron OIDC. The OIDC_* values win; otherwise the Cloudron addon
-    | variables are used. Never commit real values.
+    | Cloudron OIDC. CLOUDRON_OIDC_* (addon) is preferred; OIDC_* is the
+    | fallback for local and hand-set shared .env. Never commit real values.
     */
     'oidc' => [
         'issuer' => env('CLOUDRON_OIDC_ISSUER') ?: env('OIDC_ISSUER'),
         'client_id' => env('CLOUDRON_OIDC_CLIENT_ID') ?: env('OIDC_CLIENT_ID'),
         'client_secret' => env('CLOUDRON_OIDC_CLIENT_SECRET') ?: env('OIDC_CLIENT_SECRET'),
         'redirect_uri' => env('OIDC_REDIRECT_URI', rtrim((string) env('CLOUDRON_APP_ORIGIN', ''), '/').'/auth/callback'),
-        'scopes' => $csv(env('OIDC_SCOPES', 'openid,profile,email')),
-    ],
-
-    /*
-    | Cloudron LDAP, read-only, used to look up a person's groups at sign-in.
-    */
-    'ldap' => [
-        'host' => env('CLOUDRON_LDAP_HOST') ?: env('LDAP_HOST'),
-        'port' => (int) (env('CLOUDRON_LDAP_PORT') ?: env('LDAP_PORT', 389)),
-        'base_dn' => env('CLOUDRON_LDAP_USERS_BASE_DN') ?: env('LDAP_BASE_DN'),
-        'groups_base_dn' => env('CLOUDRON_LDAP_GROUPS_BASE_DN') ?: env('LDAP_GROUPS_BASE_DN'),
-        'bind_dn' => env('CLOUDRON_LDAP_BIND_DN') ?: env('LDAP_BIND_DN'),
-        'bind_password' => env('CLOUDRON_LDAP_BIND_PASSWORD') ?: env('LDAP_BIND_PASSWORD'),
-        'user_filter' => env('LDAP_USER_FILTER', '(mail=%s)'),
-        'group_attribute' => env('LDAP_GROUP_ATTRIBUTE', 'memberOf'),
-        'timeout_seconds' => 5,
+        'scopes' => $csv(env('OIDC_SCOPES', 'openid,profile,email,groups')),
     ],
 
     /*
@@ -107,7 +99,8 @@ return [
 
     /*
     | Cloudron dashboard links and optional read-only API access. The API
-    | token is for the 2FA status view only; never commit a real value.
+    | token is for the 2FA status view and (from v0.6.19) directory sync;
+    | never commit a real value.
     */
     'cloudron' => [
         'profile_url' => env('CLOUDRON_PROFILE_URL', 'https://my.cloudron.apes.org.uk/#/profile'),

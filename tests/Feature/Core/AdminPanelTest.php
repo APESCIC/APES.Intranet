@@ -89,7 +89,7 @@ it('keeps Admin selected after the fresh sign-in redirect returns to an admin pa
     $this->travel(16)->minutes();
 
     $this->get(route('admin.system.index'))->assertRedirect(route('auth.reauth'));
-    $this->idp->identity = new OidcIdentity('sub-alex', 'alex@example.test', 'Alex Example', now()->getTimestamp());
+    $this->idp->identity = new OidcIdentity('sub-alex', 'alex@example.test', 'Alex Example', now()->getTimestamp(), ['intranet.staff', 'intranet.admin'], 'alex');
     $this->get(route('auth.callback'))->assertRedirect(route('admin.system.index'));
 
     assertAdminPanel($this->get(route('admin.system.index')));
@@ -116,6 +116,61 @@ it('lists every admin section on the overview for a full admin', function () {
     }
     $response->assertDontSee('data-admin-section="admin-overview"', false);
 });
+
+it('shows labelled breadcrumbs and a section sub-nav on multi-page admin sections', function () {
+    $html = $this->actingAs(panelUser(RoleName::Admin))
+        ->get(route('admin.roles.index'))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)
+        ->toContain('aria-label="Breadcrumb"')
+        ->toContain('aria-current="page">Roles</span>')
+        ->toContain('Users and access')
+        ->toContain('aria-label="Users and access"')
+        ->toMatch('/data-admin-subnav-key="roles"[^>]*aria-current="page"/')
+        ->toContain('data-admin-subnav-key="audit"')
+        ->toContain('data-admin-subnav-key="access-review"')
+        ->toContain('data-admin-subnav-key="totp"');
+});
+
+it('keeps breadcrumbs on the overview without a section sub-nav', function () {
+    $html = $this->actingAs(panelUser(RoleName::Admin))
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)
+        ->toContain('aria-label="Breadcrumb"')
+        ->toContain('aria-current="page">Admin panel</span>')
+        ->not->toContain('data-admin-subnav-key=');
+});
+
+it('does not show admin breadcrumbs on the Staff dashboard', function () {
+    $this->actingAs(panelUser(RoleName::Admin))
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('aria-label="Breadcrumb"', false)
+        ->assertDontSee('data-admin-subnav-key=', false);
+});
+
+it('uses shared admin table and badge building blocks on key admin pages', function (string $route) {
+    $html = $this->actingAs(panelUser(RoleName::Admin))
+        ->withSession(freshSignIn())
+        ->get(route($route))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)
+        ->toContain('aria-label="Breadcrumb"')
+        ->toContain('sg-table')
+        ->toContain('sg-card');
+})->with([
+    'audit' => 'admin.audit.index',
+    'modules' => 'admin.modules.index',
+    'roles' => 'admin.roles.index',
+    '2FA status' => 'admin.totp.index',
+]);
 
 it('leaves a section off the overview when the admin lacks its permission', function () {
     Role::findByName(RoleName::Admin->value)->revokePermissionTo(AccessMatrix::ADMIN_AUDIT_VIEW);

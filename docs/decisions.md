@@ -24,7 +24,8 @@ Do not change any of them without her approval. Terms are explained in the
 
 ## Sign-in
 
-- Cloudron OIDC, with LDAP groups, in the same way as MyAPES Account. See
+- Cloudron OIDC, with groups from the OIDC `groups` claim and directory sync
+  from the Cloudron read-only API (decided by Bambie, 28 November 2026). See
   [cloudron-sign-in.md](cloudron-sign-in.md).
 - Volunteers and students are Cloudron directory users. Access comes only
   from the 8 approved groups in `config/intranet.php`: `intranet.staff`,
@@ -36,7 +37,25 @@ Do not change any of them without her approval. Terms are explained in the
 
 ## Features
 
-- Rota, built in: templates, open shifts, swaps and approvals.
+- Legal pages and footer (22 November 2026, #445 / v0.6.18): Admin and Legal
+  roles publish editable legal pages (`legal.pages.manage`); no second
+  approver. Hosting and security is signed-in only with approved hosting
+  wording. Terms acceptance prompts at first sign-in and after a material
+  Terms change; Privacy and Cookies get a one-time “updated” note only. No
+  cookie banner while only strictly necessary cookies are used. Safeguarding
+  is not a footer link in this version. How-to: [legal-pages.md](legal-pages.md).
+- App shell navigation (22 November 2026, #422): from **64rem** upward, section
+  links stay in the horizontal top bar with mega-menu disclosures. Below
+  **64rem**, a **Menu** control in the top bar opens a full-height phone menu
+  panel (section icons, expandable groups, shared appearance controls). This
+  replaces the v0.6.11 rule that forbade any hamburger or drawer on small
+  screens; the old left-rail drawer clone is still not used.
+- Rota, built in: person-by-day week table, editable templates (optional
+  colour and unpaid break), copy week and copy day, hours totals, print/CSV,
+  Working Time planning warnings (guidance only), open shifts, swaps and
+  approvals. Supervisors manage their own team's rotas; management and admin
+  manage all teams. Only people with `operations.rota.manage` see the full
+  week table; everyone else keeps My shifts (24–29 November 2026).
 - Clock in/out by a tap on the web app or PWA. An optional geofence check
   runs at clock-in only. No continuous tracking. A DPIA is required before
   the geofence check is switched on ([DPIA](dpia/clock-in-geofence.md)).
@@ -168,14 +187,15 @@ v0.1.x Foundations, v0.2.x People, v0.3.x Communications and the v0.3.5 to
 v0.3.12 platform releases). Open, in this order:
 
 1. **v0.6.0 HR and training.** Handbook, training, appraisals and recognition.
-2. **v0.6.5 to v0.6.12 Learning.** Modules registry foundation; learning core
+2. **v0.6.5 to v0.6.13 Learning.** Modules registry foundation; learning core
    (courses, enrolment and progress); assessment and gradebook; learning
    records, certificates and reporting (v0.6.12); new-course pilot and
-   replacement readiness remain later. Each builds on the
+   replacement readiness (v0.6.13). Each builds on the
    [LMS inventory](discovery/lms-inventory.md) and
    [ADR 0001](adr/0001-modules-and-integrations.md). Content standards
    (SCORM, H5P, xAPI, LTI) are **not used**; see
-   [learning/standards.md](learning/standards.md).
+   [learning/standards.md](learning/standards.md). Moodle stays live and
+   untouched until a later, separately approved decision.
 3. **v0.7.0 Agreements and legal.** Agreements register, templates, versions,
    renewals, and DocuSeal e-signing.
 4. **v0.8.0 Hiring and integrations.** Hiring, and links to the LMS, MyAPES

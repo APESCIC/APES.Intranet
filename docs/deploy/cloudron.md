@@ -61,8 +61,8 @@ cache on every start, which picks up any changed value.
 | MySQL | `CLOUDRON_MYSQL_HOST`, `CLOUDRON_MYSQL_PORT`, `CLOUDRON_MYSQL_DATABASE`, `CLOUDRON_MYSQL_USERNAME`, `CLOUDRON_MYSQL_PASSWORD`, `CLOUDRON_MYSQL_URL` | `CLOUDRON_MYSQL_PASSWORD`, `CLOUDRON_MYSQL_URL` |
 | Redis | `CLOUDRON_REDIS_HOST`, `CLOUDRON_REDIS_PORT`, `CLOUDRON_REDIS_PASSWORD`, `CLOUDRON_REDIS_URL` | `CLOUDRON_REDIS_PASSWORD`, `CLOUDRON_REDIS_URL` |
 | Sendmail | `CLOUDRON_MAIL_SMTP_SERVER`, `CLOUDRON_MAIL_SMTP_PORT`, `CLOUDRON_MAIL_SMTP_USERNAME`, `CLOUDRON_MAIL_SMTP_PASSWORD`, `CLOUDRON_MAIL_FROM`, `CLOUDRON_MAIL_DOMAIN` | `CLOUDRON_MAIL_SMTP_PASSWORD` |
-| LDAP | `CLOUDRON_LDAP_HOST`, `CLOUDRON_LDAP_PORT`, `CLOUDRON_LDAP_USERS_BASE_DN`, `CLOUDRON_LDAP_GROUPS_BASE_DN`, `CLOUDRON_LDAP_BIND_DN`, `CLOUDRON_LDAP_BIND_PASSWORD` | `CLOUDRON_LDAP_BIND_PASSWORD` |
-| OIDC client (no addon, set by hand) | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI` in `shared/.env` | `OIDC_CLIENT_SECRET` |
+| OIDC client (groups claim; no addon, set by hand) | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI`, `OIDC_SCOPES` in `shared/.env` | `OIDC_CLIENT_SECRET` |
+| Cloudron API (directory sync; no addon, set by hand) | `CLOUDRON_API_BASE`, `CLOUDRON_API_TOKEN` in `shared/.env` | `CLOUDRON_API_TOKEN` |
 | Web Push VAPID (no addon, set by hand) | `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` in `shared/.env` | `VAPID_PRIVATE_KEY` |
 
 `CLOUDRON_APP_ORIGIN` sets the app URL. When Redis is present it is used for
@@ -94,9 +94,9 @@ Rules:
 - `shared/.env` must not set `DB_PASSWORD`, `REDIS_PASSWORD`, `MAIL_PASSWORD`
   or `LDAP_BIND_PASSWORD`. The [preflight](#preflight) fails if it does, and a
   test fails if `.env.example` does.
-- The app was installed with Cloudron user management on, so the
-  `CLOUDRON_LDAP_*` variables exist (checked by name on 5 November 2026). The
-  preflight fails if they disappear.
+- The Cloudron LAMP package may still inject unused `CLOUDRON_LDAP_*`
+  variables. The intranet ignores them; do not copy `LDAP_BIND_PASSWORD` into
+  `shared/.env`.
 - The OIDC values live in `/app/data/shared/.env`, which is part of the app
   backup, so a restore keeps them. A clone on another domain needs its own
   OIDC client with that domain's redirect URI
@@ -310,3 +310,39 @@ restoring the whole app.
   The sendmail check only connects and says `QUIT`, so it sends nothing.
   After 3 failed checks in a row, admins get one email per outage.
 - Sign in with a Cloudron account in one of the 8 approved groups.
+
+## Sign-in and directory smoke checks
+
+Sign-in detail: [cloudron-sign-in.md](../cloudron-sign-in.md). Directory sync:
+[people/directory-sync.md](../people/directory-sync.md).
+
+### Before deploy
+
+1. Take a Cloudron backup of the intranet app and wait until it finishes.
+2. Run the [preflight](#preflight) against the live app. It must `PASS` that
+   `CLOUDRON_API_TOKEN` is set and that `QA_LOGIN_ENABLED` is off. **Stop** if
+   the token is missing: the APES IT Administrator creates a Readonly API
+   token with Bambie's approval and adds it to `shared/.env` (record the
+   token *name* only on the issue — never the value).
+3. Confirm the eight approved `intranet.*` groups still exist in Cloudron
+   (see [cloudron-sign-in.md](../cloudron-sign-in.md)).
+
+### After deploy
+
+1. Check `/healthz` shows the new tag (`version` and `revision`).
+2. Smoke sign-in: an `intranet.admin` member, a staff member, and a Cloudron
+   user in none of the eight groups (expect "No intranet access").
+3. Open **Admin > System status**: directory source should read `cloudron`,
+   OIDC client (groups claim) and Cloudron API checks should be `ok`, with the
+   API token shown only as `•••••• (set)`. There is no LDAP row.
+
+### Rollback — redeploy the previous release
+
+Redeploy the previous published tag via
+
+```powershell
+gh workflow run deploy-cloudron.yml -f tag=vX.Y.Z
+```
+
+then confirm `/healthz` shows that tag. There is no LDAP switch-back; the
+intranet uses only OIDC groups and the Cloudron API.

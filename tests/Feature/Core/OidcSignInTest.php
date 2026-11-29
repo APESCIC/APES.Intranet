@@ -3,13 +3,16 @@
 use App\Core\Access\AccessMatrix;
 use App\Core\Auth\OidcIdentity;
 use App\Models\User;
+use Database\Seeders\HrPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Hr\HrPermissions;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
+    $this->seed(HrPermissionsSeeder::class);
     fakeCloudron($this);
 });
 
@@ -46,7 +49,7 @@ it('gives a supervisor group member team.supervise but not team.manage', functio
     expect($user->getRoleNames()->sort()->values()->all())->toBe(['supervisor', 'volunteer'])
         ->and($user->can(AccessMatrix::TEAM_SUPERVISE))->toBeTrue()
         ->and($user->can(AccessMatrix::TEAM_MANAGE))->toBeFalse()
-        ->and($user->can(AccessMatrix::HR_ACCESS))->toBeFalse();
+        ->and($user->can(HrPermissions::ACCESS))->toBeFalse();
 });
 
 it('gives a management group member team.supervise, team.manage and HR access', function () {
@@ -56,7 +59,7 @@ it('gives a management group member team.supervise, team.manage and HR access', 
     expect($user->getRoleNames()->sort()->values()->all())->toBe(['management', 'staff'])
         ->and($user->can(AccessMatrix::TEAM_SUPERVISE))->toBeTrue()
         ->and($user->can(AccessMatrix::TEAM_MANAGE))->toBeTrue()
-        ->and($user->can(AccessMatrix::HR_ACCESS))->toBeTrue();
+        ->and($user->can(HrPermissions::ACCESS))->toBeTrue();
 });
 
 it('removes a role at the next sign-in when the group is removed', function () {
@@ -105,8 +108,7 @@ it('refuses an email already used by a different Cloudron account', function () 
 });
 
 it('denies an identity without an email', function () {
-    $this->idp->identity = new OidcIdentity('sub-alex', null, 'Alex');
-    $this->directory->groups = ['intranet.staff'];
+    $this->idp->identity = new OidcIdentity('sub-alex', null, 'Alex', null, ['intranet.staff']);
 
     $this->get(route('auth.callback'))->assertForbidden();
     $this->assertGuest();
@@ -120,10 +122,32 @@ it('shows a temporary error when Cloudron is unavailable', function () {
     $this->assertGuest();
 });
 
-it('shows a temporary error when the directory is unavailable', function () {
-    $this->directory->unavailable = true;
+it('maps OIDC groups claim roles and ignores other groups', function () {
+    signInWithCloudron($this, ['intranet.staff', 'intranet.hr', 'other']);
 
-    signInWithCloudron($this, ['intranet.staff'])->assertStatus(503);
+    expect(User::where('email', 'alex@example.test')->firstOrFail()->getRoleNames()->sort()->values()->all())
+        ->toBe(['hr', 'staff'])
+        ->and(User::where('email', 'alex@example.test')->firstOrFail()->cloudron_username)->toBe('alex');
+});
+
+it('returns 503 and leaves roles unchanged when the groups claim is missing', function () {
+    signInWithCloudron($this, ['intranet.staff']);
+    $user = User::where('oidc_sub', 'sub-alex')->firstOrFail();
+    $this->post(route('logout'));
+
+    $this->idp->identity = new OidcIdentity('sub-alex', 'alex@example.test', 'Alex Example', null, null, 'alex');
+    $this->get(route('auth.callback'))->assertStatus(503);
+
+    $user->refresh();
+    expect($user->getRoleNames()->all())->toBe(['staff'])
+        ->and($user->is_active)->toBeTrue();
+});
+
+it('denies access for an empty groups claim or only non-intranet groups', function () {
+    signInWithCloudron($this, [])->assertForbidden();
+    $this->assertGuest();
+
+    signInWithCloudron($this, ['students.only'])->assertForbidden();
     $this->assertGuest();
 });
 
@@ -134,12 +158,16 @@ it('signs out', function () {
     $this->assertGuest();
 });
 
-it('keeps OIDC and LDAP secrets blank in the committed env examples', function () {
+it('keeps OIDC secrets blank in the committed env examples and omits LDAP keys', function () {
     foreach (['.env.example', '.env.herd.example'] as $file) {
         $lines = file(base_path($file), FILE_IGNORE_NEW_LINES);
+        $joined = implode("\n", $lines);
 
-        foreach (['OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'LDAP_BIND_DN', 'LDAP_BIND_PASSWORD'] as $key) {
+        foreach (['OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET'] as $key) {
             expect($lines)->toContain($key.'=');
         }
+
+        expect($joined)->not->toMatch('/^LDAP_/m')
+            ->and($joined)->not->toContain('INTRANET_DIRECTORY_SOURCE');
     }
 });

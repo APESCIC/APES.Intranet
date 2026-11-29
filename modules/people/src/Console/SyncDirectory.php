@@ -9,14 +9,22 @@ class SyncDirectory extends Command
 {
     protected $signature = 'people:sync-directory';
 
-    protected $description = 'Read Cloudron LDAP and create, update or deactivate intranet members.';
+    protected $description = 'Read the Cloudron directory and create, update or deactivate intranet members.';
 
     public function handle(MemberDirectorySync $sync): int
     {
-        $summary = $sync->run('ldap');
+        $source = 'cloudron_api';
+        $summary = $sync->run($source);
+
+        if (isset($summary['stopped'])) {
+            $this->error(sprintf('Directory sync stopped (%s). No member records were changed.', $summary['stopped']));
+
+            return self::FAILURE;
+        }
 
         $this->info(sprintf(
-            'Directory sync finished: %d seen, %d created, %d updated, %d deactivated, %d unchanged.',
+            'Directory sync finished (%s): %d seen, %d created, %d updated, %d deactivated, %d unchanged.',
+            $source,
             $summary['seen'],
             $summary['created'],
             $summary['updated'],

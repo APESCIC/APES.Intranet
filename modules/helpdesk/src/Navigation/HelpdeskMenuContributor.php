@@ -2,6 +2,7 @@
 
 namespace Modules\Helpdesk\Navigation;
 
+use App\Core\Access\AccessMatrix;
 use App\Core\Modules\BelongsToModule;
 use App\Core\Navigation\MenuContributor;
 use App\Core\Navigation\MenuMode;
@@ -21,18 +22,30 @@ final class HelpdeskMenuContributor implements BelongsToModule, MenuContributor
     {
         if ($mode === MenuMode::Admin) {
             return [
-                new NavGroup('admin-helpdesk', 'Help desk admin', [
-                    NavItem::route('helpdesk-topics', 'Topics and routing', 'tags', HelpdeskPermissions::CATEGORIES_MANAGE, 'admin.helpdesk.categories.index', null, 'helpdesk'),
-                ]),
+                new NavGroup('admin-helpdesk', 'Help desk', [
+                    NavItem::route(
+                        'helpdesk-topics',
+                        'Topics and routing',
+                        'tags',
+                        HelpdeskPermissions::CATEGORIES_MANAGE,
+                        'admin.helpdesk.categories.index',
+                        null,
+                        'helpdesk',
+                        'Queues, SLA targets and identity checks',
+                    ),
+                ], icon: 'life-buoy'),
             ];
         }
 
         return [
+            new NavGroup('helpdesk', 'Help desk', [
+                NavItem::route('help-desk', 'Help desk', 'life-buoy', AccessMatrix::INTRANET_ACCESS, 'helpdesk.tickets.index', 'helpdesk.tickets.*', 'helpdesk'),
+            ], foldInto: 'support'),
             new NavGroup('helpdesk-queues', 'Help desk queues', [
                 NavItem::route('helpdesk-it', 'IT queue', 'monitor-cog', HelpdeskPermissions::QUEUE_IT, 'helpdesk.queues.it', null, 'helpdesk'),
                 NavItem::route('helpdesk-management', 'Management queue', 'briefcase', HelpdeskPermissions::QUEUE_MANAGEMENT, 'helpdesk.queues.management', null, 'helpdesk'),
                 NavItem::route('helpdesk-reports', 'Help desk reports', 'chart-column', HelpdeskPermissions::REPORTS_VIEW, 'helpdesk.reports.index', 'helpdesk.reports.*', 'helpdesk'),
-            ]),
+            ], foldInto: 'support'),
         ];
     }
 }

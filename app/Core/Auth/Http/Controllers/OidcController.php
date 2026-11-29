@@ -3,9 +3,7 @@
 namespace App\Core\Auth\Http\Controllers;
 
 use App\Core\Audit\AuditLogger;
-use App\Core\Auth\Contracts\DirectoryGroups;
 use App\Core\Auth\Contracts\IdentityProvider;
-use App\Core\Auth\Exceptions\DirectoryUnavailable;
 use App\Core\Auth\Exceptions\IdentityProviderUnavailable;
 use App\Core\Auth\FreshSignIn;
 use App\Core\Auth\GroupRoleMapper;
@@ -71,7 +69,6 @@ class OidcController
     public function callback(
         Request $request,
         IdentityProvider $identityProvider,
-        DirectoryGroups $directory,
         GroupRoleMapper $mapper,
     ): RedirectResponse|Response {
         try {
@@ -87,11 +84,10 @@ class OidcController
 
         $email = Str::lower($identity->email);
 
-        try {
-            $groups = $directory->groupsForEmail($email);
-        } catch (DirectoryUnavailable $exception) {
-            report($exception);
-            abort(503, 'The APES directory is unavailable. Please try again in a few minutes.');
+        // Missing claim: leave roles alone. Empty list is a real "no groups" answer.
+        $groups = $identity->groups;
+        if ($groups === null) {
+            abort(503, 'Cloudron sign-in is temporarily unavailable. Please try again in a few minutes.');
         }
 
         $roles = $mapper->rolesFor($groups);
@@ -124,6 +120,7 @@ class OidcController
             'oidc_sub' => $identity->subject,
             'email' => $email,
             'name' => $identity->name ?? $email,
+            'cloudron_username' => $identity->preferredUsername ?? $user->cloudron_username,
             'email_verified_at' => $user->email_verified_at ?? now(),
             'is_active' => true,
             'deactivated_at' => null,

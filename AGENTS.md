@@ -17,16 +17,17 @@ The private intranet for APES CIC staff, volunteers and students: updates, the d
 - Laravel on PHP 8.4, MySQL, Vite on port 5174, Redis and mail via Cloudron addons in production.
 - Local stack: Laravel Herd Pro only, with fake demo data. Never real HR, student, volunteer or agreement data.
 - Key paths: `app/`, `resources/`, `routes/`, `database/`, `docs/`, `.cursor/skills/`, `deploy/cloudron/`.
-- App shell (from v0.6.11): top bar with logo (no Staff/Admin subtitle for admins), Home link, section mega menus (More overflow when needed), notification bell and account menu (Intranet/Admin panel links for admins); content column at 95% viewport width; opaque panels. No hamburger drawer. Layout and keyboard notes: [docs/shell.md](docs/shell.md).
+- App shell (v0.6.11+, phone menu #422): top bar with logo (no Staff/Admin subtitle for admins); **64rem+** Home link and section mega menus (More overflow when needed); **below 64rem** Menu button opening a full-height phone menu panel (section icons, appearance controls); notification bell and account menu (Intranet/Admin panel links for admins); content column at 95% viewport width; opaque panels. No left-rail drawer. Layout and keyboard notes: [docs/shell.md](docs/shell.md).
+- Site footer (v0.6.18+): grouped links (Legal, Trust and help, About) from `footer_links`, plus the existing version pill; Privacy and Cookies stay locked for Everyone. Legal pages how-to: [docs/legal-pages.md](docs/legal-pages.md).
 
 ## Local development and preview
 
 | Item | Value |
 | --- | --- |
 | Clone | `C:\Users\BambieMurphy\Documents\GitHub\APES.Intranet` |
-| Herd site | `apes-intranet` (linked; PHP 8.4 isolated, `ldap` on, as on Cloudron) |
+| Herd site | `apes-intranet` (linked; PHP 8.4 isolated) |
 | Preview URL | `https://apes-intranet.test` (Herd secure; `http://` redirects) |
-| Preview command | `scripts\preview.ps1` (live preview gate), then `npm run dev` / Vite |
+| Preview command | `scripts\preview.ps1` (live preview gate: syncs code, runs pending migrations locally, idempotent `LegalPagesSeeder` only, `/healthz`, Vite), then `npm run dev` / Vite |
 | HMR port | 5174 (Vite) |
 | Env file | `.env.example` (key names only, never values) |
 | Database | MySQL `apes_intranet_local` (Herd MySQL 8.4 on 127.0.0.1:3306, `root`, empty password) |
@@ -79,7 +80,7 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 | `/release` | Tag and GitHub release |
 | `/deploy` | Cloudron deploy, evidence, close-out |
 | `. .\scripts\herd-env.ps1` | Herd PHP 8.4, Composer, Node 22 on `PATH` |
-| `scripts\preview.ps1` | Live preview gate |
+| `scripts\preview.ps1` | Live preview gate (migrate pending + idempotent LegalPagesSeeder) |
 | `scripts\herd-setup.ps1` | Set up or repair the Herd site |
 | `npm run dev` | Vite on 5174 |
 | `php artisan demo:seed` / `demo:reset` | Load / wipe+reload fake demo data (`reset` asks first) |
@@ -121,13 +122,14 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 - Never commit to `main`, force-push, or rebase a shared branch.
 - No merge into `main`, release or deploy without the ship-gate answer in the current chat.
 - The Project coordinator chat title stays `Next version plan – APES.Intranet` unless Bambie asks to change it.
-- Ask before migrations, `demo:reset`, or installing any system tool.
+- Ask before `demo:reset`, installing any system tool, or ad-hoc migrations outside `scripts\preview.ps1` / `scripts\herd-setup.ps1` (those already run pending migrations locally).
 - Do not rename or delete milestones or labels; do not change DNS or Cloudflare.
 - Docs live in this repo; anything that must not be public goes in `APESCIC/.github-private` `docs/apes-intranet/`. Never hand a document off to SharePoint.
 - Free GitHub features only. Security reviews use tests and the `review-security` skill, never Aikido.
 
 ## Decisions and gotchas
 
+- 2026-11-22: Admin dashboard shared default is gated by `INTRANET_DIRECTOR_EMAIL` → `config('intranet.director_email')` (email match, not a Spatie role). Name only in `.env.example`; value in APES Vault / Cloudron env.
 - 2026-11-14: Laravel Herd Pro is the only local set-up (Bambie, #282), replacing Laragon (#213, #344).
 - Herd's global `php` may be newer than 8.4: always use `herd-env.ps1` / `herd php`.
 - After Herd restarts, `herd services:list` can show MySQL stopped while port 3306 still answers; start by service id. Trust `scripts\preview.ps1`.

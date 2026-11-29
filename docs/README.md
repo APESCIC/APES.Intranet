@@ -30,8 +30,10 @@ for organisation members ([where documents live](decisions.md#where-documents-li
 | [decisions.md](decisions.md) | Bambie's decisions: stack, sign-in, features, hosting, shipping, roadmap |
 | [architecture.md](architecture.md) | Core, Modules and Plugins, roles and permissions, fresh sign-in and the audit log |
 | [shell.md](shell.md) | Top horizontal menu, account menu, bell, Staff/Admin switch and mobile drawer |
+| [legal-pages.md](legal-pages.md) | Edit and publish legal pages, footer links, Terms acceptance, cookie register |
 | [adr/0001-modules-and-integrations.md](adr/0001-modules-and-integrations.md) | Modules, Integrations and the module registry |
 | [accessibility.md](accessibility.md) | The WCAG 2.2 AA baseline, the automated check and rules for new pages |
+| [accessibility-themes-v0.6.14.md](accessibility-themes-v0.6.14.md) | Theme contrast and keyboard check for Glass/Jungle × light/dark (v0.6.14) |
 | [dpia/clock-in-geofence.md](dpia/clock-in-geofence.md) | The approved data protection impact assessment for the clock-in geofence |
 | [dpia/hr-records.md](dpia/hr-records.md) | The approved DPIA for HR records (DBS, right-to-work, leave, appraisals) |
 | [dpia/learning-records.md](dpia/learning-records.md) | The approved DPIA for Learning Module learner records (enrolment, progress, future grades) |
@@ -45,7 +47,7 @@ for organisation members ([where documents live](decisions.md#where-documents-li
 | Doc | What it covers |
 | --- | --- |
 | [people/README.md](people/README.md) | Directory, organisation chart, profiles, student placements and 2FA status |
-| [people/directory-sync.md](people/directory-sync.md) | The nightly read-only sync from Cloudron LDAP |
+| [people/directory-sync.md](people/directory-sync.md) | The nightly read-only sync from the Cloudron API |
 | [communications/README.md](communications/README.md) | Dashboard, updates, events, handbook, policies and Microsoft 365 links |
 | [communications/admin-menu-mode.md](communications/admin-menu-mode.md) | The Staff and Admin panel switch |
 | [communications/microsoft-links-a11y.md](communications/microsoft-links-a11y.md) | Accessibility and mobile notes for the Microsoft 365 links |

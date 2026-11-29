@@ -2,11 +2,15 @@
 
 namespace Modules\Operations;
 
+use App\Core\Modules\ModuleGuards;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Modules\Operations\Analytics\OperationsDailyMetrics;
 use Modules\Operations\Console\AlertMissedChecklists;
 use Modules\Operations\Console\FlagMissedClockOuts;
+use Modules\Operations\Dashboard\OperationsAdminDashboardCards;
 use Modules\Operations\Dashboard\OperationsDashboardCards;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\Task;
@@ -23,6 +27,10 @@ class OperationsServiceProvider extends ServiceProvider
         $this->app->tag([OperationsMenuContributor::class], 'intranet.menu');
         $this->app->singleton(OperationsDashboardCards::class);
         $this->app->tag([OperationsDashboardCards::class], 'intranet.dashboard');
+        $this->app->singleton(OperationsAdminDashboardCards::class);
+        $this->app->tag([OperationsAdminDashboardCards::class], 'intranet.admin-dashboard');
+        $this->app->singleton(OperationsDailyMetrics::class);
+        $this->app->tag([OperationsDailyMetrics::class], 'intranet.daily-metrics');
     }
 
     public function boot(): void
@@ -35,5 +43,14 @@ class OperationsServiceProvider extends ServiceProvider
 
         Gate::policy(Task::class, TaskPolicy::class);
         Gate::policy(ChecklistRun::class, ChecklistRunPolicy::class);
+
+        Schedule::command('operations:flag-missed-clock-outs')
+            ->everyFifteenMinutes()
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('operations'));
+        Schedule::command('operations:alert-missed-checklists')
+            ->everyFiveMinutes()
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('operations'));
     }
 }

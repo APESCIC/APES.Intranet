@@ -2,12 +2,16 @@ import {
     Activity,
     AppWindow,
     Bell,
+    BellRing,
+    Blocks,
     BookOpen,
     Boxes,
     Briefcase,
     CalendarCheck,
     CalendarDays,
+    ChartBar,
     ChartColumn,
+    ChartPie,
     ChevronDown,
     CircleUser,
     ClipboardCheck,
@@ -16,16 +20,21 @@ import {
     Cloud,
     createIcons,
     ExternalLink,
+    FilePen,
     FilePenLine,
     FileText,
     FlaskConical,
     Folder,
     GraduationCap,
+    Heart,
     History,
+    IdCard,
     KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    Library,
     LifeBuoy,
+    Link,
     ListChecks,
     ListTodo,
     LogIn,
@@ -34,12 +43,15 @@ import {
     MapPin,
     Megaphone,
     Menu,
+    Moon,
     MessagesSquare,
     MonitorCog,
     Network,
     Newspaper,
     Plus,
+    Scale,
     ScrollText,
+    Sun,
     Shield,
     ShieldCheck,
     ShieldHalf,
@@ -48,24 +60,32 @@ import {
     Users,
     X,
 } from 'lucide';
+import { initAppearance } from './shell/appearance.js';
 import { initClockForm } from './operations/clock.js';
 import { initSignaturePads } from './operations/signature.js';
 import { initPushPreferences, registerPushServiceWorker } from './push.js';
 import { initNotificationBell } from './shell/notification-bell.js';
 import { initQaSwitcher } from './shell/qa-switcher.js';
+import { initPhoneMenu } from './shell/phone-menu.js';
 import { initTopNav } from './shell/top-nav.js';
 import { initUserMenu } from './shell/user-menu.js';
+import { initModulesStateDialog } from './admin/modules-state.js';
+import { initHelpdeskTopicsEditor } from './helpdesk/topics-editor.js';
 
 const icons = {
     Activity,
     AppWindow,
     Bell,
+    BellRing,
+    Blocks,
     BookOpen,
     Boxes,
     Briefcase,
     CalendarCheck,
     CalendarDays,
+    ChartBar,
     ChartColumn,
+    ChartPie,
     ChevronDown,
     CircleUser,
     ClipboardCheck,
@@ -73,16 +93,21 @@ const icons = {
     Clock,
     Cloud,
     ExternalLink,
+    FilePen,
     FilePenLine,
     FileText,
     FlaskConical,
     Folder,
     GraduationCap,
+    Heart,
     History,
+    IdCard,
     KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    Library,
     LifeBuoy,
+    Link,
     ListChecks,
     ListTodo,
     LogIn,
@@ -91,12 +116,15 @@ const icons = {
     MapPin,
     Megaphone,
     Menu,
+    Moon,
     MessagesSquare,
     MonitorCog,
     Network,
     Newspaper,
     Plus,
+    Scale,
     ScrollText,
+    Sun,
     Shield,
     ShieldCheck,
     ShieldHalf,
@@ -114,8 +142,12 @@ function init() {
             focusable: 'false',
         },
     });
+    initAppearance();
+    initPhoneMenu();
     initTopNav();
     initUserMenu();
+    initModulesStateDialog();
+    initHelpdeskTopicsEditor();
     initQaSwitcher();
     initNotificationBell();
     initClockForm();

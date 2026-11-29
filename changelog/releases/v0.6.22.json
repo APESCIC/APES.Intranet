@@ -1,0 +1,36 @@
+{
+    "version": "v0.6.22",
+    "released_at": "2026-11-29",
+    "title": "Further rota improvements",
+    "summary": "Rota managers get hours totals, print and CSV export, Working Time planning warnings, coloured templates with unpaid breaks, copy a day within the week, and a clearer keyboard-friendly week grid.",
+    "audiences": [
+        "staff"
+    ],
+    "changes": {
+        "added": [
+            "Planned hours totals per person and under each day on the week table (open shifts count in the day total only).",
+            "Print week and download a CSV of the week's shifts (rota managers only).",
+            "Working Time planning warnings for long shifts without a break, short rest between shifts, and more than 48 hours in the week (guidance only; does not block saving).",
+            "Optional colour and unpaid break minutes on shift templates, with colour on the grid and breaks taken off hour totals.",
+            "Copy one day's shifts onto another day in the same week."
+        ],
+        "changed": [
+            "The week table keeps a sticky Person column on phones, shows clearer keyboard focus, and returns focus when a cell dialog closes.",
+            "Operations docs describe the table, copy week and these extras, plus a short accessibility note."
+        ]
+    },
+    "internal_notes": [
+        "Epic #523. Leaves #525, #526, #527, #528, #529. Additive migration for template colour and break_minutes. Stack remains Blade and small JavaScript."
+    ],
+    "module_versions": {
+        "core": "v0.6.22",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}
