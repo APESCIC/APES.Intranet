@@ -28,7 +28,10 @@ return new class extends Migration
             $table->timestamp('published_at');
             $table->timestamps();
 
-            $table->unique(['agreement_template_id', 'version_number']);
+            $table->unique(
+                ['agreement_template_id', 'version_number'],
+                'agreement_template_versions_unique',
+            );
         });
     }
 
