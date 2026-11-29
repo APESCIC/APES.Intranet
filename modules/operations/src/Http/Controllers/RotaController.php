@@ -221,7 +221,7 @@ class RotaController
         $lines = ['Person,Role,Day,Start,End,Site'];
         foreach ($shifts as $shift) {
             $lines[] = implode(',', [
-                self::csvField($shift->member?->name ?? 'Open'),
+                self::csvField($shift->member !== null ? $shift->member->name : 'Open'),
                 self::csvField($shift->role),
                 self::csvField($shift->starts_at->format('Y-m-d')),
                 self::csvField($shift->starts_at->format('H:i')),
