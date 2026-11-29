@@ -35,6 +35,15 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                     'agreements',
                 ),
                 NavItem::route(
+                    'agreements-send',
+                    'Send for signing',
+                    'file-pen',
+                    AccessMatrix::LEGAL_ACCESS,
+                    'agreements.signing.create',
+                    'agreements.signing.*',
+                    'agreements',
+                ),
+                NavItem::route(
                     'agreements-mine',
                     'My agreements',
                     'file-text',

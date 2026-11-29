@@ -3,6 +3,7 @@
 use App\Core\Access\AccessMatrix;
 use Illuminate\Support\Facades\Route;
 use Modules\Agreements\Http\Controllers\AgreementRegisterController;
+use Modules\Agreements\Http\Controllers\AgreementSigningController;
 use Modules\Agreements\Http\Controllers\AgreementTemplateController;
 use Modules\Agreements\Http\Controllers\LegalRegisterController;
 use Modules\Agreements\Http\Controllers\MyAgreementsController;
@@ -12,10 +13,14 @@ Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:
     ->name('agreements.')
     ->group(function (): void {
         Route::get('/mine', MyAgreementsController::class)->name('mine');
+        Route::get('/{agreement}/sign', [AgreementSigningController::class, 'show'])->whereNumber('agreement')->name('sign.show');
+        Route::post('/{agreement}/sign', [AgreementSigningController::class, 'storeSignature'])->whereNumber('agreement')->name('sign.store');
 
         Route::middleware(['can:'.AccessMatrix::LEGAL_ACCESS, 'fresh-signin'])->group(function (): void {
             Route::get('/register', [AgreementRegisterController::class, 'index'])->name('register.index');
             Route::get('/register/export', [AgreementRegisterController::class, 'export'])->name('register.export');
+            Route::get('/send', [AgreementSigningController::class, 'create'])->name('signing.create');
+            Route::post('/send', [AgreementSigningController::class, 'store'])->name('signing.store');
             Route::get('/legal', [LegalRegisterController::class, 'index'])->name('legal.index');
             Route::post('/legal', [LegalRegisterController::class, 'store'])->name('legal.store');
             Route::get('/templates', [AgreementTemplateController::class, 'index'])->name('templates.index');
