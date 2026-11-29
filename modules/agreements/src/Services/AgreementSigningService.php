@@ -15,7 +15,10 @@ use Modules\Agreements\Models\AgreementTemplateVersion;
 
 final class AgreementSigningService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SignedAgreementPdf $pdf,
+    ) {}
 
     public function sendForSigning(
         User $actor,
@@ -120,10 +123,33 @@ final class AgreementSigningService
                 'signed_user_agent' => substr((string) $request->userAgent(), 0, 500),
             ])->save();
 
+            $pdfPath = 'agreements/signed/'.$agreement->id.'.pdf';
+            $evidencePath = 'agreements/signed/'.$agreement->id.'.audit.json';
+            Storage::disk($disk)->put($pdfPath, $this->pdf->render($agreement->fresh(['user', 'templateVersion'])));
+            Storage::disk($disk)->put($evidencePath, json_encode([
+                'agreement_id' => $agreement->id,
+                'member_id' => $member->id,
+                'signed_at' => $agreement->signed_at?->toIso8601String(),
+                'content_hash' => $agreement->content_hash,
+                'version_label' => $agreement->version_label,
+                'template_version_id' => $agreement->template_version_id,
+                'signature_path' => $agreement->signature_path,
+                'signed_ip' => $agreement->signed_ip,
+                'signed_user_agent' => $agreement->signed_user_agent,
+                'typed_signature' => ! $hasPad,
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            $agreement->forceFill([
+                'signed_pdf_path' => $pdfPath,
+                'audit_evidence_path' => $evidencePath,
+            ])->save();
+
             $this->audit->record('agreements.signed', $agreement, [
                 'member_id' => $member->id,
                 'content_hash' => $agreement->content_hash,
                 'typed' => ! $hasPad,
+                'signed_pdf_path' => $pdfPath,
+                'audit_evidence_path' => $evidencePath,
             ], $member);
 
             return $agreement->refresh();
