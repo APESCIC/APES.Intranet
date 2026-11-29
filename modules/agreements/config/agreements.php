@@ -10,4 +10,5 @@ return [
     ],
     'virus_scanner' => env('AGREEMENTS_VIRUS_SCANNER', 'fake'),
     'virus_scan_required' => (bool) env('AGREEMENTS_VIRUS_SCAN_REQUIRED', false),
+    'clamav_binary' => env('AGREEMENTS_CLAMAV_BINARY', 'clamscan'),
 ];
