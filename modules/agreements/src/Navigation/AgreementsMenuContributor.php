@@ -70,6 +70,15 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                     'agreements.templates.*',
                     'agreements',
                 ),
+                NavItem::route(
+                    'official-policies',
+                    'Official policies',
+                    'file-text',
+                    AccessMatrix::LEGAL_ACCESS,
+                    'agreements.policies.index',
+                    'agreements.policies.*',
+                    'agreements',
+                ),
             ], icon: 'file-pen', foldInto: 'support'),
         ];
     }
