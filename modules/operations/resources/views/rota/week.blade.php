@@ -32,6 +32,11 @@
 
     <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading">
         <h2 id="week-grid-heading" class="mb-3 font-serif text-xl font-semibold">Week grid</h2>
+        @if ($grid['has_overnight'])
+            <p class="mb-3 text-sm text-sg-muted" data-rota-overnight-note>
+                Overnight shifts stay on the day they start. Hours count the full length until they end the next morning.
+            </p>
+        @endif
         <x-operations::table-scroll label="Person by day rota for this week">
             <table class="sg-table" data-rota-grid>
                 <thead>
@@ -43,6 +48,7 @@
                                 <span class="font-normal text-sg-muted">{{ $day->format('j M') }}</span>
                             </th>
                         @endforeach
+                        <th scope="col" class="min-w-[5rem] text-right">Week</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -96,9 +102,20 @@
                                     >Add</button>
                                 </td>
                             @endforeach
+                            <td class="align-top text-right font-medium" data-rota-row-total="{{ $row['key'] }}">{{ $row['week_hours_label'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
+                <tfoot>
+                    <tr data-rota-day-totals>
+                        <th scope="row" class="sticky left-0 z-10 bg-sg-mist">Day total</th>
+                        @foreach ($grid['days'] as $day)
+                            @php($dayKey = $day->toDateString())
+                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
+                        @endforeach
+                        <td></td>
+                    </tr>
+                </tfoot>
             </table>
         </x-operations::table-scroll>
     </section>

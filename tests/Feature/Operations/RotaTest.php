@@ -190,6 +190,36 @@ it('shows the week as a person-by-day grid with open shifts and team volunteers'
     $this->actingAs(Operations::member())->get(route('operations.rota.weeks.show', $week))->assertForbidden();
 });
 
+it('shows hours totals per person and day matching the shifts on the week', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $staff = Operations::member(RoleName::Staff, ['name' => 'Totals Keeper']);
+    $weekStart = CarbonImmutable::parse('2026-11-16');
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, $weekStart);
+
+    Operations::shift($week, $staff, $weekStart->setTime(9, 0), 8, 'Day care');
+    Operations::shift($week, $staff, $weekStart->addDay()->setTime(9, 0), 4, 'Short shift');
+    Operations::shift($week, null, $weekStart->setTime(14, 0), 3, 'Open cover');
+    Operations::shift($week, $staff, $weekStart->addDays(2)->setTime(22, 0), 6, 'Night check');
+
+    $response = $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week));
+
+    $response->assertOk()
+        ->assertSee('data-rota-row-total="user:'.$staff->id.'"', false)
+        ->assertSee('>18h<', false)
+        ->assertSee('data-rota-day-total="2026-11-16"', false)
+        ->assertSee('data-rota-day-total="2026-11-17"', false)
+        ->assertSee('data-rota-overnight-note', false)
+        ->assertSee('Overnight shifts stay on the day they start');
+
+    $html = $response->getContent();
+    expect($html)
+        ->toContain('data-rota-day-total="2026-11-16">11h')
+        ->toContain('data-rota-day-total="2026-11-17">4h')
+        ->toContain('data-rota-day-total="2026-11-18">6h')
+        ->toContain('data-rota-row-total="user:'.$staff->id.'">18h')
+        ->toContain('data-rota-row-total="open">3h');
+});
+
 it('lets a manager add and change shifts from a table cell', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
     $member = Operations::member(RoleName::Staff, ['name' => 'Cell Member']);

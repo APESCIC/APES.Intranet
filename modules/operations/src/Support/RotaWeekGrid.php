@@ -15,11 +15,17 @@ use Modules\Operations\Models\Shift;
 final class RotaWeekGrid
 {
     /**
-     * @return array{days: list<CarbonImmutable>, rows: list<array{key: string, label: string, subtitle: ?string, user_id: ?int, cells: array<string, list<Shift>>}>}
+     * @return array{
+     *     days: list<CarbonImmutable>,
+     *     rows: list<array{key: string, label: string, subtitle: ?string, user_id: ?int, cells: array<string, list<Shift>>, week_minutes: int, week_hours_label: string}>,
+     *     day_minutes: array<string, int>,
+     *     day_hours_labels: array<string, string>,
+     *     has_overnight: bool
+     * }
      */
     public static function forWeek(RotaWeek $week): array
     {
-        $week->loadMissing(['site', 'shifts.member', 'shifts.checklistRuns.template']);
+        $week->loadMissing(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
 
         $weekStart = CarbonImmutable::parse($week->week_start->toDateString())->startOfDay();
         $days = [];
@@ -50,8 +56,13 @@ final class RotaWeekGrid
 
         $byUserAndDay = [];
         $openByDay = [];
+        $hasOvernight = false;
 
         foreach ($week->shifts as $shift) {
+            if (self::isOvernight($shift)) {
+                $hasOvernight = true;
+            }
+
             $dayKey = $shift->starts_at->toDateString();
             if ($shift->user_id === null) {
                 $openByDay[$dayKey][] = $shift;
@@ -62,12 +73,24 @@ final class RotaWeekGrid
             $byUserAndDay[$shift->user_id][$dayKey][] = $shift;
         }
 
+        $dayMinutes = [];
+        foreach ($days as $day) {
+            $dayMinutes[$day->toDateString()] = 0;
+        }
+
         $rows = [];
         foreach ($people as $person) {
             $cells = [];
+            $weekMinutes = 0;
             foreach ($days as $day) {
                 $key = $day->toDateString();
-                $cells[$key] = $byUserAndDay[$person->id][$key] ?? [];
+                $shifts = $byUserAndDay[$person->id][$key] ?? [];
+                $cells[$key] = $shifts;
+                foreach ($shifts as $shift) {
+                    $minutes = RotaShiftHours::plannedMinutes($shift);
+                    $weekMinutes += $minutes;
+                    $dayMinutes[$key] += $minutes;
+                }
             }
 
             $rows[] = [
@@ -76,13 +99,22 @@ final class RotaWeekGrid
                 'subtitle' => $person->primaryRoleLabel() ?: $person->job_title,
                 'user_id' => (int) $person->id,
                 'cells' => $cells,
+                'week_minutes' => $weekMinutes,
+                'week_hours_label' => RotaShiftHours::formatHours($weekMinutes),
             ];
         }
 
         $openCells = [];
+        $openWeekMinutes = 0;
         foreach ($days as $day) {
             $key = $day->toDateString();
-            $openCells[$key] = $openByDay[$key] ?? [];
+            $shifts = $openByDay[$key] ?? [];
+            $openCells[$key] = $shifts;
+            foreach ($shifts as $shift) {
+                $minutes = RotaShiftHours::plannedMinutes($shift);
+                $openWeekMinutes += $minutes;
+                $dayMinutes[$key] += $minutes;
+            }
         }
 
         $rows[] = [
@@ -91,11 +123,21 @@ final class RotaWeekGrid
             'subtitle' => 'Unassigned',
             'user_id' => null,
             'cells' => $openCells,
+            'week_minutes' => $openWeekMinutes,
+            'week_hours_label' => RotaShiftHours::formatHours($openWeekMinutes),
         ];
+
+        $dayHoursLabels = [];
+        foreach ($dayMinutes as $key => $minutes) {
+            $dayHoursLabels[$key] = RotaShiftHours::formatHours($minutes);
+        }
 
         return [
             'days' => $days,
             'rows' => $rows,
+            'day_minutes' => $dayMinutes,
+            'day_hours_labels' => $dayHoursLabels,
+            'has_overnight' => $hasOvernight,
         ];
     }
 
