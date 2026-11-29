@@ -15,6 +15,7 @@
         </div>
         <button class="sg-btn sg-btn-secondary sg-btn-sm" type="submit">Filter</button>
         <a class="sg-btn sg-btn-ghost sg-btn-sm" href="{{ route('agreements.register.export', request()->query()) }}">Export CSV</a>
+        <a class="sg-btn sg-btn-primary sg-btn-sm" href="{{ route('agreements.signing.create') }}">Send for signing</a>
     </form>
 
     <section class="sg-card overflow-x-auto p-0" aria-labelledby="agreements-heading">

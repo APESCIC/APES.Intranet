@@ -8,6 +8,7 @@
                     <th class="px-4 py-3 font-medium" scope="col">Type</th>
                     <th class="px-4 py-3 font-medium" scope="col">Status</th>
                     <th class="px-4 py-3 font-medium" scope="col">Ends</th>
+                    <th class="px-4 py-3 font-medium" scope="col">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -22,10 +23,17 @@
                             @endif
                         </td>
                         <td class="px-4 py-3">{{ $agreement->ends_on?->format('d M Y') ?: '—' }}</td>
+                        <td class="px-4 py-3">
+                            @if ($agreement->status === 'pending_signature')
+                                <a class="sg-link" href="{{ route('agreements.sign.show', $agreement) }}">Sign now</a>
+                            @else
+                                —
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td class="px-4 py-6 text-sg-muted" colspan="4">You have no agreements yet.</td>
+                        <td class="px-4 py-6 text-sg-muted" colspan="5">You have no agreements yet.</td>
                     </tr>
                 @endforelse
             </tbody>
