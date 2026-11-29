@@ -2,7 +2,10 @@
 
 namespace Modules\Agreements;
 
+use App\Core\Modules\ModuleGuards;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Modules\Agreements\Console\RemindLegalRecordExpiry;
 use Modules\Agreements\Navigation\AgreementsMenuContributor;
 
 class AgreementsServiceProvider extends ServiceProvider
@@ -19,5 +22,11 @@ class AgreementsServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'agreements');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->commands([RemindLegalRecordExpiry::class]);
+
+        Schedule::command('agreements:remind-legal-expiry')
+            ->dailyAt('09:20')
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('agreements'));
     }
 }

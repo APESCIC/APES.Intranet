@@ -6,7 +6,6 @@ use App\Core\Access\AccessMatrix;
 use App\Core\Access\SensitiveData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Modules\Agreements\Models\Agreement;
@@ -72,7 +71,7 @@ final class AgreementRegisterController
         ]);
     }
 
-    public function pdf(Request $request, Agreement $agreement, SensitiveData $sensitive): Response|StreamedResponse
+    public function pdf(Request $request, Agreement $agreement, SensitiveData $sensitive): StreamedResponse
     {
         abort_unless($request->user()?->can(AccessMatrix::LEGAL_ACCESS), 403);
         $sensitive->openLegalRecord($agreement);
