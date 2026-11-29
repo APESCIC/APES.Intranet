@@ -190,6 +190,23 @@ it('shows the week as a person-by-day grid with open shifts and team volunteers'
     $this->actingAs(Operations::member())->get(route('operations.rota.weeks.show', $week))->assertForbidden();
 });
 
+it('exposes keyboard-reachable cell controls and dialogs on the week page', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, CarbonImmutable::parse('2026-11-16'));
+
+    $html = $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week))
+        ->assertOk()
+        ->assertSee('data-rota-add-cell', false)
+        ->assertSee('data-rota-add-dialog', false)
+        ->assertSee('data-rota-edit-dialog', false)
+        ->assertSee('data-rota-copy-day', false)
+        ->assertSee('Person by day rota for this week')
+        ->assertSee('focus-visible', false)
+        ->getContent();
+
+    expect($html)->toContain('lastTrigger');
+});
+
 it('shows hours totals per person and day matching the shifts on the week', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
     $staff = Operations::member(RoleName::Staff, ['name' => 'Totals Keeper']);
