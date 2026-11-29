@@ -20,6 +20,7 @@ use Modules\Operations\OperationsPermissions;
 use Modules\Operations\Services\ClashDetector;
 use Modules\Operations\Services\RotaBuilder;
 use Modules\Operations\Services\RotaPublisher;
+use Modules\Operations\Services\WorkingTimeWarnings;
 use Modules\Operations\Support\RotaWeekGrid;
 use Modules\Operations\Support\TeamAccess;
 use RuntimeException;
@@ -70,15 +71,18 @@ class RotaController
         return redirect()->route('operations.rota.weeks.show', $week)->with('status', 'Draft rota created from the templates.');
     }
 
-    public function showWeek(Request $request, RotaWeek $week, ClashDetector $clashes): View
+    public function showWeek(Request $request, RotaWeek $week, ClashDetector $clashes, WorkingTimeWarnings $workingTime): View
     {
         $this->authoriseManage($request, $week);
 
-        $week->load(['site', 'shifts.member', 'shifts.checklistRuns.template']);
+        $week->load(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
 
         return view('operations::rota.week', [
             'week' => $week,
             'clashes' => $clashes->forWeek($week),
+            'workingTimeWarnings' => $workingTime->forWeek($week),
+            'workingTimeSummaries' => $workingTime->summariesForWeek($week),
+            'workingTimeGuidance' => WorkingTimeWarnings::GUIDANCE,
             'grid' => RotaWeekGrid::forWeek($week),
             'templates' => ShiftTemplate::query()
                 ->where('site_id', $week->site_id)
@@ -90,7 +94,7 @@ class RotaController
         ]);
     }
 
-    public function storeShift(Request $request, RotaWeek $week, AuditLogger $audit, ApprovedLeaveLookup $leave, ClashDetector $clashes): RedirectResponse
+    public function storeShift(Request $request, RotaWeek $week, AuditLogger $audit, ApprovedLeaveLookup $leave, ClashDetector $clashes, WorkingTimeWarnings $workingTime): RedirectResponse
     {
         $this->authoriseManage($request, $week);
 
@@ -143,14 +147,14 @@ class RotaController
         ]);
         $audit->record('operations.shift_added', $shift, ['rota_week_id' => $week->id, 'user_id' => $shift->user_id]);
 
+        $week->load(['shifts.template', 'shifts.member']);
         $found = $userId !== null ? $clashes->forShift($shift) : [];
+        $wtr = $userId !== null ? $workingTime->forShift($shift->fresh(['template']), $week) : [];
 
-        return back()->with('status', $found === []
-            ? 'Shift added.'
-            : 'Shift added with a clash: '.implode('; ', $found).'.');
+        return back()->with('status', $this->shiftStatusMessage('Shift added', $found, $wtr));
     }
 
-    public function updateShift(Request $request, Shift $shift, AuditLogger $audit, ClashDetector $clashes, ApprovedLeaveLookup $leave): RedirectResponse
+    public function updateShift(Request $request, Shift $shift, AuditLogger $audit, ClashDetector $clashes, ApprovedLeaveLookup $leave, WorkingTimeWarnings $workingTime): RedirectResponse
     {
         $week = $shift->rotaWeek;
         $this->authoriseManage($request, $week);
@@ -192,11 +196,11 @@ class RotaController
             'ends_at' => $shift->ends_at->toDateTimeString(),
         ]);
 
+        $week->load(['shifts.template', 'shifts.member']);
         $found = $clashes->forShift($shift);
+        $wtr = $workingTime->forShift($shift->fresh(['template']), $week);
 
-        return back()->with('status', $found === []
-            ? 'Shift saved.'
-            : 'Shift saved with a clash: '.implode('; ', $found).'.');
+        return back()->with('status', $this->shiftStatusMessage('Shift saved', $found, $wtr));
     }
 
     public function destroyShift(Request $request, Shift $shift, AuditLogger $audit): RedirectResponse
@@ -284,6 +288,25 @@ class RotaController
         abort_if($week === null, 404);
         $week->loadMissing('site');
         abort_unless(TeamAccess::canManageSite($request->user(), $week->site, OperationsPermissions::ROTA_MANAGE), 403);
+    }
+
+    /**
+     * @param  list<string>  $clashes
+     * @param  list<string>  $workingTime
+     */
+    private function shiftStatusMessage(string $prefix, array $clashes, array $workingTime): string
+    {
+        $parts = [];
+        if ($clashes !== []) {
+            $parts[] = 'clash: '.implode('; ', $clashes);
+        }
+        if ($workingTime !== []) {
+            $parts[] = 'Working Time warning: '.implode('; ', $workingTime);
+        }
+
+        return $parts === []
+            ? $prefix.'.'
+            : $prefix.' with a '.implode(' · ', $parts).'.';
     }
 
     private static function csvField(?string $value): string
