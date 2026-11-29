@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $template_version_id
  * @property Carbon|null $starts_on
  * @property Carbon|null $ends_on
+ * @property Carbon|null $expiry_reminded_at
  * @property Carbon|null $signed_at
  * @property string|null $signed_pdf_path
  * @property string|null $signature_path
@@ -55,6 +56,7 @@ class Agreement extends Model
         'template_version_id',
         'starts_on',
         'ends_on',
+        'expiry_reminded_at',
         'signed_at',
         'signed_pdf_path',
         'signature_path',
@@ -72,6 +74,7 @@ class Agreement extends Model
         return [
             'starts_on' => 'date',
             'ends_on' => 'date',
+            'expiry_reminded_at' => 'datetime',
             'signed_at' => 'datetime',
         ];
     }

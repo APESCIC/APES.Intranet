@@ -12,10 +12,15 @@
             </thead>
             <tbody>
                 @forelse ($agreements as $agreement)
-                    <tr class="border-b border-sg-border/70">
+                    <tr @class(['border-b border-sg-border/70']) @if ($agreement->isExpired()) data-expired="1" @endif>
                         <td class="px-4 py-3 font-medium">{{ $agreement->title }}</td>
                         <td class="px-4 py-3">{{ $agreement->type }}</td>
-                        <td class="px-4 py-3">{{ str_replace('_', ' ', $agreement->status) }}</td>
+                        <td class="px-4 py-3">
+                            {{ str_replace('_', ' ', $agreement->status) }}
+                            @if ($agreement->isExpired())
+                                <span class="ml-2 text-xs font-medium text-sg-danger">Expired</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3">{{ $agreement->ends_on?->format('d M Y') ?: '—' }}</td>
                     </tr>
                 @empty

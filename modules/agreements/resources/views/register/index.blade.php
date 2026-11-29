@@ -33,11 +33,16 @@
             </thead>
             <tbody>
                 @forelse ($agreements as $agreement)
-                    <tr class="border-b border-sg-border/70" data-agreement="{{ $agreement->id }}">
+                    <tr @class(['border-b border-sg-border/70', 'bg-sg-danger/5' => $agreement->isExpired()]) data-agreement="{{ $agreement->id }}" @if ($agreement->isExpired()) data-expired="1" @endif>
                         <td class="px-4 py-3 font-medium">{{ $agreement->user?->name }}</td>
                         <td class="px-4 py-3">{{ $agreement->type }}</td>
                         <td class="px-4 py-3">{{ $agreement->title }}</td>
-                        <td class="px-4 py-3">{{ str_replace('_', ' ', $agreement->status) }}</td>
+                        <td class="px-4 py-3">
+                            {{ str_replace('_', ' ', $agreement->status) }}
+                            @if ($agreement->isExpired())
+                                <span class="ml-2 inline-flex rounded bg-sg-danger/15 px-2 py-0.5 text-xs font-medium text-sg-danger">Expired</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3">{{ $agreement->version_label ?: '—' }}</td>
                         <td class="px-4 py-3">{{ $agreement->ends_on?->format('d M Y') ?: '—' }}</td>
                         <td class="px-4 py-3">
