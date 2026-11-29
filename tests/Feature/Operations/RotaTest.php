@@ -220,6 +220,52 @@ it('shows hours totals per person and day matching the shifts on the week', func
         ->toContain('data-rota-row-total="open">3h');
 });
 
+it('warns on UK Working Time rest risks without blocking assignment', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $staff = Operations::member(RoleName::Staff, ['name' => 'Wtr Keeper']);
+    $weekStart = CarbonImmutable::parse('2026-11-16');
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, $weekStart);
+
+    $long = Operations::shift($week, $staff, $weekStart->setTime(8, 0), 7, 'Long day');
+    $late = Operations::shift($week, $staff, $weekStart->setTime(20, 0), 4, 'Evening');
+    Operations::shift($week, $staff, $weekStart->addDays(1)->setTime(8, 0), 10, 'Day two');
+    Operations::shift($week, $staff, $weekStart->addDays(2)->setTime(8, 0), 10, 'Day three');
+    Operations::shift($week, $staff, $weekStart->addDays(3)->setTime(8, 0), 10, 'Day four');
+    Operations::shift($week, $staff, $weekStart->addDays(4)->setTime(8, 0), 10, 'Day five');
+
+    $response = $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week));
+    $response->assertOk()
+        ->assertSee('data-working-time-warnings', false)
+        ->assertSee('No 20-minute break planned for a shift longer than 6 hours')
+        ->assertSee('Fewer than 11 hours rest after the previous shift')
+        ->assertSee('More than 48 hours planned in this week')
+        ->assertSee('not legal advice');
+
+    $this->actingAs($supervisor)->patch(route('operations.rota.shifts.update', $long), [
+        'role' => 'Long day kept',
+        'starts_at' => '2026-11-16T08:00',
+        'ends_at' => '2026-11-16T15:00',
+        'user_id' => $staff->id,
+    ])->assertRedirect()->assertSessionHas('status');
+
+    expect($long->refresh()->role)->toBe('Long day kept')
+        ->and($late->user_id)->toBe($staff->id);
+});
+
+it('shows no Working Time warnings when the week stays inside the limits', function () {
+    $supervisor = Operations::member(RoleName::Supervisor);
+    $staff = Operations::member(RoleName::Staff, ['name' => 'Safe Keeper']);
+    $weekStart = CarbonImmutable::parse('2026-11-16');
+    $week = Operations::week($this->site, RotaWeek::STATUS_DRAFT, $weekStart);
+    Operations::shift($week, $staff, $weekStart->setTime(9, 0), 5, 'Morning');
+    Operations::shift($week, $staff, $weekStart->addDay()->setTime(9, 0), 5, 'Tuesday');
+
+    $this->actingAs($supervisor)->get(route('operations.rota.weeks.show', $week))
+        ->assertOk()
+        ->assertDontSee('data-working-time-warnings', false)
+        ->assertDontSee('Working Time planning warnings');
+});
+
 it('exports every shift on the week as CSV for managers only', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
     $staff = Operations::member(RoleName::Staff, ['name' => 'Csv Keeper']);

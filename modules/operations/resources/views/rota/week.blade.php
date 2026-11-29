@@ -8,6 +8,18 @@
         </p>
     @endif
 
+    @if ($workingTimeSummaries !== [])
+        <div class="mb-4 rounded-sg-field bg-sg-warn-mist p-3 text-sg-warn" role="status" data-working-time-warnings data-working-time-count="{{ $workingTimeWarnings->count() }}">
+            <p class="font-medium">Working Time planning warnings</p>
+            <ul class="mt-1 list-disc pl-5">
+                @foreach ($workingTimeSummaries as $summary)
+                    <li>{{ $summary }}</li>
+                @endforeach
+            </ul>
+            <p class="mt-2 text-sm text-sg-muted" data-working-time-guidance>{{ $workingTimeGuidance }}</p>
+        </div>
+    @endif
+
     <div class="mb-6 flex flex-wrap items-center gap-3" data-rota-week-actions>
         <form method="post" action="{{ route('operations.rota.weeks.publish', $week) }}">
             @csrf
@@ -127,6 +139,9 @@
                                             @endforeach
                                             @foreach ($clashes->get($shift->id, []) as $clash)
                                                 <span class="sg-badge sg-badge--warn" data-clash>{{ $clash }}</span>
+                                            @endforeach
+                                            @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
+                                                <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
                                             @endforeach
                                         </button>
                                     @endforeach
