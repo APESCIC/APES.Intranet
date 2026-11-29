@@ -42,7 +42,31 @@
                 @endif
             </p>
         @enderror
+        @error('copy_day')
+            <p class="text-sg-error" role="alert">{{ $message }}</p>
+        @enderror
     </div>
+
+    <form method="post" action="{{ route('operations.rota.weeks.copy-day', $week) }}" class="mb-6 flex flex-wrap items-end gap-3" data-rota-copy-day>
+        @csrf
+        <div>
+            <label class="sg-label" for="rota-copy-from">Copy day from</label>
+            <select id="rota-copy-from" name="from_day" class="sg-input" required>
+                @foreach ($grid['days'] as $day)
+                    <option value="{{ $day->toDateString() }}">{{ $day->format('D j M') }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="sg-label" for="rota-copy-to">to</label>
+            <select id="rota-copy-to" name="to_day" class="sg-input" required>
+                @foreach ($grid['days'] as $day)
+                    <option value="{{ $day->toDateString() }}" @selected($loop->index === 1)>{{ $day->format('D j M') }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy day</button>
+    </form>
 
     <style>
         @media print {
@@ -117,6 +141,10 @@
                                         <button
                                             type="button"
                                             class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0 hover:border-sg-teal"
+                                            @if ($shift->template?->colour)
+                                                style="border-left: 0.35rem solid {{ $shift->template->colour }};"
+                                                data-template-colour="{{ $shift->template->colour }}"
+                                            @endif
                                             data-shift="{{ $shift->id }}"
                                             data-rota-edit-shift
                                             data-shift-role="{{ $shift->role }}"

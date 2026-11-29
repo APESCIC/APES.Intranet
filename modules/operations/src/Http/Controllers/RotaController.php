@@ -274,6 +274,36 @@ class RotaController
             ->with('status', $status);
     }
 
+    public function copyDay(Request $request, RotaWeek $week, RotaBuilder $builder): RedirectResponse
+    {
+        $this->authoriseManage($request, $week);
+
+        $data = $request->validate([
+            'from_day' => ['required', 'date'],
+            'to_day' => ['required', 'date', 'different:from_day'],
+        ]);
+
+        try {
+            $result = $builder->copyDay(
+                $week,
+                CarbonImmutable::parse($data['from_day']),
+                CarbonImmutable::parse($data['to_day']),
+                $request->user(),
+            );
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['copy_day' => $e->getMessage()])->withInput();
+        }
+
+        $status = $result['copied'] === 1
+            ? 'Copied 1 shift to the other day.'
+            : 'Copied '.$result['copied'].' shifts to the other day.';
+        if ($result['left_off'] !== []) {
+            $status .= ' Left open because of approved leave: '.implode('; ', $result['left_off']).'.';
+        }
+
+        return back()->with('status', $status);
+    }
+
     public function publish(Request $request, RotaWeek $week, RotaPublisher $publisher): RedirectResponse
     {
         $this->authoriseManage($request, $week);

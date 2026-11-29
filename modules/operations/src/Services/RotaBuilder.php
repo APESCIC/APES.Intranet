@@ -129,4 +129,69 @@ final class RotaBuilder
             return ['week' => $week, 'left_off' => $leftOff];
         });
     }
+
+    /**
+     * Duplicate every shift that starts on $fromDay onto $toDay in the same week.
+     * People on approved leave for the new times are left off (shift stays open).
+     *
+     * @return array{copied: int, left_off: list<string>}
+     */
+    public function copyDay(RotaWeek $week, CarbonImmutable $fromDay, CarbonImmutable $toDay, User $actor): array
+    {
+        $week->loadMissing(['site', 'shifts.member']);
+        $weekStart = CarbonImmutable::parse($week->week_start->toDateString())->startOfDay();
+        $weekEnd = $weekStart->addDays(6)->endOfDay();
+
+        $from = $fromDay->startOfDay();
+        $to = $toDay->startOfDay();
+
+        if ($from->lt($weekStart) || $from->gt($weekEnd) || $to->lt($weekStart) || $to->gt($weekEnd)) {
+            throw new RuntimeException('Both days must be inside this rota week.');
+        }
+
+        if ($from->equalTo($to)) {
+            throw new RuntimeException('Choose a different day to copy to.');
+        }
+
+        $deltaDays = (int) $from->diffInDays($to, false);
+
+        return DB::transaction(function () use ($week, $from, $deltaDays, $actor) {
+            $sources = $week->shifts
+                ->filter(fn (Shift $shift) => $shift->starts_at->toDateString() === $from->toDateString())
+                ->values();
+
+            $leftOff = [];
+            $copied = 0;
+
+            foreach ($sources as $shift) {
+                $startsAt = $shift->starts_at->addDays($deltaDays);
+                $endsAt = $shift->ends_at->addDays($deltaDays);
+                $userId = $shift->user_id;
+
+                if ($userId !== null && $this->leave->overlaps((int) $userId, $startsAt, $endsAt)) {
+                    $leftOff[] = ($shift->member->name ?? 'Someone').' ('.$shift->role.' '.$startsAt->format('D j M').')';
+                    $userId = null;
+                }
+
+                $week->shifts()->create([
+                    'site_id' => $week->site_id,
+                    'shift_template_id' => $shift->shift_template_id,
+                    'role' => $shift->role,
+                    'starts_at' => $startsAt,
+                    'ends_at' => $endsAt,
+                    'user_id' => $userId,
+                ]);
+                $copied++;
+            }
+
+            $this->audit->record('operations.rota_day_copied', $week, [
+                'from_day' => $from->toDateString(),
+                'delta_days' => $deltaDays,
+                'copied' => $copied,
+                'left_off' => count($leftOff),
+            ], $actor);
+
+            return ['copied' => $copied, 'left_off' => $leftOff];
+        });
+    }
 }
