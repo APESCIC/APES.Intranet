@@ -12,7 +12,7 @@ class ShiftTemplate extends Model
 
     protected $table = 'operations_shift_templates';
 
-    protected $fillable = ['site_id', 'name', 'role', 'weekday', 'starts_at', 'ends_at', 'active'];
+    protected $fillable = ['site_id', 'name', 'role', 'weekday', 'starts_at', 'ends_at', 'colour', 'break_minutes', 'active'];
 
     /**
      * @return BelongsTo<Site, $this>
@@ -49,6 +49,7 @@ class ShiftTemplate extends Model
     {
         return [
             'weekday' => 'integer',
+            'break_minutes' => 'integer',
             'active' => 'boolean',
         ];
     }

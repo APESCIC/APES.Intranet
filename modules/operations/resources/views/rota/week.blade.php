@@ -8,7 +8,19 @@
         </p>
     @endif
 
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    @if ($workingTimeSummaries !== [])
+        <div class="mb-4 rounded-sg-field bg-sg-warn-mist p-3 text-sg-warn" role="status" data-working-time-warnings data-working-time-count="{{ $workingTimeWarnings->count() }}">
+            <p class="font-medium">Working Time planning warnings</p>
+            <ul class="mt-1 list-disc pl-5">
+                @foreach ($workingTimeSummaries as $summary)
+                    <li>{{ $summary }}</li>
+                @endforeach
+            </ul>
+            <p class="mt-2 text-sm text-sg-muted" data-working-time-guidance>{{ $workingTimeGuidance }}</p>
+        </div>
+    @endif
+
+    <div class="mb-6 flex flex-wrap items-center gap-3" data-rota-week-actions>
         <form method="post" action="{{ route('operations.rota.weeks.publish', $week) }}">
             @csrf
             <button type="submit" class="sg-btn sg-btn-primary sg-btn-sm">{{ $week->isPublished() ? 'Publish changes and email members' : 'Publish and email members' }}</button>
@@ -17,6 +29,8 @@
             @csrf
             <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy to next week</button>
         </form>
+        <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-print onclick="window.print()">Print week</button>
+        <a class="sg-btn sg-btn-secondary sg-btn-sm" href="{{ route('operations.rota.weeks.export', $week) }}" data-rota-export>Download CSV</a>
         @if ($week->isPublished())
             <span class="sg-badge sg-badge--ok">Published {{ $week->published_at?->format('j M H:i') }}</span>
         @endif
@@ -28,10 +42,91 @@
                 @endif
             </p>
         @enderror
+        @error('copy_day')
+            <p class="text-sg-error" role="alert">{{ $message }}</p>
+        @enderror
     </div>
+
+    <form method="post" action="{{ route('operations.rota.weeks.copy-day', $week) }}" class="mb-6 flex flex-wrap items-end gap-3" data-rota-copy-day>
+        @csrf
+        <div>
+            <label class="sg-label" for="rota-copy-from">Copy day from</label>
+            <select id="rota-copy-from" name="from_day" class="sg-input" required>
+                @foreach ($grid['days'] as $day)
+                    <option value="{{ $day->toDateString() }}">{{ $day->format('D j M') }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="sg-label" for="rota-copy-to">to</label>
+            <select id="rota-copy-to" name="to_day" class="sg-input" required>
+                @foreach ($grid['days'] as $day)
+                    <option value="{{ $day->toDateString() }}" @selected($loop->index === 1)>{{ $day->format('D j M') }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy day</button>
+    </form>
+
+    <style>
+        [data-rota-grid] button:focus-visible,
+        [data-rota-week-actions] :focus-visible,
+        [data-rota-copy-day] :focus-visible,
+        dialog :focus-visible {
+            outline: 2px solid var(--sg-teal, #0d9488);
+            outline-offset: 2px;
+        }
+        @media (max-width: 40rem) {
+            [data-rota-grid] {
+                font-size: 0.9rem;
+            }
+            [data-rota-grid] th,
+            [data-rota-grid] td {
+                min-width: 8.5rem;
+            }
+        }
+        @media print {
+            header, footer, nav, [data-rota-week-actions], [data-rota-copy-day], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .sg-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            [data-rota-grid] {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            [data-rota-grid] th,
+            [data-rota-grid] td {
+                border: 1px solid #ccc;
+                padding: 0.35rem;
+                vertical-align: top;
+            }
+            [data-rota-grid] button {
+                border: none !important;
+                background: transparent !important;
+                padding: 0.15rem 0 !important;
+                color: #000 !important;
+            }
+            .sticky {
+                position: static !important;
+            }
+        }
+    </style>
 
     <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading">
         <h2 id="week-grid-heading" class="mb-3 font-serif text-xl font-semibold">Week grid</h2>
+        @if ($grid['has_overnight'])
+            <p class="mb-3 text-sm text-sg-muted" data-rota-overnight-note>
+                Overnight shifts stay on the day they start. Hours count the full length until they end the next morning.
+            </p>
+        @endif
         <x-operations::table-scroll label="Person by day rota for this week">
             <table class="sg-table" data-rota-grid>
                 <thead>
@@ -43,6 +138,7 @@
                                 <span class="font-normal text-sg-muted">{{ $day->format('j M') }}</span>
                             </th>
                         @endforeach
+                        <th scope="col" class="min-w-[5rem] text-right">Week</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,6 +157,10 @@
                                         <button
                                             type="button"
                                             class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0 hover:border-sg-teal"
+                                            @if ($shift->template?->colour)
+                                                style="border-left: 0.35rem solid {{ $shift->template->colour }};"
+                                                data-template-colour="{{ $shift->template->colour }}"
+                                            @endif
                                             data-shift="{{ $shift->id }}"
                                             data-rota-edit-shift
                                             data-shift-role="{{ $shift->role }}"
@@ -84,6 +184,9 @@
                                             @foreach ($clashes->get($shift->id, []) as $clash)
                                                 <span class="sg-badge sg-badge--warn" data-clash>{{ $clash }}</span>
                                             @endforeach
+                                            @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
+                                                <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
+                                            @endforeach
                                         </button>
                                     @endforeach
                                     <button
@@ -96,9 +199,20 @@
                                     >Add</button>
                                 </td>
                             @endforeach
+                            <td class="align-top text-right font-medium" data-rota-row-total="{{ $row['key'] }}">{{ $row['week_hours_label'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
+                <tfoot>
+                    <tr data-rota-day-totals>
+                        <th scope="row" class="sticky left-0 z-10 bg-sg-mist">Day total</th>
+                        @foreach ($grid['days'] as $day)
+                            @php($dayKey = $day->toDateString())
+                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
+                        @endforeach
+                        <td></td>
+                    </tr>
+                </tfoot>
             </table>
         </x-operations::table-scroll>
     </section>
@@ -245,6 +359,28 @@
             const editEnds = editDialog.querySelector('[data-rota-edit-ends]');
             const editUser = editDialog.querySelector('[data-rota-edit-user]');
 
+            let lastTrigger = null;
+
+            const openDialog = (dialog, trigger, focusEl) => {
+                lastTrigger = trigger;
+                dialog.setAttribute('data-rota-dialog-open', 'true');
+                dialog.showModal();
+                focusEl?.focus();
+            };
+
+            const bindClose = (dialog) => {
+                dialog.addEventListener('close', () => {
+                    dialog.removeAttribute('data-rota-dialog-open');
+                    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+                        lastTrigger.focus();
+                    }
+                    lastTrigger = null;
+                });
+            };
+
+            bindClose(addDialog);
+            bindClose(editDialog);
+
             const toggleOneOff = () => {
                 const fromTemplate = Boolean(addTemplate.value);
                 oneOffFields.forEach((el) => { el.hidden = fromTemplate; });
@@ -270,8 +406,7 @@
                     addStarts.value = day + 'T09:00';
                     addEnds.value = day + 'T17:00';
                     toggleOneOff();
-                    addDialog.showModal();
-                    addTemplate.focus();
+                    openDialog(addDialog, button, addTemplate);
                 });
             });
 
@@ -286,8 +421,7 @@
                     editStarts.value = button.getAttribute('data-shift-starts') || '';
                     editEnds.value = button.getAttribute('data-shift-ends') || '';
                     editUser.value = button.getAttribute('data-shift-user') || '';
-                    editDialog.showModal();
-                    editRole.focus();
+                    openDialog(editDialog, button, editRole);
                 });
             });
 

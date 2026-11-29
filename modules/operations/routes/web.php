@@ -20,8 +20,10 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/rota', [RotaController::class, 'index'])->name('rota.index');
         Route::post('/rota/weeks', [RotaController::class, 'storeWeek'])->name('rota.weeks.store');
         Route::get('/rota/weeks/{week}', [RotaController::class, 'showWeek'])->name('rota.weeks.show');
+        Route::get('/rota/weeks/{week}/export.csv', [RotaController::class, 'exportWeek'])->name('rota.weeks.export');
         Route::post('/rota/weeks/{week}/shifts', [RotaController::class, 'storeShift'])->name('rota.weeks.shifts.store');
         Route::post('/rota/weeks/{week}/copy', [RotaController::class, 'copyWeek'])->name('rota.weeks.copy');
+        Route::post('/rota/weeks/{week}/copy-day', [RotaController::class, 'copyDay'])->name('rota.weeks.copy-day');
         Route::post('/rota/weeks/{week}/publish', [RotaController::class, 'publish'])->name('rota.weeks.publish');
         Route::patch('/rota/shifts/{shift}', [RotaController::class, 'updateShift'])->name('rota.shifts.update');
         Route::delete('/rota/shifts/{shift}', [RotaController::class, 'destroyShift'])->name('rota.shifts.destroy');

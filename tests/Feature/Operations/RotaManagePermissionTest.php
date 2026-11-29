@@ -61,6 +61,7 @@ it('forbids staff volunteer student hr and legal from managing the rota table', 
         'ends_at' => '2026-11-17T17:00',
     ])->assertForbidden();
     $this->actingAs($member)->post(route('operations.rota.weeks.copy', $this->week))->assertForbidden();
+    $this->actingAs($member)->get(route('operations.rota.weeks.export', $this->week))->assertForbidden();
     $this->actingAs($member)->patch(route('operations.rota.templates.update', $this->template), [
         'name' => 'Nope',
         'role' => 'Nope',
