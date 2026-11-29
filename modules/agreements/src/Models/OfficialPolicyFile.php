@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $checksum_sha256
  * @property int|null $uploaded_by_id
  * @property Carbon|null $withdrawn_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class OfficialPolicyFile extends Model
 {

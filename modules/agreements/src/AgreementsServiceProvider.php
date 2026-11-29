@@ -5,6 +5,7 @@ namespace Modules\Agreements;
 use App\Core\Modules\ModuleGuards;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Modules\Agreements\Console\PruneRetainedFiles;
 use Modules\Agreements\Console\RemindAgreementExpiry;
 use Modules\Agreements\Console\RemindLegalRecordExpiry;
 use Modules\Agreements\Navigation\AgreementsMenuContributor;
@@ -38,6 +39,7 @@ class AgreementsServiceProvider extends ServiceProvider
         $this->commands([
             RemindLegalRecordExpiry::class,
             RemindAgreementExpiry::class,
+            PruneRetainedFiles::class,
         ]);
 
         Schedule::command('agreements:remind-legal-expiry')
@@ -47,6 +49,11 @@ class AgreementsServiceProvider extends ServiceProvider
 
         Schedule::command('agreements:remind-expiry')
             ->dailyAt('09:25')
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('agreements'));
+
+        Schedule::command('agreements:prune-retained-files')
+            ->dailyAt('03:40')
             ->withoutOverlapping()
             ->when(ModuleGuards::whenEnabled('agreements'));
     }
