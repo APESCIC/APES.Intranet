@@ -32,6 +32,7 @@ use App\Core\Legal\FooterLinks;
 use App\Core\Legal\Navigation\LegalMenuContributor;
 use App\Core\Legal\TermsAcceptance;
 use App\Core\Modules\ModuleRegistry;
+use App\Core\Navigation\ApesAppsMenuContributor;
 use App\Core\Navigation\Menu;
 use App\Core\Navigation\MenuMode;
 use App\Core\Qa\QaLogin;
@@ -70,6 +71,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(FooterLinkPresenter::class);
         $this->app->singleton(LegalMenuContributor::class);
         $this->app->tag([LegalMenuContributor::class], 'intranet.menu');
+        $this->app->singleton(ApesAppsMenuContributor::class);
+        $this->app->tag([ApesAppsMenuContributor::class], 'intranet.menu');
         $this->app->bind(SystemStatus::class, fn ($app) => new SystemStatus([
             $app->make(MysqlCheck::class),
             $app->make(RedisCheck::class),
