@@ -44,7 +44,7 @@ it('keeps the communications grants after a deploy re-runs the core seeder', fun
     }
 
     expect(Role::findByName(RoleName::Staff->value)->hasPermissionTo(CommunicationsPermissions::PUBLISH))->toBeFalse()
-        ->and(MicrosoftLink::query()->count())->toBe(8)
+        ->and(MicrosoftLink::query()->count())->toBe(9)
         ->and(HandbookChapter::query()->count())->toBe(2);
 });
 
