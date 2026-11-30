@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Core\Access\RoleName;
 use App\Core\Modules\ModuleRegistry;
