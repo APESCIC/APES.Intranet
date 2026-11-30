@@ -8,4 +8,6 @@ return [
     ],
     'engage_url' => env('COMMS_ENGAGE_URL', 'https://engage.cloud.microsoft/main/org/apescic.onmicrosoft.com/groups/apes'),
     'sharepoint_host' => env('COMMS_SHAREPOINT_HOST', 'https://apescic.sharepoint.com/'),
+    'sharepoint_documents_url' => env('COMMS_SHAREPOINT_DOCUMENTS_URL')
+        ?: rtrim(env('COMMS_SHAREPOINT_HOST', 'https://apescic.sharepoint.com/'), '/').'/sites/APES/Shared%20Documents',
 ];
