@@ -9,6 +9,24 @@
                 <p class="text-sm"><span class="text-sg-muted">Phone:</span> {{ $application->candidate->phone }}</p>
             @endif
 
+            @if (session('status'))
+                <p class="rounded-md border border-green-600/40 bg-green-600/10 px-3 py-2 text-sm text-green-900 dark:text-green-100">{{ session('status') }}</p>
+            @endif
+            @if (session('info'))
+                <p class="rounded-md border border-amber-600/40 bg-amber-600/10 px-3 py-2 text-sm">{{ session('info') }}</p>
+            @endif
+            @if ($errors->has('accept'))
+                <p class="rounded-md border border-red-600/40 bg-red-600/10 px-3 py-2 text-sm text-red-900 dark:text-red-100">{{ $errors->first('accept') }}</p>
+            @endif
+
+            @if ($application->stage === \Modules\Hiring\Models\Application::STAGE_OFFER)
+                <form method="post" action="{{ route('hiring.applications.accept-offer', $application) }}" class="border-t border-sg-border pt-4">
+                    @csrf
+                    <button class="sg-btn sg-btn-primary sg-btn-sm" type="submit">Accept offer</button>
+                    <p class="mt-2 text-xs text-sg-muted">Creates a local user (no Cloudron account), starts HR onboarding, and sends an agreement when a template is published.</p>
+                </form>
+            @endif
+
             <form method="post" action="{{ route('hiring.applications.stage', $application) }}" class="space-y-2 border-t border-sg-border pt-4">
                 @csrf
                 <h2 class="text-sm font-medium">Move stage</h2>

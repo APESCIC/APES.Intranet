@@ -10,7 +10,9 @@ use Modules\Hiring\Models\ApplicationNote;
 use Modules\Hiring\Models\Candidate;
 use Modules\Hiring\Models\Interview;
 use Modules\Hiring\Models\Vacancy;
+use Modules\Hiring\Services\HiringService;
 use Modules\Hiring\Services\PipelineService;
+use RuntimeException;
 
 class ApplicationController
 {
@@ -90,6 +92,32 @@ class ApplicationController
             'application' => $application,
             'stages' => config('hiring.application_stages'),
         ]);
+    }
+
+    public function acceptOffer(Request $request, Application $application, HiringService $hiring): RedirectResponse
+    {
+        try {
+            $result = $hiring->acceptOffer($application, $request->user());
+        } catch (RuntimeException $exception) {
+            return redirect()
+                ->route('hiring.applications.show', $application)
+                ->withErrors(['accept' => $exception->getMessage()]);
+        }
+
+        $message = 'Offer accepted. Onboarding checklist started for '.$result->member->name.'.';
+        if ($result->agreement !== null) {
+            $message .= ' Agreement sent for signing.';
+        }
+
+        $redirect = redirect()
+            ->route('hiring.applications.show', $application)
+            ->with('status', $message);
+
+        if ($result->agreementSkipReason !== null) {
+            $redirect->with('info', $result->agreementSkipReason);
+        }
+
+        return $redirect;
     }
 
     public function moveStage(Request $request, Application $application, PipelineService $pipeline): RedirectResponse
