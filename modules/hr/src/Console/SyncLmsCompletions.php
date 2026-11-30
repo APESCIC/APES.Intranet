@@ -139,7 +139,7 @@ class SyncLmsCompletions extends Command
         $rows = [];
 
         while (($data = fgetcsv($stream)) !== false) {
-            if ($data === [null] || $data === []) {
+            if ($data === [null]) {
                 continue;
             }
 
