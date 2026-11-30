@@ -8,7 +8,7 @@ The owner is Bambie Murphy, Director. Write UK English (organisation, behaviour,
 
 ## About the app
 
-The private intranet for APES CIC staff, volunteers and students: updates, the directory, rotas, clock in and out, tasks, forms and the help desk, with HR, training, agreements and hiring to come. Laravel app, live at <https://intranet.apes.org.uk> on *Cloudron*. Owner decisions: [docs/decisions.md](docs/decisions.md).
+The private intranet for APES CIC staff, volunteers and students: updates, the directory, rotas, clock in and out, tasks, forms, the help desk, HR, training, agreements and hiring. Laravel app, live at <https://intranet.apes.org.uk> on *Cloudron*. Owner decisions: [docs/decisions.md](docs/decisions.md).
 
 - Repository: `APESCIC/APES.Intranet`. Work only in this repository (plus `docs/apes-intranet/` in private `APESCIC/.github-private` for internal-only docs).
 
