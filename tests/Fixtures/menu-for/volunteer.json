@@ -57,7 +57,8 @@
             "m365-teams",
             "m365-engage",
             "m365-planner",
-            "m365-sharepoint"
+            "m365-sharepoint",
+            "m365-sharepoint-docs"
         ]
     },
     {
