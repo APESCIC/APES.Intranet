@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Hiring\HiringPermissions;
 use Modules\Hiring\Http\Controllers\ApplicationController;
+use Modules\Hiring\Http\Controllers\ImportController;
 use Modules\Hiring\Http\Controllers\VacancyController;
 
 Route::middleware(['web', 'auth', 'can:'.HiringPermissions::ACCESS, 'module:hiring'])
@@ -22,4 +23,8 @@ Route::middleware(['web', 'auth', 'can:'.HiringPermissions::ACCESS, 'module:hiri
         Route::post('/applications/{application}/stage', [ApplicationController::class, 'moveStage'])->whereNumber('application')->name('applications.stage');
         Route::post('/applications/{application}/notes', [ApplicationController::class, 'storeNote'])->whereNumber('application')->name('applications.notes');
         Route::post('/applications/{application}/interviews', [ApplicationController::class, 'storeInterview'])->whereNumber('application')->name('applications.interviews');
+
+        Route::get('/import', [ImportController::class, 'index'])->name('import.index');
+        Route::post('/import/sync', [ImportController::class, 'importFromFixture'])->name('import.sync');
+        Route::post('/import/csv', [ImportController::class, 'importCsv'])->name('import.csv');
     });

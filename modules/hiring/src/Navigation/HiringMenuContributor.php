@@ -30,6 +30,7 @@ final class HiringMenuContributor implements BelongsToModule, MenuContributor
         return [
             new NavGroup('hiring', 'Hiring', [
                 NavItem::route('hiring-vacancies', 'Vacancies', 'briefcase', HiringPermissions::ACCESS, 'hiring.vacancies.index', 'hiring.vacancies.*', 'hiring'),
+                NavItem::route('hiring-import', 'Import', 'upload', HiringPermissions::ACCESS, 'hiring.import.index', 'hiring.import.*', 'hiring'),
             ], icon: 'user-plus'),
         ];
     }

@@ -24,4 +24,7 @@ return [
         'withdrawn' => 'Withdrawn',
     ],
 
+    'myapes_base_url' => env('MYAPES_RECRUITMENT_BASE_URL', ''),
+    'myapes_token' => env('MYAPES_RECRUITMENT_TOKEN', ''),
+
 ];
