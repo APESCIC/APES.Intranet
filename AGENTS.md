@@ -42,7 +42,7 @@ This project runs on Laravel Herd. Run `herd site:info` for the URL, PHP version
 
 - Dot-source `scripts\herd-env.ps1` (or use `herd php` / `herd composer`) so PHP 8.4, Composer and Node 22 win over Herd's newer global PHP.
 - Do not use Herd's badge or app "dev" stack (`php artisan dev`): it clashes with Vite on 5174. Use `scripts\preview.ps1` and `npm run dev`.
-- Sign in locally with the amber **Developer sign-in** panel on `/login`; the amber **QA** pill switches role (`/qa` fallback).
+- Sign in locally with the amber **Developer sign-in** panel on `/login`; the amber **QA** pill switches role (`/qa` fallback). When `OIDC_*` is unset (normal on Herd), the Cloudron button is hidden and `/auth/redirect` returns to Developer sign-in instead of a 503.
 - Herd MCP (`user-herd`) shows the site's last error, logs and caught mail.
 
 ## Tests and checks
