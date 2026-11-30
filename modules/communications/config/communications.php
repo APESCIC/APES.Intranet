@@ -8,4 +8,5 @@ return [
     ],
     'engage_url' => env('COMMS_ENGAGE_URL', 'https://engage.cloud.microsoft/main/org/apescic.onmicrosoft.com/groups/apes'),
     'sharepoint_host' => env('COMMS_SHAREPOINT_HOST', 'https://apescic.sharepoint.com/'),
+    'newsroom_feed_url' => env('NEWSROOM_FEED_URL', ''),
 ];
