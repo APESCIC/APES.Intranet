@@ -36,7 +36,7 @@ it('keeps the updates page up when the feed fails', function () {
 
     $user = User::factory()->create()->assignRole(RoleName::Staff->value);
     $this->actingAs($user)->withSession(['intranet.auth_time' => now()->getTimestamp()])
-        ->get(route('comms.updates.index'))
+        ->get(route('communications.updates.index'))
         ->assertOk();
 
     expect(app(NewsroomFeed::class)->items())->toBe([]);
