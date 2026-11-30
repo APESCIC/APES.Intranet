@@ -30,9 +30,17 @@ function menuSnapshotFor(User $user, MenuMode $mode = MenuMode::Staff): array
 
 /**
  * Swap Cloudron OIDC for a fake, available as $test->idp.
+ * Marks OIDC as configured so the login CTA and redirect path stay active.
  */
 function fakeCloudron(TestCase $test): void
 {
+    config([
+        'intranet.oidc.issuer' => 'https://my.cloudron.example.test/openid',
+        'intranet.oidc.client_id' => 'intranet-test',
+        'intranet.oidc.client_secret' => 'test-secret',
+        'intranet.oidc.redirect_uri' => 'https://apes-intranet.test/auth/callback',
+    ]);
+
     $test->idp = new FakeIdentityProvider;
     app()->instance(IdentityProvider::class, $test->idp);
 }
