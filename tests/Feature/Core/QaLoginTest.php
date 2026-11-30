@@ -65,7 +65,8 @@ it('shows the Developer sign-in panel on the login page when enabled on local', 
         ->assertSee('id="developer-signin"', false)
         ->assertSee('Developer sign-in')
         ->assertSee('Local only')
-        ->assertSee('Sign in with Cloudron')
+        ->assertDontSee('Sign in with Cloudron')
+        ->assertSee('Local preview: pick a Developer sign-in profile below')
         ->assertDontSee('use the QA role switcher');
 
     foreach (RoleName::cases() as $role) {
@@ -76,8 +77,38 @@ it('shows the Developer sign-in panel on the login page when enabled on local', 
     }
 });
 
+it('keeps Cloudron sign-in on the login page when OIDC is configured alongside Developer sign-in', function () {
+    enableQa();
+    fakeCloudron($this);
+
+    $this->get(route('login'))->assertOk()
+        ->assertSee('Sign in with Cloudron')
+        ->assertSee('id="developer-signin"', false);
+});
+
+it('sends unconfigured Cloudron sign-in back to Developer sign-in instead of a 503', function () {
+    enableQa();
+    config([
+        'intranet.oidc.issuer' => '',
+        'intranet.oidc.client_id' => '',
+        'intranet.oidc.client_secret' => '',
+        'intranet.oidc.redirect_uri' => '',
+    ]);
+
+    $this->get(route('auth.redirect'))
+        ->assertRedirect(route('login').'#developer-signin')
+        ->assertSessionHas('status', 'Cloudron is not set up on this local site. Use Developer sign-in below.');
+
+    $this->followRedirects($this->get(route('auth.redirect')))
+        ->assertOk()
+        ->assertSee('Cloudron is not set up on this local site')
+        ->assertSee('id="developer-signin"', false)
+        ->assertDontSee('The intranet is briefly unavailable');
+});
+
 it('leaves the Developer sign-in panel off the login page when the flag is off', function () {
     enableQa(flag: false);
+    fakeCloudron($this);
 
     $this->get(route('login'))->assertOk()
         ->assertSee('Sign in with Cloudron')

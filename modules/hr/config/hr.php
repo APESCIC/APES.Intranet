@@ -25,4 +25,12 @@ return [
     // Moodle Upskilling (real course content). TutorLMS at lms.intranet has none.
     'lms_base_url' => env('HR_LMS_BASE_URL', 'https://upskilling.intranet.apes.org.uk'),
 
+    /*
+    | Optional Moodle webservice export for hr:sync-lms-completions. When both
+    | are set, the command tries the HTTP export before the default CSV file.
+    | Values live in APES Vault only.
+    */
+    'lms_webservice_url' => env('HR_LMS_WEBSERVICE_URL', ''),
+    'lms_webservice_token' => env('HR_LMS_WEBSERVICE_TOKEN', ''),
+
 ];

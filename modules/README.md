@@ -2,7 +2,7 @@
 
 Areas of the intranet. One folder per module, named by its slug: `people`,
 `communications`, `microsoft-365` (Integration), `operations`, `helpdesk`,
-`learning` and `hr`. See [docs/architecture.md](../docs/architecture.md) for the
+`learning`, `hr`, `hiring` and `agreements`. See [docs/architecture.md](../docs/architecture.md) for the
 layout, the dependency rules and what a new module needs.
 
 ## Registry

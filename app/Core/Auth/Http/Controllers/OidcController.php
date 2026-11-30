@@ -7,6 +7,7 @@ use App\Core\Auth\Contracts\IdentityProvider;
 use App\Core\Auth\Exceptions\IdentityProviderUnavailable;
 use App\Core\Auth\FreshSignIn;
 use App\Core\Auth\GroupRoleMapper;
+use App\Core\Auth\OidcConfig;
 use App\Core\Qa\QaLogin;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -26,13 +27,20 @@ class OidcController
             return redirect()->route('dashboard');
         }
 
-        return view('core.auth.login', ['qaProfiles' => QaLogin::enabled() ? QaLogin::picker() : null]);
+        return view('core.auth.login', [
+            'cloudronReady' => OidcConfig::isReady(),
+            'qaProfiles' => QaLogin::enabled() ? QaLogin::picker() : null,
+        ]);
     }
 
     public function redirect(IdentityProvider $identityProvider): RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('dashboard');
+        }
+
+        if (! OidcConfig::isReady()) {
+            return $this->cloudronNotConfiguredRedirect();
         }
 
         try {
@@ -54,6 +62,10 @@ class OidcController
             }
 
             return redirect()->to($this->pageBeforeReauth($request))->with(QaLogin::CONFIRM, true);
+        }
+
+        if (! OidcConfig::isReady()) {
+            return $this->cloudronNotConfiguredRedirect();
         }
 
         (new FreshSignIn($request->session()))->markRequested();
@@ -190,5 +202,20 @@ class OidcController
         $this->audit->record('auth.sign_in_denied', $user, ['reason' => $reason]);
 
         return response()->view('core.auth.denied', ['reason' => $message], 403);
+    }
+
+    /**
+     * Local Herd and misconfigured installs: do not show a production-style
+     * 503 when OIDC values were never set.
+     */
+    private function cloudronNotConfiguredRedirect(): RedirectResponse
+    {
+        $login = route('login');
+        $target = QaLogin::enabled() ? $login.'#developer-signin' : $login;
+        $status = QaLogin::enabled()
+            ? 'Cloudron is not set up on this local site. Use Developer sign-in below.'
+            : 'Cloudron sign-in is not configured for this site.';
+
+        return redirect()->to($target)->with('status', $status);
     }
 }

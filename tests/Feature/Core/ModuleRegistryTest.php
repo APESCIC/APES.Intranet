@@ -234,8 +234,9 @@ it('discovers the real shipped module manifests', function () {
     );
 
     expect($registry->manifests()->keys()->sort()->values()->all())
-        ->toBe(['agreements', 'communications', 'helpdesk', 'hr', 'learning', 'microsoft-365', 'operations', 'people'])
+        ->toBe(['agreements', 'communications', 'helpdesk', 'hiring', 'hr', 'learning', 'microsoft-365', 'operations', 'people'])
         ->and($registry->enabled('people'))->toBeTrue()
+        ->and($registry->enabled('hiring'))->toBeTrue()
         ->and($registry->enabled('hr'))->toBeTrue()
         ->and($registry->enabled('learning'))->toBeTrue()
         ->and($registry->manifest('learning')?->kind)->toBe(ModuleKind::Module)

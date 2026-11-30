@@ -11,10 +11,11 @@ use Modules\Communications\CommunicationsPermissions;
 use Modules\Communications\Models\UpdateComment;
 use Modules\Communications\Models\UpdatePost;
 use Modules\Communications\Models\UpdateRead;
+use Modules\Communications\Services\NewsroomFeed;
 
 class UpdatePostController
 {
-    public function index(Request $request): View
+    public function index(Request $request, NewsroomFeed $newsroom): View
     {
         abort_unless($request->user()?->can(AccessMatrix::INTRANET_ACCESS), 403);
 
@@ -31,6 +32,8 @@ class UpdatePostController
         return view('communications::updates.index', [
             'posts' => $posts,
             'canPublish' => $request->user()->can(CommunicationsPermissions::PUBLISH),
+            'newsroomItems' => $newsroom->items(),
+            'engageUrl' => config('communications.engage_url'),
         ]);
     }
 

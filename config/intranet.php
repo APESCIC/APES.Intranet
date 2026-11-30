@@ -108,4 +108,10 @@ return [
         'api_token' => env('CLOUDRON_API_TOKEN'),
     ],
 
+    /*
+    | Related APES web apps linked from the Apps menu.
+    */
+    'easm_url' => env('EASM_URL', 'https://easm.apes.org.uk'),
+    'myapes_account_url' => env('MYAPES_ACCOUNT_URL', 'https://myaccount.myapes.me.uk'),
+
 ];
