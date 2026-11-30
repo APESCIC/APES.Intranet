@@ -10,7 +10,9 @@ parameters:
         - modules/communications/database/migrations
         - modules/operations/database/migrations
         - modules/helpdesk/database/migrations
+        - modules/hiring/database/migrations
         - modules/hr/database/migrations
+        - modules/agreements/database/migrations
         - modules/learning/database/migrations
     paths:
         - app/

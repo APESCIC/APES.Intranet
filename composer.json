@@ -40,6 +40,7 @@
             "Modules\\Microsoft365\\": "modules/microsoft-365/src/",
             "Modules\\Operations\\": "modules/operations/src/",
             "Modules\\Helpdesk\\": "modules/helpdesk/src/",
+            "Modules\\Hiring\\": "modules/hiring/src/",
             "Modules\\Hr\\": "modules/hr/src/",
             "Modules\\Learning\\": "modules/learning/src/",
             "Modules\\Agreements\\": "modules/agreements/src/"

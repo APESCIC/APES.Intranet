@@ -8,6 +8,7 @@ it('discovers every modules folder with a manifest', function () {
         'agreements',
         'communications',
         'helpdesk',
+        'hiring',
         'hr',
         'learning',
         'microsoft-365',
