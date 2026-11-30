@@ -23,12 +23,6 @@ class MyApesRecruitmentImporter
         $skipped = 0;
 
         foreach ($rows as $row) {
-            if (! is_array($row)) {
-                $skipped++;
-
-                continue;
-            }
-
             $externalId = $this->stringValue($row, 'external_id');
             $email = strtolower($this->stringValue($row, 'email'));
             $name = $this->stringValue($row, 'name');

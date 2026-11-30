@@ -85,7 +85,7 @@ class ImportController
         $rows = [];
 
         while (($line = fgetcsv($handle)) !== false) {
-            if ($line === [null] || $line === false) {
+            if ($line === [null]) {
                 continue;
             }
 
