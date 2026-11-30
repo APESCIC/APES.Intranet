@@ -21,6 +21,7 @@ Route::middleware(['web', 'auth', 'can:'.HiringPermissions::ACCESS, 'module:hiri
         Route::post('/vacancies/{vacancy}/applications', [ApplicationController::class, 'store'])->whereNumber('vacancy')->name('applications.store');
         Route::get('/applications/{application}', [ApplicationController::class, 'show'])->whereNumber('application')->name('applications.show');
         Route::post('/applications/{application}/stage', [ApplicationController::class, 'moveStage'])->whereNumber('application')->name('applications.stage');
+        Route::post('/applications/{application}/accept-offer', [ApplicationController::class, 'acceptOffer'])->whereNumber('application')->name('applications.accept-offer');
         Route::post('/applications/{application}/notes', [ApplicationController::class, 'storeNote'])->whereNumber('application')->name('applications.notes');
         Route::post('/applications/{application}/interviews', [ApplicationController::class, 'storeInterview'])->whereNumber('application')->name('applications.interviews');
 
