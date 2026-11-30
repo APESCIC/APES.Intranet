@@ -59,7 +59,8 @@
             "m365-bookings",
             "m365-loop",
             "m365-planner",
-            "m365-sharepoint"
+            "m365-sharepoint",
+            "m365-sharepoint-docs"
         ]
     },
     {
