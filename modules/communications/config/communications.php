@@ -10,4 +10,5 @@ return [
     'sharepoint_host' => env('COMMS_SHAREPOINT_HOST', 'https://apescic.sharepoint.com/'),
     'sharepoint_documents_url' => env('COMMS_SHAREPOINT_DOCUMENTS_URL')
         ?: rtrim(env('COMMS_SHAREPOINT_HOST', 'https://apescic.sharepoint.com/'), '/').'/sites/APES/Shared%20Documents',
+    'newsroom_feed_url' => env('NEWSROOM_FEED_URL', ''),
 ];
