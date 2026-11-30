@@ -1,0 +1,16 @@
+[
+    {
+        "external_id": "myapes-app-001",
+        "name": "Alex Applicant",
+        "email": "alex.applicant@example.test",
+        "phone": "07700 900001",
+        "vacancy_id": null
+    },
+    {
+        "external_id": "myapes-app-002",
+        "name": "Jordan Candidate",
+        "email": "jordan.candidate@example.test",
+        "phone": null,
+        "vacancy_id": null
+    }
+]
