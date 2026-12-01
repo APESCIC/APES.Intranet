@@ -40,7 +40,7 @@ it('shows admin section cards on the overview for a full admin', function () {
     $response = $this->actingAs(adminDashboardUser(RoleName::Admin))->get(route('admin.overview'))->assertOk();
 
     $response->assertSee('data-admin-dashboard', false);
-    foreach (['roles', 'audit', 'access-review', 'system', 'modules', 'totp', 'm365-links'] as $key) {
+    foreach (['roles', 'audit', 'access-review', 'system', 'modules', 'totp'] as $key) {
         $response->assertSee('data-admin-section="'.$key.'"', false);
     }
 });

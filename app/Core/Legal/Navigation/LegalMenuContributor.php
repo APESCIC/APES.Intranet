@@ -10,33 +10,26 @@ use App\Core\Navigation\NavItem;
 use App\Models\User;
 
 /**
- * Legal page tools in Staff › Agreements (legal.pages.manage) and Admin ›
- * Apps and content. Agreement routes are contributed by the agreements module.
+ * Legal page tools in Staff › Agreements (legal.pages.manage). Agreement
+ * routes are contributed by the agreements module.
  */
 final class LegalMenuContributor implements MenuContributor
 {
     public function groups(User $user, MenuMode $mode): array
     {
-        return match ($mode) {
-            MenuMode::Staff => [
-                new NavGroup(
-                    'staff-legal',
-                    'Legal',
-                    self::pageItems(),
-                    icon: 'scale',
-                    foldInto: 'agreements',
-                ),
-            ],
-            MenuMode::Admin => [
-                new NavGroup(
-                    'admin-legal',
-                    'Legal',
-                    self::pageItems(),
-                    icon: 'scale',
-                    foldInto: 'admin-apps',
-                ),
-            ],
-        };
+        if ($mode !== MenuMode::Staff) {
+            return [];
+        }
+
+        return [
+            new NavGroup(
+                'staff-legal',
+                'Legal',
+                self::pageItems(),
+                icon: 'scale',
+                foldInto: 'agreements',
+            ),
+        ];
     }
 
     /**

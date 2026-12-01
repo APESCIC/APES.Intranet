@@ -32,11 +32,11 @@ it('treats legal as a core slug that cannot be disabled', function () {
         ->toThrow(InvalidArgumentException::class, 'Core cannot be disabled.');
 });
 
-it('shows Legal pages under Apps and content for admins', function () {
+it('shows Legal pages in the Staff Agreements menu for admins', function () {
     $admin = User::factory()->create()->assignRole(RoleName::Admin->value);
 
     $this->actingAs($admin)
-        ->get(route('admin.overview'))
+        ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('data-nav-key="legal-pages"', false)
         ->assertSee('data-nav-key="legal-footer-links"', false)
