@@ -21,6 +21,9 @@ use App\Core\Notifications\Http\Controllers\PushDeliveryStatsController;
 use App\Core\Notifications\Http\Controllers\PushSubscriptionController;
 use App\Core\Notifications\Http\Controllers\TestPushNotificationController;
 use App\Core\Notifications\Http\Controllers\VapidPublicKeyController;
+use App\Core\Organisation\Http\Controllers\OrganisationIndexController;
+use App\Core\Organisation\Http\Controllers\OrganisationMembershipController;
+use App\Core\Organisation\Http\Controllers\OrganisationUnitController;
 use App\Core\Qa\Http\Controllers\QaLoginController;
 use App\Core\Qa\Http\Middleware\EnsureQaLoginEnabled;
 use App\Core\System\Http\Controllers\SendTestEmailController;
@@ -129,6 +132,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/{slug}', [AdminModulesController::class, 'show'])->name('show');
             Route::post('/{slug}/state', [AdminModulesController::class, 'updateState'])->name('state');
             Route::post('/{slug}/settings', [AdminModulesController::class, 'updateSettings'])->name('settings');
+        });
+        Route::middleware(['can:'.AccessMatrix::ORGANISATION_MANAGE, 'fresh-signin'])->prefix('organisation')->name('organisation.')->group(function () {
+            Route::get('/', [OrganisationIndexController::class, 'index'])->name('index');
+            Route::post('/units', [OrganisationIndexController::class, 'store'])->name('units.store');
+            Route::get('/units/{organisationUnit}', [OrganisationUnitController::class, 'show'])->name('units.show');
+            Route::put('/units/{organisationUnit}', [OrganisationUnitController::class, 'update'])->name('units.update');
+            Route::post('/units/{organisationUnit}/members', [OrganisationMembershipController::class, 'store'])->name('units.members.store');
+            Route::post('/memberships/{organisationMembership}/primary', [OrganisationMembershipController::class, 'makePrimary'])->name('memberships.primary');
+            Route::delete('/memberships/{organisationMembership}', [OrganisationMembershipController::class, 'destroy'])->name('memberships.destroy');
         });
     });
 });
