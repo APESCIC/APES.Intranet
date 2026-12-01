@@ -27,14 +27,16 @@ final class OrganisationUnits
             ? $attributes['type']
             : OrganisationUnitType::from((string) $attributes['type']);
 
-        $parent = isset($attributes['parent_id']) && $attributes['parent_id'] !== null
-            ? OrganisationUnit::query()->find($attributes['parent_id'])
+        $parentId = $attributes['parent_id'] ?? null;
+        $parent = $parentId !== null
+            ? OrganisationUnit::query()->find($parentId)
             : null;
 
         $this->assertValidParent($type, $parent);
 
-        $usualSite = isset($attributes['usual_site_id']) && $attributes['usual_site_id'] !== null
-            ? OrganisationUnit::query()->find($attributes['usual_site_id'])
+        $usualSiteId = $attributes['usual_site_id'] ?? null;
+        $usualSite = $usualSiteId !== null
+            ? OrganisationUnit::query()->find($usualSiteId)
             : null;
 
         if ($usualSite !== null && $usualSite->unitType() !== OrganisationUnitType::Site) {
