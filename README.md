@@ -2,8 +2,8 @@
 
 Private intranet for APES CIC staff, volunteers and students. It holds
 updates, events, the directory and organisation chart, rotas, clock in and
-out, timesheets, tasks, checklists, forms, the help desk and the handbook, with
-HR, training, agreements and hiring to come.
+out, timesheets, tasks, checklists, forms, the help desk, the handbook, HR,
+training and learning, agreements and hiring.
 
 It is a Laravel app, live at <https://intranet.apes.org.uk> on Cloudron.
 Sign-in is through Cloudron. The live app runs on Cloudron on Akamai

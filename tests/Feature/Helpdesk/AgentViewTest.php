@@ -15,6 +15,7 @@ beforeEach(function () {
     $this->member = Helpdesk::member(RoleName::Volunteer);
     $this->admin = Helpdesk::member(RoleName::Admin);
     $this->manager = Helpdesk::member(RoleName::Management);
+    $this->it = Helpdesk::member(RoleName::It);
 });
 
 it('shows each queue only to the people who work it', function () {
@@ -28,6 +29,9 @@ it('shows each queue only to the people who work it', function () {
     $this->actingAs($this->manager)->get(route('helpdesk.queues.management'))
         ->assertOk()->assertSee('Shift clash')->assertDontSee('Broken laptop');
 
+    $this->actingAs($this->it)->get(route('helpdesk.queues.it'))
+        ->assertOk()->assertSee('Broken laptop')->assertDontSee('Shift clash');
+    $this->actingAs($this->it)->get(route('helpdesk.queues.management'))->assertForbidden();
     $this->actingAs($this->manager)->get(route('helpdesk.queues.it'))->assertForbidden();
     $this->actingAs($this->manager)->get(route('helpdesk.tickets.show', $it))->assertForbidden();
     $this->actingAs($this->member)->get(route('helpdesk.queues.it'))->assertForbidden();
@@ -39,6 +43,9 @@ it('lists the queues in the menu for the people who work them', function () {
     $this->actingAs($this->manager)->get(route('helpdesk.tickets.index'))
         ->assertSee('data-nav-key="helpdesk-management"', false)
         ->assertDontSee('data-nav-key="helpdesk-it"', false);
+    $this->actingAs($this->it)->get(route('helpdesk.tickets.index'))
+        ->assertSee('data-nav-key="helpdesk-it"', false)
+        ->assertDontSee('data-nav-key="helpdesk-management"', false);
     $this->actingAs($this->admin)->get(route('helpdesk.tickets.index'))
         ->assertSee('data-nav-key="helpdesk-it"', false)
         ->assertSee('data-nav-key="helpdesk-management"', false);

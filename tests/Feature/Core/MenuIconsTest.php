@@ -5,6 +5,12 @@ use App\Core\Navigation\Menu;
 use App\Core\Navigation\MenuMode;
 use App\Models\User;
 use Database\Seeders\CommunicationsPermissionsSeeder;
+use Database\Seeders\HelpdeskPermissionsSeeder;
+use Database\Seeders\HiringPermissionsSeeder;
+use Database\Seeders\LearningPermissionsSeeder;
+use Database\Seeders\Microsoft365BootstrapSeeder;
+use Database\Seeders\OperationsPermissionsSeeder;
+use Database\Seeders\PeoplePermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -13,6 +19,12 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->seed(CommunicationsPermissionsSeeder::class);
+    $this->seed(Microsoft365BootstrapSeeder::class);
+    $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(PeoplePermissionsSeeder::class);
+    $this->seed(HelpdeskPermissionsSeeder::class);
+    $this->seed(LearningPermissionsSeeder::class);
+    $this->seed(HiringPermissionsSeeder::class);
 });
 
 /**
@@ -27,7 +39,12 @@ function registeredLucideIcons(): array
     preg_match_all('/^\s+([A-Za-z]\w*),/m', $match[1], $symbols);
 
     return array_values(array_unique(array_map(
-        static fn (string $symbol): string => strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $symbol)),
+        static function (string $symbol): string {
+            $kebab = preg_replace('/([a-z])([A-Z])/', '$1-$2', $symbol);
+            $kebab = preg_replace('/([A-Za-z])(\d)/', '$1-$2', $kebab);
+
+            return strtolower($kebab);
+        },
         $symbols[1],
     )));
 }
@@ -49,6 +66,30 @@ function menuLucideIconsFor(User $user, ?MenuMode $mode = null): array
 
     return array_values(array_unique($icons));
 }
+
+it('keeps sibling item icons distinct within each menu group', function () {
+    foreach (RoleName::cases() as $role) {
+        $roleUser = User::factory()->create()->assignRole($role->value);
+        foreach ([MenuMode::Staff, MenuMode::Admin] as $mode) {
+            foreach (Menu::for($roleUser, $mode) as $group) {
+                $icons = array_map(static fn ($item) => $item->icon, $group->items);
+                $counts = array_count_values($icons);
+                $duplicates = array_keys(array_filter($counts, static fn (int $count): bool => $count > 1));
+
+                expect($duplicates)->toBe(
+                    [],
+                    sprintf(
+                        'Group %s (%s, %s) has duplicate sibling icons: %s',
+                        $group->key,
+                        $role->value,
+                        $mode->value,
+                        implode(', ', $duplicates),
+                    ),
+                );
+            }
+        }
+    }
+});
 
 it('registers every menu and section icon from app.js', function () {
     $user = User::factory()->create(['name' => 'Menu Inspector'])->assignRole(RoleName::Admin->value);

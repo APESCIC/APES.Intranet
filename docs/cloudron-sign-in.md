@@ -18,7 +18,7 @@ Create these groups in Cloudron (**Users > Groups**) and add people to them.
 | --- | --- | --- |
 | `intranet.staff` | staff | `intranet.access` |
 | `intranet.volunteer` | volunteer | `intranet.access` |
-| `intranet.student` | student | `intranet.access` |
+| `intranet.student` | student | `intranet.access`, `student.area` |
 
 **Permission roles** say what someone can do, on top of an account type:
 
@@ -28,15 +28,16 @@ Create these groups in Cloudron (**Users > Groups**) and add people to them.
 | `intranet.management` | management | `team.supervise`, `team.manage` and `hr.access` (all HR records) |
 | `intranet.hr` | HR | `hr.access` |
 | `intranet.legal` | legal | `legal.access` |
+| `intranet.it` | IT | `helpdesk.queue.it` (IT help desk queue) |
 | `intranet.admin` | admin | Every permission |
 
 Every role also has `intranet.access`. A person can be in more than one group.
 
-Signed-in people can read a plain-English version of this table, with who
-can see HR and legal records and how access is audited, at **Support > Who can
+Signed-in people can read a plain-English role-by-capability matrix, with who
+can see HR and legal records and how access is audited, at **Help > Who can
 see what** (`/access`).
 
-Only these 8 groups grant access. Any other group is ignored, including any
+Only these 9 groups grant access. Any other group is ignored, including any
 other name that starts with `intranet.`. The list and the mapping live in
 `config/intranet.php` (`group_roles`).
 
@@ -44,7 +45,7 @@ At every sign-in:
 
 - Each approved group gives its role.
 - A role is removed when the person has left its group.
-- A person in none of the 8 groups sees a "No intranet access" page, and any
+- A person in none of the 9 groups sees a "No intranet access" page, and any
   roles they had are removed.
 
 Someone who is already signed in keeps their roles until they sign in again.

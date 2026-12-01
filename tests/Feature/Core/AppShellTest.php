@@ -8,8 +8,10 @@ use App\Core\Navigation\NavItem;
 use App\Models\User;
 use Database\Seeders\CommunicationsPermissionsSeeder;
 use Database\Seeders\HelpdeskPermissionsSeeder;
+use Database\Seeders\LearningPermissionsSeeder;
 use Database\Seeders\Microsoft365PermissionsSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
+use Database\Seeders\PeoplePermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,6 +22,8 @@ beforeEach(function () {
     $this->seed(CommunicationsPermissionsSeeder::class);
     $this->seed(Microsoft365PermissionsSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(PeoplePermissionsSeeder::class);
+    $this->seed(LearningPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
 });
 
@@ -70,16 +74,34 @@ it('shows menu items only to roles with their permission', function (RoleName $r
     'student' => [RoleName::Student, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
     'supervisor' => [RoleName::Supervisor, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
     'management' => [RoleName::Management, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
-    'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
-    'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine'], ['hr-records', 'roles', 'audit']],
+    'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine', 'access-review'], ['agreements-register', 'roles', 'audit', 'legal-pages']],
+    'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine', 'legal-pages', 'legal-footer-links', 'legal-acceptance'], ['hr-records', 'roles', 'audit', 'access-review']],
+    'it' => [RoleName::It, ['agreements-mine', 'helpdesk-it'], ['hr-records', 'agreements-register', 'roles', 'audit', 'helpdesk-management']],
     'admin' => [RoleName::Admin, ['hr-records', 'agreements-register', 'agreements-mine'], ['roles', 'audit']],
 ]);
 
 it('keeps system admin items out of the Staff menu for admins', function () {
     $keys = menuKeysFor(userWithRole(RoleName::Admin), MenuMode::Staff);
 
-    expect($keys)->not->toContain('admin-overview', 'roles', 'audit', 'access-review', 'system', 'totp')
-        ->and($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates');
+    foreach (['admin-overview', 'roles', 'audit', 'system', 'totp'] as $adminOnlyKey) {
+        expect($keys)->not->toContain($adminOnlyKey);
+    }
+
+    expect($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates', 'access-review');
+});
+
+it('puts plugin settings in the Staff Manage section for permitted admins', function () {
+    $menu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
+    $manage = $menu->firstWhere('key', 'manage');
+
+    expect($menu->pluck('heading'))->toContain('Manage')
+        ->and(collect($manage?->items ?? [])->pluck('key')->all())->toContain(
+            'operations-sites',
+            'operations-forms',
+            'helpdesk-topics',
+            'm365-links',
+        )
+        ->and(collect($manage?->items ?? [])->pluck('key')->all())->not->toContain('modules');
 });
 
 it('shows only the Admin inventory in the Admin panel, starting with the overview', function () {
@@ -95,11 +117,9 @@ it('shows only the Admin inventory in the Admin panel, starting with the overvie
             'Users and access',
             'System',
             'Modules',
-            'Apps and content',
             'Operations',
-            'Help desk',
         )
-        ->and($menu->pluck('heading')->all())->not->toContain('Admin', 'Operations admin', 'Help desk admin', 'Microsoft 365 admin');
+        ->and($menu->pluck('heading')->all())->not->toContain('Admin', 'Apps and content', 'Help desk', 'Operations admin', 'Help desk admin', 'Microsoft 365 admin');
 
     $roles = collect($menu->firstWhere('key', 'admin-users')?->items ?? [])->firstWhere('key', 'roles');
     expect($roles?->description)->not->toBeEmpty();
@@ -119,14 +139,42 @@ it('leaves out a menu group when none of its items are allowed', function () {
         ->and($headings)->not->toContain('More');
 });
 
-it('folds Agreements into Support without duplicating HR', function () {
+it('keeps Agreements and Help separate without duplicating HR', function () {
     $menu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
-    $support = $menu->firstWhere('key', 'support');
+    $help = $menu->firstWhere('key', 'help');
+    $agreements = $menu->firstWhere('key', 'agreements');
 
-    expect($menu->pluck('heading'))->toContain('Support', 'Work', 'HR')
-        ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support extras', 'Operations')
-        ->and(collect($support?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
+    expect($menu->pluck('heading'))->toContain('Help', 'Agreements', 'Work and rota', 'HR')
+        ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support', 'Support extras', 'Operations')
+        ->and(collect($agreements?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
+        ->and(collect($help?->items ?? [])->pluck('key')->all())->toContain('access-guide', 'change-log')
         ->not->toContain('hr');
+});
+
+it('trims the volunteer and student menus to roles they can use', function (RoleName $role, array $hidden) {
+    $keys = menuKeysFor(userWithRole($role), MenuMode::Staff);
+
+    foreach ($hidden as $key) {
+        expect($keys)->not->toContain($key);
+    }
+})->with([
+    'volunteer' => [RoleName::Volunteer, ['hr-appraisals', 'timesheets', 'students', 'learning-grades', 'hiring-vacancies']],
+    'student' => [RoleName::Student, ['hr-appraisals', 'timesheets', 'hiring-vacancies']],
+]);
+
+it('keeps student placements, learning and HR self-service in the student menu', function () {
+    $keys = menuKeysFor(userWithRole(RoleName::Student), MenuMode::Staff);
+
+    expect($keys)->toContain(
+        'students',
+        'learning-mine',
+        'learning-grades',
+        'hr-leave',
+        'hr-training',
+        'hr-recognition',
+        'clock',
+        'rota',
+    );
 });
 
 it('keeps account links out of People and in the user menu only', function () {
@@ -134,8 +182,8 @@ it('keeps account links out of People and in the user menu only', function () {
     $people = collect(Menu::for($user, MenuMode::Staff))->firstWhere('key', 'people');
 
     expect(collect($people->items)->pluck('key')->all())
-        ->toContain('directory', 'org-chart', 'students')
-        ->not->toContain('profile', 'notifications', 'security');
+        ->toContain('directory', 'org-chart')
+        ->not->toContain('profile', 'notifications', 'security', 'students');
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
@@ -210,8 +258,8 @@ it('opens Teams in a new tab and marks planned features as not available yet', f
         ->assertSee(Menu::TEAMS_URL, false)
         ->assertSee('(opens in a new tab)');
 
-    $adminMenu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Admin));
-    $soon = collect($adminMenu->flatMap(fn ($group) => $group->items))->firstWhere('key', 'legal-audit');
+    $staffMenu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
+    $soon = collect($staffMenu->flatMap(fn ($group) => $group->items))->firstWhere('key', 'legal-audit');
     expect($soon)->not->toBeNull()
         ->and($soon->isSoon())->toBeTrue();
 });
@@ -277,7 +325,7 @@ it('renders Home as a direct dashboard link without a section dropdown', functio
         ->not->toContain('aria-controls="top-nav-panel-home"')
         ->toContain('id="top-nav-panel-communications"')
         ->toContain('sg-mega-panel')
-        ->toContain('data-top-nav-heading="Work"')
+        ->toContain('data-top-nav-heading="Work and rota"')
         ->not->toContain('data-top-nav-heading="Operations"')
         ->not->toContain('data-top-nav-heading="Learning"');
 });

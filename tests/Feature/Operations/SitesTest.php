@@ -45,16 +45,16 @@ it('keeps the site screen to admins', function () {
     $this->actingAs($management)->get(route('admin.operations.sites.index'))->assertForbidden();
 });
 
-it('shows the sites link in the Admin panel menu only', function () {
+it('shows the sites link in the Staff Manage menu for admins', function () {
     $admin = User::factory()->create()->assignRole(RoleName::Admin->value);
 
     $this->actingAs($admin)->get(route('admin.operations.sites.index'))
         ->assertOk()
-        ->assertSee('Operations');
+        ->assertDontSee('data-nav-key="operations-sites"', false);
 
     $this->actingAs($admin)->get(route('dashboard'))
         ->assertOk()
-        ->assertDontSee('data-nav-key="operations-sites"', false);
+        ->assertSee('data-nav-key="operations-sites"', false);
 });
 
 it('treats a supervisor as overseeing only the site of their own team', function () {

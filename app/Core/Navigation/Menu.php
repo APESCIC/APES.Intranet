@@ -26,15 +26,18 @@ final class Menu
         'communications' => 10,
         'people' => 20,
         'operations' => 30,
-        'support' => 40,
+        'help' => 40,
+        'agreements' => 45,
         'microsoft-365' => 50,
+        'hr' => 55,
+        'hiring' => 56,
+        'manage' => 57,
         'admin-users' => 100,
         'admin-system' => 110,
         'admin-modules' => 120,
         'admin-apps' => 130,
         'admin-operations' => 140,
         'admin-helpdesk' => 150,
-        'hr' => 60,
     ];
 
     /**
@@ -48,7 +51,7 @@ final class Menu
             new NavGroup('home', 'Home', [
                 NavItem::route('dashboard', 'Dashboard', 'layout-dashboard', AccessMatrix::INTRANET_ACCESS, 'dashboard'),
             ], icon: 'layout-dashboard'),
-            new NavGroup('support', 'Support', [
+            new NavGroup('help', 'Help', [
                 NavItem::route('access-guide', 'Who can see what', 'key-round', AccessMatrix::INTRANET_ACCESS, 'access-guide'),
                 NavItem::route('change-log', 'Change log', 'history', AccessMatrix::INTRANET_ACCESS, 'change-log.index', 'change-log.*'),
             ], icon: 'life-buoy'),
@@ -240,7 +243,7 @@ final class Menu
 
             $created = match ($target) {
                 'people' => new NavGroup('people', 'People', $items, icon: 'users'),
-                'support' => new NavGroup('support', 'Support', $items, icon: 'life-buoy'),
+                'help' => new NavGroup('help', 'Help', $items, icon: 'life-buoy'),
                 default => new NavGroup($target, $group->heading, $items, icon: $group->icon),
             };
 
