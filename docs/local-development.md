@@ -122,6 +122,10 @@ footer links). It does not re-run `RolesAndPermissionsSeeder` or other
 deploy and `demo:seed`, and fail against an already-seeded local database.
 Then it checks Herd and its MySQL service are running, and that `/healthz`
 serves the checked-out revision on PHP 8.4 through FastCGI, and starts Vite.
+After a Cloudron deploy, add `-RequireLiveMatch -ExpectedVersion vX.Y.Z` so
+Herd's `local.git_revision` must equal live `/healthz` `revision` (and live
+`version` equals the tag). Leave that switch off during normal milestone work
+when Herd is meant to be ahead of live.
 
 `npm run dev` starts Vite on port 5174 and writes `public/hot`, so the pages
 at <https://apes-intranet.test> load their CSS and JavaScript from Vite. Saving

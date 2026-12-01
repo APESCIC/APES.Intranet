@@ -11,6 +11,7 @@ step with `.env.herd.example` and `vite.config.js`.
 | Site | `apes-intranet`, linked to your clone with `herd link apes-intranet` |
 | Hostname | `apes-intranet.test` |
 | App URL | `https://apes-intranet.test` (secured with `herd secure apes-intranet`) |
+| Live URL | `https://intranet.apes.org.uk` (Cloudron; used by `preview.ps1 -RequireLiveMatch`) |
 | Document root | `public/` (Herd's Laravel driver finds it) |
 | Web server | Herd's nginx |
 | PHP | 8.4, as on Cloudron. The site is pinned to it (`herd isolate 8.4`), whatever Herd's global PHP is |
@@ -60,7 +61,11 @@ and keep the `HTTP_AUTHORIZATION` rewrite rule. A test checks both.
 
 `/healthz` adds a `local` block on the Herd preview only (`APP_ENV=local`)
 with the PHP version, the PHP handler (`cgi-fcgi` under FastCGI) and the
-checked-out git revision. `scripts/preview.ps1` reads it.
+checked-out git revision. `scripts/preview.ps1` reads it. Herd's top-level
+`version` stays `dev` (no stamped `VERSION` file). After a deploy, run
+`preview.ps1 -RequireLiveMatch -ExpectedVersion vX.Y.Z` so Herd's
+`local.git_revision` must equal live `/healthz` `revision`, and live
+`version` must equal the tag.
 
 ## Running several APES projects side by side
 
