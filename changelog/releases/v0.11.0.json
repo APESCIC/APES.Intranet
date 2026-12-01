@@ -1,0 +1,38 @@
+{
+    "version": "v0.11.0",
+    "released_at": "2026-12-01",
+    "title": "Scan fixes: accessibility, docs, retention and tests",
+    "summary": "Menus, rota and Manage were checked for keyboard, skip link, contrast and phone width; the README matches what has shipped; and old HR and Learning records past retention are cleared on a nightly schedule.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "Nightly clear-down of HR and Learning records that are past the agreed retention periods, with an audit entry when something is removed."
+        ],
+        "changed": [
+            "The README now lists HR, learning, agreements and hiring as part of the intranet, not as still to come."
+        ],
+        "accessibility": [
+            "Keyboard, skip link, contrast and 390 px checks were recorded for the new menus, rota landing and week day view, Manage and Who can see what."
+        ]
+    },
+    "internal_notes": [
+        "Epic #594. Issues #595, #596, #597. Full WCAG 2.2 AA remains #74; DPIA sign-off remains #75. Learning role-assignment and course-version prune waits on end/archive timestamps."
+    ],
+    "module_versions": {
+        "core": "v0.11.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}
