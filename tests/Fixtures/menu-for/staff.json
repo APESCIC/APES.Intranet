@@ -22,7 +22,6 @@
         "items": [
             "directory",
             "org-chart",
-            "students",
             "learning-mine",
             "learning-grades"
         ]

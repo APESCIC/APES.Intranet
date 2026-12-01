@@ -13,6 +13,8 @@ final class LearningPermissions
 {
     public const ACCESS = 'learning.access';
 
+    public const GRADES_MINE = 'learning.grades.mine';
+
     public const COURSE_AUTHOR = 'learning.course.author';
 
     public const ENROL_MANAGE = 'learning.enrol.manage';
@@ -32,6 +34,7 @@ final class LearningPermissions
     {
         return [
             self::ACCESS => 'Open the Learning area (My learning and courses)',
+            self::GRADES_MINE => 'View your own released learning grades',
             self::COURSE_AUTHOR => 'Create and edit course content',
             self::ENROL_MANAGE => 'Manage enrolments and cohorts',
             self::ASSIGNMENTS_MANAGE => 'Assign scoped learning roles to people',
@@ -50,17 +53,19 @@ final class LearningPermissions
     public static function grants(): array
     {
         $member = [self::ACCESS];
-        $authoring = [self::ACCESS, self::COURSE_AUTHOR, self::ENROL_MANAGE, self::GRADE_VIEW];
+        $grades = [self::GRADES_MINE];
+        $authoring = [self::ACCESS, self::COURSE_AUTHOR, self::ENROL_MANAGE, self::GRADE_VIEW, ...$grades];
 
         return [
-            RoleName::Staff->value => $member,
+            RoleName::Staff->value => [...$member, ...$grades],
             RoleName::Volunteer->value => $member,
-            RoleName::Student->value => $member,
-            RoleName::Supervisor->value => $member,
+            RoleName::Student->value => [...$member, ...$grades],
+            RoleName::Supervisor->value => [...$member, ...$grades],
             RoleName::Management->value => $authoring,
-            RoleName::Hr->value => $member,
+            RoleName::Hr->value => [...$member, ...$grades],
             RoleName::Admin->value => [
                 self::ACCESS,
+                self::GRADES_MINE,
                 self::COURSE_AUTHOR,
                 self::ENROL_MANAGE,
                 self::ASSIGNMENTS_MANAGE,

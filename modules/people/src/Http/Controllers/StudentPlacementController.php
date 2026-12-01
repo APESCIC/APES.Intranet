@@ -10,15 +10,14 @@ use Illuminate\View\View;
 use Modules\Hr\HrPermissions;
 use Modules\People\Models\Placement;
 use Modules\People\Models\PlacementHour;
+use Modules\People\PeoplePermissions;
 
 class StudentPlacementController
 {
     public function index(Request $request): View
     {
         $user = $request->user();
-        abort_unless($user?->can(AccessMatrix::STUDENT_AREA)
-            || $user?->can(AccessMatrix::TEAM_SUPERVISE)
-            || $user?->can(HrPermissions::ACCESS), 403);
+        abort_unless($user?->can(PeoplePermissions::STUDENTS_VIEW), 403);
 
         $placements = Placement::query()
             ->with(['student', 'supervisor'])

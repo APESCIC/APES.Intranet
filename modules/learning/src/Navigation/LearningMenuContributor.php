@@ -41,7 +41,7 @@ final class LearningMenuContributor implements BelongsToModule, MenuContributor
                     'learning-grades',
                     'My grades',
                     'chart-bar',
-                    LearningPermissions::ACCESS,
+                    LearningPermissions::GRADES_MINE,
                     'learning.grades.mine',
                     'learning.grades.*',
                     'learning',
