@@ -119,13 +119,15 @@ it('leaves out a menu group when none of its items are allowed', function () {
         ->and($headings)->not->toContain('More');
 });
 
-it('folds Agreements into Support without duplicating HR', function () {
+it('keeps Agreements and Help separate without duplicating HR', function () {
     $menu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
-    $support = $menu->firstWhere('key', 'support');
+    $help = $menu->firstWhere('key', 'help');
+    $agreements = $menu->firstWhere('key', 'agreements');
 
-    expect($menu->pluck('heading'))->toContain('Support', 'Work', 'HR')
-        ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support extras', 'Operations')
-        ->and(collect($support?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
+    expect($menu->pluck('heading'))->toContain('Help', 'Agreements', 'Work and rota', 'HR')
+        ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support', 'Support extras', 'Operations')
+        ->and(collect($agreements?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
+        ->and(collect($help?->items ?? [])->pluck('key')->all())->toContain('access-guide', 'change-log')
         ->not->toContain('hr');
 });
 
@@ -277,7 +279,7 @@ it('renders Home as a direct dashboard link without a section dropdown', functio
         ->not->toContain('aria-controls="top-nav-panel-home"')
         ->toContain('id="top-nav-panel-communications"')
         ->toContain('sg-mega-panel')
-        ->toContain('data-top-nav-heading="Work"')
+        ->toContain('data-top-nav-heading="Work and rota"')
         ->not->toContain('data-top-nav-heading="Operations"')
         ->not->toContain('data-top-nav-heading="Learning"');
 });
