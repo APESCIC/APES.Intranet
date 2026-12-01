@@ -90,8 +90,8 @@ final class AccessGuideMatrix
                 ],
             ],
             [
-            'section' => 'People and HR',
-            'rows' => [
+                'section' => 'People and HR',
+                'rows' => [
                     self::row(
                         'hr-records',
                         'HR records',
@@ -122,11 +122,11 @@ final class AccessGuideMatrix
                         $grants,
                         fn (string $role) => self::yesWhen($grants, $role, PeoplePermissions::STUDENTS_VIEW),
                     ),
+                ],
             ],
-        ],
             [
-            'section' => 'Legal and communications',
-            'rows' => [
+                'section' => 'Legal and communications',
+                'rows' => [
                     self::row(
                         'legal-records',
                         'Agreements and legal records',
@@ -145,11 +145,11 @@ final class AccessGuideMatrix
                         $grants,
                         fn (string $role) => self::yesWhen($grants, $role, CommunicationsPermissions::PUBLISH),
                     ),
+                ],
             ],
-        ],
             [
-            'section' => 'Help desk',
-            'rows' => [
+                'section' => 'Help desk',
+                'rows' => [
                     self::row(
                         'helpdesk-it',
                         'Work the IT help desk queue',
@@ -162,11 +162,11 @@ final class AccessGuideMatrix
                         $grants,
                         fn (string $role) => self::yesWhen($grants, $role, HelpdeskPermissions::QUEUE_MANAGEMENT),
                     ),
+                ],
             ],
-        ],
             [
-            'section' => 'Learning',
-            'rows' => [
+                'section' => 'Learning',
+                'rows' => [
                     self::row(
                         'learning',
                         'Learning area (courses and My learning)',
@@ -179,11 +179,11 @@ final class AccessGuideMatrix
                         $grants,
                         fn (string $role) => self::yesWhen($grants, $role, AccessMatrix::STUDENT_AREA),
                     ),
+                ],
             ],
-        ],
             [
-            'section' => 'Administration',
-            'rows' => [
+                'section' => 'Administration',
+                'rows' => [
                     self::row(
                         'admin-panel',
                         'Admin panel (roles, audit, modules, system)',
@@ -196,8 +196,8 @@ final class AccessGuideMatrix
                         $grants,
                         fn (string $role) => self::yesWhen($grants, $role, AccessMatrix::ACCESS_REVIEW_VIEW),
                     ),
+                ],
             ],
-        ],
         ];
 
         return $sections;
