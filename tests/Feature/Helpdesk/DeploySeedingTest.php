@@ -32,6 +32,7 @@ it('grants the help desk permissions in the fake-data seeder that CI uses', func
     $this->seed(DatabaseSeeder::class);
 
     expect(Role::findByName(RoleName::Admin->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_IT))->toBeTrue()
+        ->and(Role::findByName(RoleName::It->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_IT))->toBeTrue()
         ->and(Role::findByName(RoleName::Management->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_MANAGEMENT))->toBeTrue();
 });
 
@@ -47,6 +48,7 @@ it('keeps the help desk grants and categories after a deploy re-runs the seeders
     }
 
     expect(Role::findByName(RoleName::Management->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_IT))->toBeFalse()
+        ->and(Role::findByName(RoleName::Staff->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_IT))->toBeFalse()
         ->and(Role::findByName(RoleName::Staff->value)->hasPermissionTo(HelpdeskPermissions::QUEUE_MANAGEMENT))->toBeFalse()
         ->and(Category::query()->where('slug', 'devices')->value('name'))->toBe('Renamed by an admin')
         ->and(Category::query()->count())->toBe(9)

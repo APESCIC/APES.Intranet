@@ -21,7 +21,7 @@ it('shows the page to every role', function (RoleName $role) {
     $this->actingAs($user)->get(route('access-guide'))->assertOk()->assertSee('Who can see what');
 })->with(RoleName::cases());
 
-it('lists exactly the 8 approved groups with their roles', function () {
+it('lists exactly the 9 approved groups with their roles', function () {
     $user = User::factory()->create()->assignRole(RoleName::Staff->value);
 
     $main = (string) str($this->actingAs($user)->get(route('access-guide'))->getContent())->after('<main')->before('</main>');

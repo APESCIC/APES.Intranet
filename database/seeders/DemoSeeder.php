@@ -124,7 +124,7 @@ class DemoSeeder extends Seeder
             RoleName::Volunteer->value => ['Animal Care Volunteer', 'Visitor Centre Volunteer', 'Events Volunteer', 'Fundraising Volunteer'],
             RoleName::Student->value => ['Placement Student'],
         ];
-        $extraRoles = [1 => RoleName::Admin, 4 => RoleName::Management, 7 => RoleName::Hr, 10 => RoleName::Legal, 13 => RoleName::Supervisor, 16 => RoleName::Supervisor, 19 => RoleName::Supervisor];
+        $extraRoles = [1 => RoleName::Admin, 4 => RoleName::Management, 7 => RoleName::Hr, 10 => RoleName::Legal, 11 => RoleName::It, 13 => RoleName::Supervisor, 16 => RoleName::Supervisor, 19 => RoleName::Supervisor];
         $accountTypes = RoleName::accountTypes();
 
         $people = collect();
