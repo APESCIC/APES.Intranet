@@ -10,6 +10,7 @@ use Modules\People\Http\Controllers\ProfileController;
 use Modules\People\Http\Controllers\SecurityController;
 use Modules\People\Http\Controllers\StudentPlacementController;
 use Modules\People\Http\Controllers\TotpStatusController;
+use Modules\People\PeoplePermissions;
 
 Route::middleware(['web', 'auth'])->group(function () {
     Route::middleware(['can:'.AccessMatrix::INTRANET_ACCESS, 'module:people'])->group(function () {
@@ -24,7 +25,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/security', SecurityController::class)->name('people.security');
     });
 
-    Route::middleware('module:people')->prefix('students')->name('people.students.')->group(function () {
+    Route::middleware(['can:'.PeoplePermissions::STUDENTS_VIEW, 'module:people'])->prefix('students')->name('people.students.')->group(function () {
         Route::get('/', [StudentPlacementController::class, 'index'])->name('index');
         Route::get('/placements/{placement}', [StudentPlacementController::class, 'show'])->name('show');
         Route::post('/placements/{placement}/hours', [StudentPlacementController::class, 'storeHours'])->name('hours.store');

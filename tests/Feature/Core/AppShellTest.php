@@ -8,8 +8,10 @@ use App\Core\Navigation\NavItem;
 use App\Models\User;
 use Database\Seeders\CommunicationsPermissionsSeeder;
 use Database\Seeders\HelpdeskPermissionsSeeder;
+use Database\Seeders\LearningPermissionsSeeder;
 use Database\Seeders\Microsoft365PermissionsSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
+use Database\Seeders\PeoplePermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,6 +22,8 @@ beforeEach(function () {
     $this->seed(CommunicationsPermissionsSeeder::class);
     $this->seed(Microsoft365PermissionsSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(PeoplePermissionsSeeder::class);
+    $this->seed(LearningPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
 });
 
@@ -132,13 +136,39 @@ it('keeps Agreements and Help separate without duplicating HR', function () {
         ->not->toContain('hr');
 });
 
+it('trims the volunteer and student menus to roles they can use', function (RoleName $role, array $hidden) {
+    $keys = menuKeysFor(userWithRole($role), MenuMode::Staff);
+
+    foreach ($hidden as $key) {
+        expect($keys)->not->toContain($key);
+    }
+})->with([
+    'volunteer' => [RoleName::Volunteer, ['hr-appraisals', 'timesheets', 'students', 'learning-grades', 'hiring-vacancies']],
+    'student' => [RoleName::Student, ['hr-appraisals', 'timesheets', 'hiring-vacancies']],
+]);
+
+it('keeps student placements, learning and HR self-service in the student menu', function () {
+    $keys = menuKeysFor(userWithRole(RoleName::Student), MenuMode::Staff);
+
+    expect($keys)->toContain(
+        'students',
+        'learning-mine',
+        'learning-grades',
+        'hr-leave',
+        'hr-training',
+        'hr-recognition',
+        'clock',
+        'rota',
+    );
+});
+
 it('keeps account links out of People and in the user menu only', function () {
     $user = userWithRole(RoleName::Staff);
     $people = collect(Menu::for($user, MenuMode::Staff))->firstWhere('key', 'people');
 
     expect(collect($people->items)->pluck('key')->all())
-        ->toContain('directory', 'org-chart', 'students')
-        ->not->toContain('profile', 'notifications', 'security');
+        ->toContain('directory', 'org-chart')
+        ->not->toContain('profile', 'notifications', 'security', 'students');
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()

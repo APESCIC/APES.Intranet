@@ -13,6 +13,8 @@ final class HrPermissions
 
     public const SPECIAL_CATEGORY_VIEW = 'hr.special_category.view';
 
+    public const APPRAISALS_USE = 'hr.appraisals.use';
+
     /**
      * @return array<string, string>
      */
@@ -21,6 +23,7 @@ final class HrPermissions
         return [
             self::ACCESS => 'Open the HR area',
             self::SPECIAL_CATEGORY_VIEW => 'See DBS and health information (special category data, every view audited)',
+            self::APPRAISALS_USE => 'Take part in appraisals as a member or manager',
         ];
     }
 
@@ -29,10 +32,14 @@ final class HrPermissions
      */
     public static function grants(): array
     {
+        $appraisals = [self::APPRAISALS_USE];
+
         return [
-            RoleName::Management->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW],
-            RoleName::Hr->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW],
-            RoleName::Admin->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW],
+            RoleName::Staff->value => $appraisals,
+            RoleName::Supervisor->value => $appraisals,
+            RoleName::Management->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW, ...$appraisals],
+            RoleName::Hr->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW, ...$appraisals],
+            RoleName::Admin->value => [self::ACCESS, self::SPECIAL_CATEGORY_VIEW, ...$appraisals],
         ];
     }
 }

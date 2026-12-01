@@ -22,12 +22,15 @@ final class OperationsPermissions
 
     public const CHECKLISTS_MANAGE = 'operations.checklists.manage';
 
+    public const TIMESHEETS_USE = 'operations.timesheets.use';
+
     /**
      * @return array<string, string>
      */
     public static function permissions(): array
     {
         return [
+            self::TIMESHEETS_USE => 'Build and submit weekly timesheets from clock records',
             self::SITES_MANAGE => 'Manage operations sites and their geofence areas',
             self::ROTA_VIEW => 'Open the person-by-day rota week table for every active team (read only)',
             self::ROTA_MANAGE => 'Build and publish rotas and shift templates: own team for supervisors, every team when paired with manage all',
@@ -44,11 +47,13 @@ final class OperationsPermissions
      */
     public static function grants(): array
     {
+        $timesheets = [self::TIMESHEETS_USE];
+
         return [
-            RoleName::Staff->value => [self::ROTA_VIEW],
-            RoleName::Supervisor->value => [self::ROTA_MANAGE, self::TASKS_MANAGE, self::CHECKLISTS_MANAGE],
-            RoleName::Management->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::TASKS_MANAGE, self::HOURS_EXPORT, self::CHECKLISTS_MANAGE],
-            RoleName::Hr->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::HOURS_EXPORT],
+            RoleName::Staff->value => [self::ROTA_VIEW, ...$timesheets],
+            RoleName::Supervisor->value => [self::ROTA_MANAGE, self::TASKS_MANAGE, self::CHECKLISTS_MANAGE, ...$timesheets],
+            RoleName::Management->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::TASKS_MANAGE, self::HOURS_EXPORT, self::CHECKLISTS_MANAGE, ...$timesheets],
+            RoleName::Hr->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::HOURS_EXPORT, ...$timesheets],
             RoleName::Admin->value => array_keys(self::permissions()),
         ];
     }

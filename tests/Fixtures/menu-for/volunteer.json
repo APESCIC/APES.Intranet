@@ -22,9 +22,7 @@
         "items": [
             "directory",
             "org-chart",
-            "students",
-            "learning-mine",
-            "learning-grades"
+            "learning-mine"
         ]
     },
     {
@@ -33,7 +31,6 @@
         "items": [
             "rota",
             "clock",
-            "timesheets",
             "tasks",
             "checklists",
             "forms"
@@ -76,8 +73,7 @@
         "items": [
             "hr-leave",
             "hr-training",
-            "hr-recognition",
-            "hr-appraisals"
+            "hr-recognition"
         ]
     }
 ]
