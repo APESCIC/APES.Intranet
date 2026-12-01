@@ -37,6 +37,7 @@ final class HelpdeskPermissions
     public static function grants(): array
     {
         return [
+            RoleName::It->value => [self::QUEUE_IT, self::REPORTS_VIEW],
             RoleName::Management->value => [self::QUEUE_MANAGEMENT, self::REPORTS_VIEW],
             RoleName::Admin->value => array_keys(self::permissions()),
         ];

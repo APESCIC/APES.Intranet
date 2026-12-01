@@ -28,12 +28,12 @@ Do not change any of them without her approval. Terms are explained in the
   from the Cloudron read-only API (decided by Bambie, 28 November 2026). See
   [cloudron-sign-in.md](cloudron-sign-in.md).
 - Volunteers and students are Cloudron directory users. Access comes only
-  from the 8 approved groups in `config/intranet.php`: `intranet.staff`,
+  from the 9 approved groups in `config/intranet.php`: `intranet.staff`,
   `intranet.volunteer`, `intranet.student`, `intranet.supervisor`,
-  `intranet.management`, `intranet.hr`, `intranet.legal` and
+  `intranet.management`, `intranet.hr`, `intranet.legal`, `intranet.it` and
   `intranet.admin`.
 - Account types: staff, volunteer, student. Permission roles: supervisor,
-  management, HR, legal, admin.
+  management, HR, legal, IT, admin.
 
 ## Features
 

@@ -72,6 +72,7 @@ it('shows menu items only to roles with their permission', function (RoleName $r
     'management' => [RoleName::Management, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
     'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
     'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine'], ['hr-records', 'roles', 'audit']],
+    'it' => [RoleName::It, ['agreements-mine', 'helpdesk-it'], ['hr-records', 'agreements-register', 'roles', 'audit', 'helpdesk-management']],
     'admin' => [RoleName::Admin, ['hr-records', 'agreements-register', 'agreements-mine'], ['roles', 'audit']],
 ]);
 

@@ -28,6 +28,7 @@ it('shows the roles screen to admins only', function (RoleName $role, int $statu
     'management' => [RoleName::Management, 403],
     'hr' => [RoleName::Hr, 403],
     'legal' => [RoleName::Legal, 403],
+    'it' => [RoleName::It, 403],
     'admin' => [RoleName::Admin, 200],
 ]);
 
@@ -96,6 +97,7 @@ it('treats supervisors, management and admins as supervisors', function (RoleNam
     'management' => [RoleName::Management, true],
     'hr' => [RoleName::Hr, false],
     'legal' => [RoleName::Legal, false],
+    'it' => [RoleName::It, false],
     'admin' => [RoleName::Admin, true],
 ]);
 

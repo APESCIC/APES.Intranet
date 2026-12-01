@@ -3,7 +3,7 @@
         <h2 class="font-serif text-xl font-semibold">How access works</h2>
         <p>
             You sign in with your APES Cloudron account. Each time you sign in, the intranet looks at which of the
-            8 approved Cloudron groups you are in, and gives you the matching role. Groups are changed in Cloudron
+            9 approved Cloudron groups you are in, and gives you the matching role. Groups are changed in Cloudron
             by the APES IT Administrator, not on the intranet.
         </p>
         <p>
@@ -38,6 +38,7 @@
 
         <h2 class="font-serif text-xl font-semibold">Who can see HR and legal records</h2>
         <ul class="list-disc space-y-1 pl-6">
+            <li><strong>IT help desk queue</strong> can be worked by IT and admin.</li>
             <li><strong>HR records</strong> can be seen by HR, management and admin.</li>
             <li><strong>Agreements and legal records</strong> can be seen by legal and admin.</li>
             <li>
