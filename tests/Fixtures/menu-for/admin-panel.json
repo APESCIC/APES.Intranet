@@ -32,6 +32,13 @@
         ]
     },
     {
+        "key": "admin-organisation",
+        "heading": "Organisation",
+        "items": [
+            "organisation"
+        ]
+    },
+    {
         "key": "admin-operations",
         "heading": "Operations",
         "items": [
