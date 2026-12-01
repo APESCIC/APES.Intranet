@@ -8,7 +8,11 @@ final class OperationsPermissions
 {
     public const SITES_MANAGE = 'operations.sites.manage';
 
+    public const ROTA_VIEW = 'operations.rota.view';
+
     public const ROTA_MANAGE = 'operations.rota.manage';
+
+    public const ROTA_MANAGE_ALL = 'operations.rota.manage_all';
 
     public const TASKS_MANAGE = 'operations.tasks.manage';
 
@@ -25,7 +29,9 @@ final class OperationsPermissions
     {
         return [
             self::SITES_MANAGE => 'Manage operations sites and their geofence areas',
-            self::ROTA_MANAGE => 'Build and publish rotas and shift templates: own team for supervisors, every team for management and admin',
+            self::ROTA_VIEW => 'Open the person-by-day rota week table for every active team (read only)',
+            self::ROTA_MANAGE => 'Build and publish rotas and shift templates: own team for supervisors, every team when paired with manage all',
+            self::ROTA_MANAGE_ALL => 'Build and publish rotas for every active team (with rota manage)',
             self::TASKS_MANAGE => 'Assign tasks to people, teams and shifts',
             self::HOURS_EXPORT => 'See and export volunteer hours totals',
             self::FORMS_MANAGE => 'Build, publish and export forms',
@@ -39,9 +45,10 @@ final class OperationsPermissions
     public static function grants(): array
     {
         return [
+            RoleName::Staff->value => [self::ROTA_VIEW],
             RoleName::Supervisor->value => [self::ROTA_MANAGE, self::TASKS_MANAGE, self::CHECKLISTS_MANAGE],
-            RoleName::Management->value => [self::ROTA_MANAGE, self::TASKS_MANAGE, self::HOURS_EXPORT, self::CHECKLISTS_MANAGE],
-            RoleName::Hr->value => [self::HOURS_EXPORT],
+            RoleName::Management->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::TASKS_MANAGE, self::HOURS_EXPORT, self::CHECKLISTS_MANAGE],
+            RoleName::Hr->value => [self::ROTA_MANAGE, self::ROTA_MANAGE_ALL, self::HOURS_EXPORT],
             RoleName::Admin->value => array_keys(self::permissions()),
         ];
     }

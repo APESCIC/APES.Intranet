@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Operations\Models\Site;
+use Modules\Operations\OperationsPermissions;
 
 /**
  * Who oversees which site or member. Supervisors oversee the team named on
@@ -25,14 +26,44 @@ final class TeamAccess
             return collect();
         }
 
+        if ($user->can(OperationsPermissions::ROTA_MANAGE_ALL)) {
+            return Site::query()->active()->orderBy('name')->get();
+        }
+
         return Site::query()->active()->orderBy('name')->get()
             ->filter(fn (Site $site) => Gate::forUser($user)->allows('viewTeamRota', $site))
             ->values();
     }
 
+    /**
+     * Sites whose week table the user may open (view or manage).
+     *
+     * @return Collection<int, Site>
+     */
+    public static function viewableSites(User $user): Collection
+    {
+        if ($user->can(OperationsPermissions::ROTA_MANAGE)) {
+            return self::manageableSites($user, OperationsPermissions::ROTA_MANAGE);
+        }
+
+        if ($user->can(OperationsPermissions::ROTA_VIEW)) {
+            return Site::query()->active()->orderBy('name')->get();
+        }
+
+        return collect();
+    }
+
     public static function canManageSite(User $user, Site $site, string $permission): bool
     {
-        return $user->can($permission) && Gate::forUser($user)->allows('viewTeamRota', $site);
+        return $user->can($permission)
+            && ($user->can(OperationsPermissions::ROTA_MANAGE_ALL)
+                || Gate::forUser($user)->allows('viewTeamRota', $site));
+    }
+
+    public static function canViewSite(User $user, Site $site): bool
+    {
+        return self::canManageSite($user, $site, OperationsPermissions::ROTA_MANAGE)
+            || ($user->can(OperationsPermissions::ROTA_VIEW) && $site->active);
     }
 
     /**

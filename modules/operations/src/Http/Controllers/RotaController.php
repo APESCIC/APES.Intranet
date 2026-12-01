@@ -74,12 +74,15 @@ class RotaController
 
     public function showWeek(Request $request, RotaWeek $week, ClashDetector $clashes, WorkingTimeWarnings $workingTime): View
     {
-        $this->authoriseManage($request, $week);
+        $this->authoriseView($request, $week);
 
         $week->load(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
+        $user = $request->user();
+        $canEdit = TeamAccess::canManageSite($user, $week->site, OperationsPermissions::ROTA_MANAGE);
 
         return view('operations::rota.week', [
             'week' => $week,
+            'canEdit' => $canEdit,
             'clashes' => $clashes->forWeek($week),
             'workingTimeWarnings' => $workingTime->forWeek($week),
             'workingTimeSummaries' => $workingTime->summariesForWeek($week),
@@ -216,7 +219,7 @@ class RotaController
 
     public function exportWeek(Request $request, RotaWeek $week, AuditLogger $audit): Response
     {
-        $this->authoriseManage($request, $week);
+        $this->authoriseView($request, $week);
 
         $week->load(['site', 'shifts.member']);
         $shifts = $week->shifts
@@ -312,6 +315,13 @@ class RotaController
         $publisher->publish($week, $request->user());
 
         return back()->with('status', 'Rota published. Members with shifts have been emailed.');
+    }
+
+    private function authoriseView(Request $request, ?RotaWeek $week): void
+    {
+        abort_if($week === null, 404);
+        $week->loadMissing('site');
+        abort_unless(TeamAccess::canViewSite($request->user(), $week->site), 403);
     }
 
     private function authoriseManage(Request $request, ?RotaWeek $week): void
