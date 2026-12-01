@@ -31,7 +31,7 @@ final class LearningMenuContributor implements BelongsToModule, MenuContributor
                 NavItem::route(
                     'learning-mine',
                     'My learning',
-                    'book-open',
+                    'book-marked',
                     LearningPermissions::ACCESS,
                     'learning.mine',
                     'learning.mine',

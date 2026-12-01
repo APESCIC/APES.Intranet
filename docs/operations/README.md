@@ -14,8 +14,8 @@ every team.
 | Area | Members | Supervisors | Management | HR | Admin |
 | --- | --- | --- | --- | --- | --- |
 | See own published shifts, set unavailability, claim and swap | Yes | Yes | Yes | Yes | Yes |
-| See the full person-by-day week table, copy a week, edit templates | | Own team | All | | All |
-| Build and publish rotas, shift templates | | Own team | All | | All |
+| See the full person-by-day week table (read only where marked) | Yes | Own team | All | All | All |
+| Copy a week, edit templates, build and publish rotas | | Own team | All | All | All |
 | Approve claims, swaps and timesheets, record missed clock-outs | | Own team | All | | All |
 | Clock in and out, build and submit own timesheets | Yes | Yes | Yes | Yes | Yes |
 | Volunteer hours totals and CSV | | | Yes | Yes | Yes |
@@ -37,9 +37,11 @@ geofence is approved and switched on.
 ## Rota
 
 Supervisors manage rotas for their own team (sites linked to that team).
-Management and admin manage every team. Staff, volunteers, students, HR and
-legal do not get `operations.rota.manage`: they keep **My shifts** and cannot
-open the person-by-day week table. Confirmed 24 November 2026.
+Management, HR and admin manage every team (`operations.rota.manage_all`).
+Staff may open the person-by-day week table read-only
+(`operations.rota.view`): print and CSV export work; publish, copy and cell
+edits do not. Volunteers, students and legal keep **My shifts** only and cannot
+open the week table. Supersedes #524; confirmed 1 December 2026.
 
 1. Add or edit shift templates (site, name, role, day, times, optional colour
    and unpaid break minutes) on **Rota → Shift templates**. A shift that ends

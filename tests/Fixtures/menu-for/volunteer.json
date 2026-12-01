@@ -22,12 +22,14 @@
         "items": [
             "directory",
             "org-chart",
-            "students"
+            "students",
+            "learning-mine",
+            "learning-grades"
         ]
     },
     {
         "key": "operations",
-        "heading": "Work",
+        "heading": "Work and rota",
         "items": [
             "rota",
             "clock",
@@ -38,12 +40,18 @@
         ]
     },
     {
-        "key": "support",
-        "heading": "Support",
+        "key": "help",
+        "heading": "Help",
         "items": [
             "access-guide",
             "change-log",
-            "help-desk",
+            "help-desk"
+        ]
+    },
+    {
+        "key": "agreements",
+        "heading": "Agreements",
+        "items": [
             "agreements-mine"
         ]
     },
@@ -54,7 +62,6 @@
             "teams",
             "m365-outlook",
             "m365-onedrive",
-            "m365-teams",
             "m365-engage",
             "m365-planner",
             "m365-sharepoint",

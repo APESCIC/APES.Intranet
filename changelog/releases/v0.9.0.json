@@ -1,0 +1,43 @@
+{
+    "version": "v0.9.0",
+    "released_at": "2026-12-01",
+    "title": "Rota access, findability and menu clean-up",
+    "summary": "Managers open this week's rota table in one click, Staff can view the week table read-only, HR and Management can edit every team's rota, and the Staff menu uses clearer names, groups and icons.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "Staff can open the person-by-day week table as read-only, while still using My shifts.",
+            "HR can edit rotas for every team without needing team-manage rights.",
+            "On a phone, the week table shows one day at a time with previous and next day controls."
+        ],
+        "changed": [
+            "Choosing Rota takes managers straight to this week's table when a week exists.",
+            "Rota tabs cover This week, My shifts, templates (for managers), open shifts and claims.",
+            "The Staff menu uses Work and rota, Help and Agreements, Hiring next to HR, Checklists, and a single Teams link.",
+            "Menu icons are distinct within each group so siblings are easier to tell apart."
+        ],
+        "fixed": [
+            "When there are no active sites yet, managers see a clear empty state instead of a blank rotas list."
+        ]
+    },
+    "internal_notes": [
+        "Epic #581. Issues #582–#587. Live still has zero Operations sites until an Admin adds one; empty state is intentional. Supersedes closed #524 for rota access. Team clock uses alarm-clock (Lucide has no user-round-clock)."
+    ],
+    "module_versions": {
+        "core": "v0.9.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}

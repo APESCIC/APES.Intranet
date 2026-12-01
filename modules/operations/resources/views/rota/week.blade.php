@@ -20,33 +20,40 @@
         </div>
     @endif
 
-    <div class="mb-6 flex flex-wrap items-center gap-3" data-rota-week-actions>
-        <form method="post" action="{{ route('operations.rota.weeks.publish', $week) }}">
-            @csrf
-            <button type="submit" class="sg-btn sg-btn-primary sg-btn-sm">{{ $week->isPublished() ? 'Publish changes and email members' : 'Publish and email members' }}</button>
-        </form>
-        <form method="post" action="{{ route('operations.rota.weeks.copy', $week) }}">
-            @csrf
-            <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy to next week</button>
-        </form>
+    <div class="mb-6 flex flex-wrap items-center gap-3" data-rota-week-view-actions>
+        @if ($canEdit ?? true)
+            <div class="contents" data-rota-week-actions>
+                <form method="post" action="{{ route('operations.rota.weeks.publish', $week) }}">
+                    @csrf
+                    <button type="submit" class="sg-btn sg-btn-primary sg-btn-sm">{{ $week->isPublished() ? 'Publish changes and email members' : 'Publish and email members' }}</button>
+                </form>
+                <form method="post" action="{{ route('operations.rota.weeks.copy', $week) }}">
+                    @csrf
+                    <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy to next week</button>
+                </form>
+            </div>
+        @endif
         <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-print onclick="window.print()">Print week</button>
         <a class="sg-btn sg-btn-secondary sg-btn-sm" href="{{ route('operations.rota.weeks.export', $week) }}" data-rota-export>Download CSV</a>
         @if ($week->isPublished())
             <span class="sg-badge sg-badge--ok">Published {{ $week->published_at?->format('j M H:i') }}</span>
         @endif
-        @error('copy')
-            <p class="text-sg-error" role="alert">
-                {{ $message }}
-                @if (session('existing_week_id'))
-                    <a class="underline" href="{{ route('operations.rota.weeks.show', session('existing_week_id')) }}">Open the existing week</a>
-                @endif
-            </p>
-        @enderror
-        @error('copy_day')
-            <p class="text-sg-error" role="alert">{{ $message }}</p>
-        @enderror
+        @if ($canEdit ?? true)
+            @error('copy')
+                <p class="text-sg-error" role="alert">
+                    {{ $message }}
+                    @if (session('existing_week_id'))
+                        <a class="underline" href="{{ route('operations.rota.weeks.show', session('existing_week_id')) }}">Open the existing week</a>
+                    @endif
+                </p>
+            @enderror
+            @error('copy_day')
+                <p class="text-sg-error" role="alert">{{ $message }}</p>
+            @enderror
+        @endif
     </div>
 
+    @if ($canEdit ?? true)
     <form method="post" action="{{ route('operations.rota.weeks.copy-day', $week) }}" class="mb-6 flex flex-wrap items-end gap-3" data-rota-copy-day>
         @csrf
         <div>
@@ -67,6 +74,7 @@
         </div>
         <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy day</button>
     </form>
+    @endif
 
     <style>
         [data-rota-grid] button:focus-visible,
@@ -76,17 +84,33 @@
             outline: 2px solid var(--sg-teal, #0d9488);
             outline-offset: 2px;
         }
+        [data-rota-day-picker] {
+            display: none;
+        }
         @media (max-width: 40rem) {
+            [data-rota-day-picker] {
+                display: flex;
+            }
             [data-rota-grid] {
                 font-size: 0.9rem;
+            }
+            [data-rota-grid] [data-rota-day-col] {
+                display: none;
+            }
+            [data-rota-grid] [data-rota-day-col].rota-day-visible {
+                display: table-cell;
             }
             [data-rota-grid] th,
             [data-rota-grid] td {
                 min-width: 8.5rem;
             }
+            [data-rota-grid] th[data-rota-day-col],
+            [data-rota-grid] td[data-rota-day-col] {
+                min-width: 10rem;
+            }
         }
         @media print {
-            header, footer, nav, [data-rota-week-actions], [data-rota-copy-day], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
+            header, footer, nav, [data-rota-week-actions], [data-rota-week-view-actions] .sg-btn, [data-rota-copy-day], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
                 display: none !important;
             }
             body {
@@ -120,8 +144,24 @@
         }
     </style>
 
-    <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading">
+    <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading" data-rota-day-view>
         <h2 id="week-grid-heading" class="mb-3 font-serif text-xl font-semibold">Week grid</h2>
+        @php
+            $rotaDayPickerDays = collect($grid['days'])->map(fn ($day) => [
+                'key' => $day->toDateString(),
+                'label' => $day->format('l j M'),
+            ])->values();
+        @endphp
+        <div
+            class="mb-3 flex flex-wrap items-center justify-between gap-2"
+            data-rota-day-picker
+            data-rota-days='@json($rotaDayPickerDays)'
+            aria-label="Choose day"
+        >
+            <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-day-prev>Previous day</button>
+            <span class="font-medium" data-rota-day-current aria-live="polite"></span>
+            <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-day-next>Next day</button>
+        </div>
         @if ($grid['has_overnight'])
             <p class="mb-3 text-sm text-sg-muted" data-rota-overnight-note>
                 Overnight shifts stay on the day they start. Hours count the full length until they end the next morning.
@@ -133,7 +173,8 @@
                     <tr>
                         <th scope="col" class="sticky left-0 z-10 min-w-[10rem] bg-sg-mist">Person</th>
                         @foreach ($grid['days'] as $day)
-                            <th scope="col" class="min-w-[11rem]">
+                            @php($dayKey = $day->toDateString())
+                            <th scope="col" class="min-w-[11rem]" data-rota-day-col="{{ $dayKey }}">
                                 <span class="block">{{ $day->format('D') }}</span>
                                 <span class="font-normal text-sg-muted">{{ $day->format('j M') }}</span>
                             </th>
@@ -152,25 +193,35 @@
                             </th>
                             @foreach ($grid['days'] as $day)
                                 @php($dayKey = $day->toDateString())
-                                <td class="align-top" data-rota-cell="{{ $row['key'] }}:{{ $dayKey }}">
+                                <td class="align-top" data-rota-cell="{{ $row['key'] }}:{{ $dayKey }}" data-rota-day-col="{{ $dayKey }}">
                                     @foreach ($row['cells'][$dayKey] as $shift)
-                                        <button
-                                            type="button"
-                                            class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0 hover:border-sg-teal"
-                                            @if ($shift->template?->colour)
-                                                style="border-left: 0.35rem solid {{ $shift->template->colour }};"
-                                                data-template-colour="{{ $shift->template->colour }}"
-                                            @endif
-                                            data-shift="{{ $shift->id }}"
-                                            data-rota-edit-shift
-                                            data-shift-role="{{ $shift->role }}"
-                                            data-shift-starts="{{ $shift->starts_at->format('Y-m-d\TH:i') }}"
-                                            data-shift-ends="{{ $shift->ends_at->format('Y-m-d\TH:i') }}"
-                                            data-shift-user="{{ $shift->user_id }}"
-                                            data-shift-update="{{ route('operations.rota.shifts.update', $shift) }}"
-                                            data-shift-destroy="{{ route('operations.rota.shifts.destroy', $shift) }}"
-                                            data-shift-label="{{ $shift->label() }}"
-                                        >
+                                        @if ($canEdit ?? true)
+                                            <button
+                                                type="button"
+                                                class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0 hover:border-sg-teal"
+                                                @if ($shift->template?->colour)
+                                                    style="border-left: 0.35rem solid {{ $shift->template->colour }};"
+                                                    data-template-colour="{{ $shift->template->colour }}"
+                                                @endif
+                                                data-shift="{{ $shift->id }}"
+                                                data-rota-edit-shift
+                                                data-shift-role="{{ $shift->role }}"
+                                                data-shift-starts="{{ $shift->starts_at->format('Y-m-d\TH:i') }}"
+                                                data-shift-ends="{{ $shift->ends_at->format('Y-m-d\TH:i') }}"
+                                                data-shift-user="{{ $shift->user_id }}"
+                                                data-shift-update="{{ route('operations.rota.shifts.update', $shift) }}"
+                                                data-shift-destroy="{{ route('operations.rota.shifts.destroy', $shift) }}"
+                                                data-shift-label="{{ $shift->label() }}"
+                                            >
+                                        @else
+                                            <div
+                                                class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0"
+                                                @if ($shift->template?->colour)
+                                                    style="border-left: 0.35rem solid {{ $shift->template->colour }};"
+                                                @endif
+                                                data-shift="{{ $shift->id }}"
+                                            >
+                                        @endif
                                             <span class="block font-medium">{{ $shift->role }}</span>
                                             <span class="block text-sm text-sg-muted">
                                                 {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
@@ -187,16 +238,22 @@
                                             @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
                                                 <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
                                             @endforeach
-                                        </button>
+                                        @if ($canEdit ?? true)
+                                            </button>
+                                        @else
+                                            </div>
+                                        @endif
                                     @endforeach
-                                    <button
-                                        type="button"
-                                        class="sg-btn sg-btn-ghost sg-btn-sm"
-                                        data-rota-add-cell
-                                        data-day="{{ $dayKey }}"
-                                        data-user-id="{{ $row['user_id'] ?? '' }}"
-                                        aria-label="Add shift on {{ $day->format('l j F') }}@if ($row['label'] !== 'Open shifts') for {{ $row['label'] }}@endif"
-                                    >Add</button>
+                                    @if ($canEdit ?? true)
+                                        <button
+                                            type="button"
+                                            class="sg-btn sg-btn-ghost sg-btn-sm"
+                                            data-rota-add-cell
+                                            data-day="{{ $dayKey }}"
+                                            data-user-id="{{ $row['user_id'] ?? '' }}"
+                                            aria-label="Add shift on {{ $day->format('l j F') }}@if ($row['label'] !== 'Open shifts') for {{ $row['label'] }}@endif"
+                                        >Add</button>
+                                    @endif
                                 </td>
                             @endforeach
                             <td class="align-top text-right font-medium" data-rota-row-total="{{ $row['key'] }}">{{ $row['week_hours_label'] }}</td>
@@ -208,7 +265,7 @@
                         <th scope="row" class="sticky left-0 z-10 bg-sg-mist">Day total</th>
                         @foreach ($grid['days'] as $day)
                             @php($dayKey = $day->toDateString())
-                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
+                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}" data-rota-day-col="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
                         @endforeach
                         <td></td>
                     </tr>
@@ -217,6 +274,7 @@
         </x-operations::table-scroll>
     </section>
 
+    @if ($canEdit ?? true)
     <dialog id="rota-add-dialog" class="sg-card max-w-md w-full border border-sg-line p-0 backdrop:bg-black/40" data-rota-add-dialog>
         <form method="post" action="{{ route('operations.rota.weeks.shifts.store', $week) }}" class="p-6 grid gap-3" data-rota-add-form>
             @csrf
@@ -335,7 +393,9 @@
             </div>
         </form>
     </section>
+    @endif
 
+    @if ($canEdit ?? true)
     <script>
         (() => {
             const addDialog = document.querySelector('[data-rota-add-dialog]');
@@ -426,6 +486,79 @@
             });
 
             editDialog.querySelector('[data-rota-edit-close]').addEventListener('click', () => editDialog.close());
+        })();
+    </script>
+    @endif
+
+    <script>
+        (() => {
+            const picker = document.querySelector('[data-rota-day-picker]');
+            const grid = document.querySelector('[data-rota-grid]');
+            if (!picker || !grid) {
+                return;
+            }
+
+            const days = JSON.parse(picker.getAttribute('data-rota-days') || '[]');
+            if (days.length === 0) {
+                return;
+            }
+
+            const currentLabel = picker.querySelector('[data-rota-day-current]');
+            const prevButton = picker.querySelector('[data-rota-day-prev]');
+            const nextButton = picker.querySelector('[data-rota-day-next]');
+            const narrowQuery = window.matchMedia('(max-width: 40rem)');
+            const today = new Date().toISOString().slice(0, 10);
+            let index = days.findIndex((day) => day.key === today);
+            if (index === -1) {
+                index = 0;
+            }
+
+            const dayColumns = () => grid.querySelectorAll('[data-rota-day-col]');
+
+            const applyDay = () => {
+                const active = days[index];
+                if (!active) {
+                    return;
+                }
+
+                currentLabel.textContent = active.label;
+                grid.setAttribute('data-active-day', active.key);
+                prevButton.disabled = index === 0;
+                nextButton.disabled = index === days.length - 1;
+
+                if (!narrowQuery.matches) {
+                    dayColumns().forEach((cell) => cell.classList.remove('rota-day-visible'));
+
+                    return;
+                }
+
+                dayColumns().forEach((cell) => {
+                    cell.classList.toggle('rota-day-visible', cell.getAttribute('data-rota-day-col') === active.key);
+                });
+            };
+
+            prevButton.addEventListener('click', () => {
+                if (index > 0) {
+                    index -= 1;
+                    applyDay();
+                }
+            });
+
+            nextButton.addEventListener('click', () => {
+                if (index < days.length - 1) {
+                    index += 1;
+                    applyDay();
+                }
+            });
+
+            const onBreakpoint = () => applyDay();
+            if (typeof narrowQuery.addEventListener === 'function') {
+                narrowQuery.addEventListener('change', onBreakpoint);
+            } else if (typeof narrowQuery.addListener === 'function') {
+                narrowQuery.addListener(onBreakpoint);
+            }
+
+            applyDay();
         })();
     </script>
 </x-layouts.app>
