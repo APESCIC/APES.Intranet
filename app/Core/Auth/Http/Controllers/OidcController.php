@@ -8,6 +8,7 @@ use App\Core\Auth\Exceptions\IdentityProviderUnavailable;
 use App\Core\Auth\FreshSignIn;
 use App\Core\Auth\GroupRoleMapper;
 use App\Core\Auth\OidcConfig;
+use App\Core\Organisation\AssignDefaultOrganisationMembership;
 use App\Core\Qa\QaLogin;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -141,6 +142,8 @@ class OidcController
         $before = $user->getRoleNames()->all();
         $user->syncRoles($roles);
         $this->audit->recordRoleChange($user, $before, $roles, 'cloudron');
+
+        app(AssignDefaultOrganisationMembership::class)->handle($user);
 
         $fresh = new FreshSignIn($request->session());
         $requestedAt = $fresh->pullRequestedAt();
