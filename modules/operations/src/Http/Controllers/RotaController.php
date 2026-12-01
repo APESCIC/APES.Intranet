@@ -27,10 +27,28 @@ use RuntimeException;
 
 class RotaController
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
         $sites = TeamAccess::manageableSites($user, OperationsPermissions::ROTA_MANAGE);
+
+        if ($user->can(OperationsPermissions::ROTA_MANAGE)
+            && $sites->isNotEmpty()
+            && ! $request->boolean('skip_week_redirect')) {
+            $weekStart = now()->startOfWeek(CarbonImmutable::MONDAY)->toDateString();
+            $weeksBySite = RotaWeek::query()
+                ->whereIn('site_id', $sites->pluck('id'))
+                ->whereDate('week_start', $weekStart)
+                ->get()
+                ->keyBy(fn (RotaWeek $rotaWeek) => (int) $rotaWeek->site_id);
+
+            foreach ($sites as $site) {
+                $week = $weeksBySite->get((int) $site->getKey());
+                if ($week !== null) {
+                    return redirect()->route('operations.rota.weeks.show', $week);
+                }
+            }
+        }
 
         return view('operations::rota.index', [
             'myShifts' => Shift::query()

@@ -24,6 +24,16 @@ final class OperationsMenuContributor implements BelongsToModule, MenuContributo
             return [
                 new NavGroup('admin-operations', 'Operations', [
                     NavItem::route(
+                        'operations-rota',
+                        'Rota',
+                        'calendar-days',
+                        OperationsPermissions::ROTA_MANAGE,
+                        'operations.rota.index',
+                        'operations.rota.*',
+                        'operations',
+                        'This week\'s person-by-day rota',
+                    ),
+                    NavItem::route(
                         'operations-sites',
                         'Sites',
                         'map-pin',

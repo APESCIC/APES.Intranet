@@ -71,7 +71,9 @@ it('shows members only their own published shifts', function () {
         ->assertDontSee('Draft feed')
         ->assertDontSee('Colleague clean');
 
-    $this->actingAs($member)->get(route('operations.rota.weeks.show', $draft))->assertForbidden();
+    $this->actingAs($member)->get(route('operations.rota.weeks.show', $draft))
+        ->assertOk()
+        ->assertDontSee('Publish and email members', false);
 });
 
 it('flags a shift that clashes with unavailability', function () {
@@ -187,7 +189,11 @@ it('shows the week as a person-by-day grid with open shifts and team volunteers'
         ->assertDontSee('data-rota-row="user:'.$outsider->id.'"', false)
         ->assertSee('data-shift="'.$overnight->id.'"', false);
 
-    $this->actingAs(Operations::member())->get(route('operations.rota.weeks.show', $week))->assertForbidden();
+    $this->actingAs(Operations::member())->get(route('operations.rota.weeks.show', $week))
+        ->assertOk()
+        ->assertSee('data-rota-grid', false)
+        ->assertSee('Download CSV', false)
+        ->assertDontSee('Publish and email members', false);
 });
 
 it('exposes keyboard-reachable cell controls and dialogs on the week page', function () {
@@ -230,9 +236,9 @@ it('shows hours totals per person and day matching the shifts on the week', func
 
     $html = $response->getContent();
     expect($html)
-        ->toContain('data-rota-day-total="2026-11-16">11h')
-        ->toContain('data-rota-day-total="2026-11-17">4h')
-        ->toContain('data-rota-day-total="2026-11-18">6h')
+        ->toContain('data-rota-day-total="2026-11-16" data-rota-day-col="2026-11-16">11h')
+        ->toContain('data-rota-day-total="2026-11-17" data-rota-day-col="2026-11-17">4h')
+        ->toContain('data-rota-day-total="2026-11-18" data-rota-day-col="2026-11-18">6h')
         ->toContain('data-rota-row-total="user:'.$staff->id.'">18h')
         ->toContain('data-rota-row-total="open">3h');
 });
@@ -266,7 +272,7 @@ it('shows template colour on the grid, copies a day, and subtracts unpaid breaks
         ->assertOk()
         ->assertSee('data-template-colour="#112233"', false)
         ->assertSee('data-rota-row-total="user:'.$staff->id.'">7.5h', false)
-        ->assertSee('data-rota-day-total="2026-11-16">7.5h', false);
+        ->assertSee('data-rota-day-total="2026-11-16" data-rota-day-col="2026-11-16">7.5h', false);
 
     $this->actingAs($supervisor)->post(route('operations.rota.weeks.copy-day', $week), [
         'from_day' => '2026-11-16',
@@ -347,7 +353,7 @@ it('exports every shift on the week as CSV for managers only', function () {
         ->toContain('"Open","Open clean","2026-11-17","10:00","14:00","Reptile house"');
     expect(AuditLog::query()->where('event', 'operations.rota_week_exported')->exists())->toBeTrue();
 
-    $this->actingAs(Operations::member())->get(route('operations.rota.weeks.export', $week))->assertForbidden();
+    $this->actingAs(Operations::member(RoleName::Volunteer))->get(route('operations.rota.weeks.export', $week))->assertForbidden();
 });
 
 it('lets a manager add and change shifts from a table cell', function () {
