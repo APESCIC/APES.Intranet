@@ -32,7 +32,15 @@
         @endif
     </section>
 
-    @if ($sites->isNotEmpty())
+    @if ($canManageRota && $sites->isEmpty())
+        <section class="sg-card mb-6 p-6" aria-labelledby="rota-empty-sites" data-rota-empty-sites>
+            <h2 id="rota-empty-sites" class="mb-3 font-serif text-xl font-semibold">Rotas you look after</h2>
+            <p class="text-sg-muted">
+                There are no active sites (teams) to build a rota for yet.
+                An Admin needs to add a site under Operations before the week table can appear.
+            </p>
+        </section>
+    @elseif ($sites->isNotEmpty())
         <section class="sg-card mb-6 max-w-3xl p-6" aria-labelledby="new-week">
             <h2 id="new-week" class="mb-3 font-serif text-xl font-semibold">Create a week from templates</h2>
             <form method="post" action="{{ route('operations.rota.weeks.store') }}" class="grid gap-3 sm:grid-cols-3">

@@ -42,6 +42,7 @@ class RotaController
                 ->limit(50)
                 ->get(),
             'sites' => $sites,
+            'canManageRota' => $user->can(OperationsPermissions::ROTA_MANAGE),
             'weeks' => RotaWeek::query()
                 ->with('site')
                 ->withCount(['shifts', 'shifts as open_shifts_count' => fn ($q) => $q->whereNull('user_id')])
