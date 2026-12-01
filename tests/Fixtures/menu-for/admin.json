@@ -63,7 +63,11 @@
             "agreements-mine",
             "legal-register",
             "agreement-templates",
-            "official-policies"
+            "official-policies",
+            "legal-pages",
+            "legal-footer-links",
+            "legal-acceptance",
+            "legal-audit"
         ]
     },
     {
@@ -94,7 +98,8 @@
             "hr-records",
             "hr-checklists",
             "hr-training-overdue",
-            "hr-checks"
+            "hr-checks",
+            "access-review"
         ]
     },
     {

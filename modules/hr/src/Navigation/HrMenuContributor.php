@@ -34,6 +34,14 @@ final class HrMenuContributor implements BelongsToModule, MenuContributor
                 NavItem::route('hr-checklists', 'Checklists', 'user-round-check', HrPermissions::ACCESS, 'hr.checklists.index', 'hr.checklists.*', 'hr'),
                 NavItem::route('hr-training-overdue', 'Overdue training', 'circle-alert', HrPermissions::ACCESS, 'hr.training.overdue', 'hr.training.overdue', 'hr'),
                 NavItem::route('hr-checks', 'DBS and right to work', 'shield-check', HrPermissions::SPECIAL_CATEGORY_VIEW, 'hr.checks.report', 'hr.checks.*', 'hr'),
+                NavItem::route(
+                    'access-review',
+                    'Access review',
+                    'clipboard-check',
+                    AccessMatrix::ACCESS_REVIEW_VIEW,
+                    'admin.access-review.index',
+                    description: 'Who has which roles right now',
+                ),
             ], icon: 'heart-handshake'),
         ];
     }

@@ -70,8 +70,8 @@ it('shows menu items only to roles with their permission', function (RoleName $r
     'student' => [RoleName::Student, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
     'supervisor' => [RoleName::Supervisor, ['agreements-mine'], ['hr-records', 'agreements-register', 'roles', 'audit']],
     'management' => [RoleName::Management, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
-    'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine'], ['agreements-register', 'roles', 'audit']],
-    'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine'], ['hr-records', 'roles', 'audit']],
+    'hr' => [RoleName::Hr, ['hr-records', 'agreements-mine', 'access-review'], ['agreements-register', 'roles', 'audit', 'legal-pages']],
+    'legal' => [RoleName::Legal, ['agreements-register', 'agreements-mine', 'legal-pages', 'legal-footer-links', 'legal-acceptance'], ['hr-records', 'roles', 'audit', 'access-review']],
     'it' => [RoleName::It, ['agreements-mine', 'helpdesk-it'], ['hr-records', 'agreements-register', 'roles', 'audit', 'helpdesk-management']],
     'admin' => [RoleName::Admin, ['hr-records', 'agreements-register', 'agreements-mine'], ['roles', 'audit']],
 ]);
@@ -79,8 +79,11 @@ it('shows menu items only to roles with their permission', function (RoleName $r
 it('keeps system admin items out of the Staff menu for admins', function () {
     $keys = menuKeysFor(userWithRole(RoleName::Admin), MenuMode::Staff);
 
-    expect($keys)->not->toContain('admin-overview', 'roles', 'audit', 'access-review', 'system', 'totp')
-        ->and($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates');
+    foreach (['admin-overview', 'roles', 'audit', 'system', 'totp'] as $adminOnlyKey) {
+        expect($keys)->not->toContain($adminOnlyKey);
+    }
+
+    expect($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates', 'access-review');
 });
 
 it('shows only the Admin inventory in the Admin panel, starting with the overview', function () {

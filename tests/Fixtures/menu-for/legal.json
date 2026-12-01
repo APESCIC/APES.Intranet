@@ -55,7 +55,11 @@
             "agreements-mine",
             "legal-register",
             "agreement-templates",
-            "official-policies"
+            "official-policies",
+            "legal-pages",
+            "legal-footer-links",
+            "legal-acceptance",
+            "legal-audit"
         ]
     },
     {

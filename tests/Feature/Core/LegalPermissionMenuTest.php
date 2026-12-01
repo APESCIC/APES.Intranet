@@ -43,3 +43,23 @@ it('shows Legal pages under Apps and content for admins', function () {
         ->assertSee('data-nav-key="legal-acceptance"', false)
         ->assertSee('Legal pages');
 });
+
+it('shows Legal pages in the Staff Agreements menu for legal', function () {
+    $legal = User::factory()->create()->assignRole(RoleName::Legal->value);
+
+    $this->actingAs($legal)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-nav-key="legal-pages"', false)
+        ->assertSee('data-nav-key="legal-footer-links"', false)
+        ->assertSee('data-nav-key="legal-acceptance"', false);
+});
+
+it('hides Legal page tools from staff without legal.pages.manage', function () {
+    $staff = User::factory()->create()->assignRole(RoleName::Staff->value);
+
+    $this->actingAs($staff)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('data-nav-key="legal-pages"', false);
+});
