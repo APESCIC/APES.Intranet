@@ -208,6 +208,11 @@ gh workflow run deploy-cloudron.yml -f tag=vX.Y.Z
 gh run watch --exit-status
 ```
 
+The GitHub Environment `cloudron-deploy` holds the Cloudron secrets and
+restricts deployments to `main`. It must **not** use required reviewers: the
+only approval is the ship-gate answer in chat. Do not wait for a GitHub UI
+“Approve deployment” click.
+
 The workflow (`.github/workflows/deploy-cloudron.yml`):
 
 1. Refuses unless the tag is on `main`, has a published GitHub Release, and
