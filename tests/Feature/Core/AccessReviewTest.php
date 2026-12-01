@@ -125,3 +125,21 @@ it('sends the quarterly reminder to admin and HR only', function () {
     Notification::assertSentTo([$admin, $hr], AccessReviewDue::class);
     Notification::assertNotSentTo($manager, AccessReviewDue::class);
 });
+
+it('shows access review in the Staff HR menu for HR', function () {
+    $hr = User::factory()->create()->assignRole(RoleName::Hr->value);
+
+    $this->actingAs($hr)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-nav-key="access-review"', false);
+});
+
+it('hides access review from the Staff menu without admin.access_review.view', function () {
+    $staff = User::factory()->create()->assignRole(RoleName::Staff->value);
+
+    $this->actingAs($staff)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('data-nav-key="access-review"', false);
+});
