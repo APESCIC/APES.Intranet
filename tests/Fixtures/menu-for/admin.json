@@ -63,7 +63,11 @@
             "agreements-mine",
             "legal-register",
             "agreement-templates",
-            "official-policies"
+            "official-policies",
+            "legal-pages",
+            "legal-footer-links",
+            "legal-acceptance",
+            "legal-audit"
         ]
     },
     {
@@ -103,6 +107,16 @@
         "items": [
             "hiring-vacancies",
             "hiring-import"
+        ]
+    },
+    {
+        "key": "manage",
+        "heading": "Manage",
+        "items": [
+            "m365-links",
+            "operations-sites",
+            "operations-forms",
+            "helpdesk-topics"
         ]
     }
 ]

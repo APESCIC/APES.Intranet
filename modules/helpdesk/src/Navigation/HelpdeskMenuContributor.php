@@ -21,20 +21,7 @@ final class HelpdeskMenuContributor implements BelongsToModule, MenuContributor
     public function groups(User $user, MenuMode $mode): array
     {
         if ($mode === MenuMode::Admin) {
-            return [
-                new NavGroup('admin-helpdesk', 'Help desk', [
-                    NavItem::route(
-                        'helpdesk-topics',
-                        'Topics and routing',
-                        'tags',
-                        HelpdeskPermissions::CATEGORIES_MANAGE,
-                        'admin.helpdesk.categories.index',
-                        null,
-                        'helpdesk',
-                        'Queues, SLA targets and identity checks',
-                    ),
-                ], icon: 'life-buoy'),
-            ];
+            return [];
         }
 
         return [
@@ -46,6 +33,24 @@ final class HelpdeskMenuContributor implements BelongsToModule, MenuContributor
                 NavItem::route('helpdesk-management', 'Management queue', 'building-2', HelpdeskPermissions::QUEUE_MANAGEMENT, 'helpdesk.queues.management', null, 'helpdesk'),
                 NavItem::route('helpdesk-reports', 'Help desk reports', 'chart-column', HelpdeskPermissions::REPORTS_VIEW, 'helpdesk.reports.index', 'helpdesk.reports.*', 'helpdesk'),
             ], foldInto: 'help'),
+            new NavGroup(
+                'staff-manage-helpdesk',
+                'Manage',
+                [
+                    NavItem::route(
+                        'helpdesk-topics',
+                        'Topics and routing',
+                        'tags',
+                        HelpdeskPermissions::CATEGORIES_MANAGE,
+                        'admin.helpdesk.categories.index',
+                        null,
+                        'helpdesk',
+                        'Queues, SLA targets and identity checks',
+                    ),
+                ],
+                icon: 'settings-2',
+                foldInto: 'manage',
+            ),
         ];
     }
 }

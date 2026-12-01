@@ -32,30 +32,10 @@
         ]
     },
     {
-        "key": "admin-apps",
-        "heading": "Apps and content",
-        "items": [
-            "m365-links",
-            "legal-pages",
-            "legal-footer-links",
-            "legal-acceptance",
-            "legal-audit"
-        ]
-    },
-    {
         "key": "admin-operations",
         "heading": "Operations",
         "items": [
-            "operations-rota",
-            "operations-sites",
-            "operations-forms"
-        ]
-    },
-    {
-        "key": "admin-helpdesk",
-        "heading": "Help desk",
-        "items": [
-            "helpdesk-topics"
+            "operations-rota"
         ]
     }
 ]
