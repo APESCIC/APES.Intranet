@@ -1,5 +1,6 @@
 import {
     Activity,
+    AlarmClock,
     AppWindow,
     Award,
     Bell,
@@ -74,7 +75,6 @@ import {
     Timer,
     UserPlus,
     UserRoundCheck,
-    UserRoundClock,
     UserSearch,
     Users,
     Upload,
@@ -94,6 +94,7 @@ import { initHelpdeskTopicsEditor } from './helpdesk/topics-editor.js';
 
 const icons = {
     Activity,
+    AlarmClock,
     AppWindow,
     Award,
     Bell,
@@ -167,7 +168,6 @@ const icons = {
     Timer,
     UserPlus,
     UserRoundCheck,
-    UserRoundClock,
     UserSearch,
     Users,
     Upload,
