@@ -25,7 +25,7 @@ final class PeopleMenuContributor implements BelongsToModule, MenuContributor
 
         return [
             new NavGroup('people', 'People', [
-                NavItem::route('directory', 'Directory', 'users', AccessMatrix::INTRANET_ACCESS, 'people.directory.index', 'people.directory.*', 'people'),
+                NavItem::route('directory', 'Directory', 'book-user', AccessMatrix::INTRANET_ACCESS, 'people.directory.index', 'people.directory.*', 'people'),
                 NavItem::route('org-chart', 'Organisation chart', 'network', AccessMatrix::INTRANET_ACCESS, 'people.org-chart', null, 'people'),
                 NavItem::route('students', 'Student placements', 'graduation-cap', AccessMatrix::INTRANET_ACCESS, 'people.students.index', 'people.students.*', 'people'),
             ], icon: 'users'),

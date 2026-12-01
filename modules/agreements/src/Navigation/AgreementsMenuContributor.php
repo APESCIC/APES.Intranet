@@ -28,7 +28,7 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route(
                     'agreements-register',
                     'Agreements register',
-                    'file-pen',
+                    'file-stack',
                     AccessMatrix::LEGAL_ACCESS,
                     'agreements.register.index',
                     'agreements.register.*',
@@ -37,7 +37,7 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route(
                     'agreements-send',
                     'Send for signing',
-                    'file-pen',
+                    'send',
                     AccessMatrix::LEGAL_ACCESS,
                     'agreements.signing.create',
                     'agreements.signing.*',
@@ -46,7 +46,7 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route(
                     'agreements-mine',
                     'My agreements',
-                    'file-text',
+                    'file-check',
                     AccessMatrix::INTRANET_ACCESS,
                     'agreements.mine',
                     'agreements.mine',
@@ -64,7 +64,7 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route(
                     'agreement-templates',
                     'Agreement templates',
-                    'file-pen',
+                    'files',
                     AccessMatrix::LEGAL_ACCESS,
                     'agreements.templates.index',
                     'agreements.templates.*',
@@ -73,13 +73,13 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route(
                     'official-policies',
                     'Official policies',
-                    'file-text',
+                    'landmark',
                     AccessMatrix::LEGAL_ACCESS,
                     'agreements.policies.index',
                     'agreements.policies.*',
                     'agreements',
                 ),
-            ], icon: 'file-pen'),
+            ], icon: 'file-stack'),
         ];
     }
 }
