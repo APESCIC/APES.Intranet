@@ -90,6 +90,20 @@ it('keeps system admin items out of the Staff menu for admins', function () {
     expect($keys)->toContain('hr-records', 'agreements-register', 'agreements-mine', 'updates', 'access-review');
 });
 
+it('puts plugin settings in the Staff Manage section for permitted admins', function () {
+    $menu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
+    $manage = $menu->firstWhere('key', 'manage');
+
+    expect($menu->pluck('heading'))->toContain('Manage')
+        ->and(collect($manage?->items ?? [])->pluck('key')->all())->toContain(
+            'operations-sites',
+            'operations-forms',
+            'helpdesk-topics',
+            'm365-links',
+        )
+        ->and(collect($manage?->items ?? [])->pluck('key')->all())->not->toContain('modules');
+});
+
 it('shows only the Admin inventory in the Admin panel, starting with the overview', function () {
     $user = userWithRole(RoleName::Admin);
     $menu = collect(Menu::for($user, MenuMode::Admin));
@@ -103,11 +117,9 @@ it('shows only the Admin inventory in the Admin panel, starting with the overvie
             'Users and access',
             'System',
             'Modules',
-            'Apps and content',
             'Operations',
-            'Help desk',
         )
-        ->and($menu->pluck('heading')->all())->not->toContain('Admin', 'Operations admin', 'Help desk admin', 'Microsoft 365 admin');
+        ->and($menu->pluck('heading')->all())->not->toContain('Admin', 'Apps and content', 'Help desk', 'Operations admin', 'Help desk admin', 'Microsoft 365 admin');
 
     $roles = collect($menu->firstWhere('key', 'admin-users')?->items ?? [])->firstWhere('key', 'roles');
     expect($roles?->description)->not->toBeEmpty();
@@ -246,8 +258,8 @@ it('opens Teams in a new tab and marks planned features as not available yet', f
         ->assertSee(Menu::TEAMS_URL, false)
         ->assertSee('(opens in a new tab)');
 
-    $adminMenu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Admin));
-    $soon = collect($adminMenu->flatMap(fn ($group) => $group->items))->firstWhere('key', 'legal-audit');
+    $staffMenu = collect(Menu::for(userWithRole(RoleName::Admin), MenuMode::Staff));
+    $soon = collect($staffMenu->flatMap(fn ($group) => $group->items))->firstWhere('key', 'legal-audit');
     expect($soon)->not->toBeNull()
         ->and($soon->isSoon())->toBeTrue();
 });

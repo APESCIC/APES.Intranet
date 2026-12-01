@@ -31,6 +31,7 @@ final class Menu
         'microsoft-365' => 50,
         'hr' => 55,
         'hiring' => 56,
+        'manage' => 57,
         'admin-users' => 100,
         'admin-system' => 110,
         'admin-modules' => 120,
