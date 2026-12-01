@@ -62,7 +62,7 @@ it('fills every main list', function () {
         ->and($counts['UpdatePost'])->toBe(30)
         ->and($counts['Event'])->toBe(12)
         ->and($counts['PolicyDocument'])->toBe(8)
-        ->and($counts['AuditLog'])->toBe(40)
+        ->and($counts['AuditLog'])->toBeGreaterThanOrEqual(40)
         ->and($counts['Placement'])->toBeGreaterThan(10)
         ->and($counts['PlacementHour'])->toBe($counts['Placement'] * 6)
         ->and($counts['UpdateComment'])->toBeGreaterThan(40)

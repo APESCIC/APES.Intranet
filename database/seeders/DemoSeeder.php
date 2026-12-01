@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Core\Access\RoleName;
 use App\Core\Audit\AuditLog;
+use App\Core\Organisation\OrganisationMembership;
+use App\Core\Organisation\OrganisationUnit;
+use App\Core\Organisation\OrganisationUnitType;
 use App\Core\Qa\QaLogin;
 use App\Core\Support\HtmlSanitizer;
 use App\Models\User;
@@ -88,6 +91,7 @@ class DemoSeeder extends Seeder
             $this->call([RolesAndPermissionsSeeder::class, HrBootstrapSeeder::class, HiringBootstrapSeeder::class, CommunicationsBootstrapSeeder::class, Microsoft365BootstrapSeeder::class, OperationsBootstrapSeeder::class, HelpdeskBootstrapSeeder::class, LearningBootstrapSeeder::class, QaUserSeeder::class, ReleaseNotesSeeder::class, LegalPagesSeeder::class]);
 
             $this->seedPeople();
+            $this->seedOrganisationUnits();
             $this->seedPlacements();
             $this->seedUpdates();
             $this->seedEvents();
@@ -176,6 +180,76 @@ class DemoSeeder extends Seeder
             };
             $user->forceFill(['manager_id' => $manager?->getKey()])->save();
         }
+    }
+
+    private function seedOrganisationUnits(): void
+    {
+        $animalCare = $this->demoOrganisationUnit(OrganisationUnitType::Division, 'Animal Care');
+        $smallMammals = $this->demoOrganisationUnit(OrganisationUnitType::Department, 'Small Mammals', $animalCare);
+        $reptiles = $this->demoOrganisationUnit(OrganisationUnitType::Department, 'Reptiles and Amphibians', $animalCare);
+        $mainShelter = $this->demoOrganisationUnit(OrganisationUnitType::Site, 'Main Shelter');
+        $this->demoOrganisationUnit(OrganisationUnitType::InternalLocation, 'Small Mammal Room', $mainShelter);
+        $rabbitTeam = $this->demoOrganisationUnit(
+            OrganisationUnitType::Team,
+            'Rabbit and Guinea Pig Care',
+            $smallMammals,
+            $mainShelter,
+            'Main Shelter rota',
+            true,
+        );
+        $reptileTeam = $this->demoOrganisationUnit(
+            OrganisationUnitType::Team,
+            'Reptile Husbandry',
+            $reptiles,
+            $mainShelter,
+            'Main Shelter rota',
+            false,
+        );
+
+        foreach ($this->people as $index => $person) {
+            $team = $index % 2 === 0 ? $rabbitTeam : $reptileTeam;
+            $membership = OrganisationMembership::query()->firstOrNew([
+                'user_id' => $person->getKey(),
+                'organisation_unit_id' => $team->getKey(),
+                'ended_at' => null,
+            ]);
+            $membership->fill([
+                'is_primary' => true,
+            ])->save();
+
+            OrganisationMembership::query()
+                ->open()
+                ->where('user_id', $person->getKey())
+                ->whereKeyNot($membership->getKey())
+                ->update(['is_primary' => false]);
+
+            if ($person->team !== $team->name) {
+                $person->forceFill(['team' => $team->name])->save();
+            }
+        }
+    }
+
+    private function demoOrganisationUnit(
+        OrganisationUnitType $type,
+        string $name,
+        ?OrganisationUnit $parent = null,
+        ?OrganisationUnit $usualSite = null,
+        ?string $defaultRotaLabel = null,
+        bool $isDefaultForNewMembers = false,
+    ): OrganisationUnit {
+        $unit = OrganisationUnit::query()->firstOrNew([
+            'type' => $type->value,
+            'name' => $name,
+        ]);
+        $unit->fill([
+            'parent_id' => $parent?->getKey(),
+            'usual_site_id' => $usualSite?->getKey(),
+            'default_rota_label' => $defaultRotaLabel,
+            'is_default_for_new_members' => $isDefaultForNewMembers,
+            'active' => true,
+        ])->save();
+
+        return $unit;
     }
 
     private function seedPlacements(): void

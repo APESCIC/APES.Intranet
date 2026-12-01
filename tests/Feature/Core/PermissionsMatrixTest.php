@@ -26,7 +26,7 @@ const EXPECTED_GRANTS = [
     'it' => ['intranet.access'],
     'admin' => [
         'admin.access_review.view', 'admin.audit.view', 'admin.modules.manage', 'admin.roles.view', 'admin.system.view', 'hr.access', 'hr.appraisals.use', 'hr.special_category.view',
-        'intranet.access', 'legal.access', 'legal.pages.manage', 'student.area', 'team.manage', 'team.supervise',
+        'intranet.access', 'legal.access', 'legal.pages.manage', 'organisation.manage', 'student.area', 'team.manage', 'team.supervise',
     ],
 ];
 

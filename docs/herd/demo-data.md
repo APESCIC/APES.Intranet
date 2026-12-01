@@ -47,6 +47,7 @@ data. Dates are set relative to today, so "upcoming" events stay upcoming.
 | --- | --- |
 | People | 50 people, `person01@example.test` to `person50@example.test`: 17 staff, 17 volunteers and 16 students, with job titles, teams, skills, phone numbers and emergency contacts |
 | Permission roles | `person01` admin, `person04` management, `person07` HR, `person10` legal, and `person13`, `person16` and `person19` supervisors (all staff) |
+| Organisation units | Fictional rescue tree: Animal Care → Small Mammals → Rabbit and Guinea Pig Care, and Reptiles and Amphibians → Reptile Husbandry, plus Main Shelter and Small Mammal Room. People alternate between the two teams as primary membership |
 | Organisation chart | `person01` at the top, staff managing staff in fours, and every volunteer and student reporting to a member of staff |
 | QA accounts | 12 accounts for the QA role switcher (see below) |
 | Placements | One placement for each of the 16 students, at made-up providers, each with a supervisor |

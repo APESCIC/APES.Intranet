@@ -37,5 +37,12 @@
         "items": [
             "operations-rota"
         ]
+    },
+    {
+        "key": "admin-organisation",
+        "heading": "Organisation",
+        "items": [
+            "organisation"
+        ]
     }
 ]

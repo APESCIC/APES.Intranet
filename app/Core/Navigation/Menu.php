@@ -141,6 +141,17 @@ final class Menu
                     description: 'Turn modules on or off for this site',
                 ),
             ], icon: 'blocks'),
+            new NavGroup('admin-organisation', 'Organisation', [
+                NavItem::route(
+                    'organisation',
+                    'Organisation',
+                    'network',
+                    AccessMatrix::ORGANISATION_MANAGE,
+                    'admin.organisation.index',
+                    'admin.organisation.*',
+                    description: 'Divisions, departments, teams, sites and membership',
+                ),
+            ], icon: 'network'),
         ];
     }
 
