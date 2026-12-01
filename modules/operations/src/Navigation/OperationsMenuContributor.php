@@ -66,7 +66,7 @@ final class OperationsMenuContributor implements BelongsToModule, MenuContributo
                 NavItem::route('tasks', 'Tasks', 'list-checks', AccessMatrix::INTRANET_ACCESS, 'operations.tasks.index', 'operations.tasks.*', 'operations'),
                 NavItem::route('checklists', 'Checklists', 'clipboard-check', AccessMatrix::INTRANET_ACCESS, 'operations.checklists.index', 'operations.checklists.*', 'operations'),
                 NavItem::route('forms', 'Forms', 'clipboard-list', AccessMatrix::INTRANET_ACCESS, 'operations.forms.index', 'operations.forms.*', 'operations'),
-            ], icon: 'briefcase', presentAs: 'Work'),
+            ], icon: 'briefcase', presentAs: 'Work and rota'),
         ];
     }
 }

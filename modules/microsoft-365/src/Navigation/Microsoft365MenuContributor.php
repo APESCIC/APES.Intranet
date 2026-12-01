@@ -46,7 +46,7 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
         $items = [
             NavItem::external(
                 'teams',
-                'Chat in Teams',
+                'Teams',
                 'messages-square',
                 AccessMatrix::INTRANET_ACCESS,
                 self::TEAMS_URL,
@@ -55,6 +55,10 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
         ];
 
         foreach ($this->links->forUser($user) as $link) {
+            if ($link->key === 'teams') {
+                continue;
+            }
+
             $items[] = NavItem::external(
                 'm365-'.$link->key,
                 $link->name,

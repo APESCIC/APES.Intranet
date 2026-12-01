@@ -79,7 +79,7 @@ final class AgreementsMenuContributor implements BelongsToModule, MenuContributo
                     'agreements.policies.*',
                     'agreements',
                 ),
-            ], icon: 'file-pen', foldInto: 'support'),
+            ], icon: 'file-pen'),
         ];
     }
 }

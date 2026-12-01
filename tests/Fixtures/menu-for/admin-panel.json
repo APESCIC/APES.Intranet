@@ -46,6 +46,7 @@
         "key": "admin-operations",
         "heading": "Operations",
         "items": [
+            "operations-rota",
             "operations-sites",
             "operations-forms"
         ]

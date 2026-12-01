@@ -5,6 +5,8 @@ use App\Core\Navigation\MenuMode;
 use App\Models\User;
 use Database\Seeders\CommunicationsPermissionsSeeder;
 use Database\Seeders\HelpdeskPermissionsSeeder;
+use Database\Seeders\HiringPermissionsSeeder;
+use Database\Seeders\LearningPermissionsSeeder;
 use Database\Seeders\Microsoft365BootstrapSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -18,6 +20,8 @@ beforeEach(function () {
     $this->seed(Microsoft365BootstrapSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
+    $this->seed(LearningPermissionsSeeder::class);
+    $this->seed(HiringPermissionsSeeder::class);
 });
 
 it('writes Menu::for snapshot fixtures when MENU_FIXTURES=1', function () {
