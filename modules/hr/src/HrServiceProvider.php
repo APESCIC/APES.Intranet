@@ -7,6 +7,7 @@ use App\Core\Modules\ModuleGuards;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Modules\Hr\Console\PruneRetained;
 use Modules\Hr\Console\RemindIdentityCheckExpiry;
 use Modules\Hr\Console\SyncLmsCompletions;
 use Modules\Hr\Models\Recognition;
@@ -28,7 +29,11 @@ class HrServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'hr');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-        $this->commands([RemindIdentityCheckExpiry::class, SyncLmsCompletions::class]);
+        $this->commands([
+            RemindIdentityCheckExpiry::class,
+            SyncLmsCompletions::class,
+            PruneRetained::class,
+        ]);
 
         // Keep People free of HR imports: inject recognitions onto the profile view.
         View::composer('people::profile.show', function ($view): void {
@@ -54,6 +59,11 @@ class HrServiceProvider extends ServiceProvider
 
         Schedule::command('hr:sync-lms-completions')
             ->dailyAt('03:00')
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('hr'));
+
+        Schedule::command('hr:prune-retained')
+            ->dailyAt('03:45')
             ->withoutOverlapping()
             ->when(ModuleGuards::whenEnabled('hr'));
     }

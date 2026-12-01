@@ -183,3 +183,6 @@ records), overridable by environment variables. Safe minimums apply if unset.
 | Recognition posts | 2 years after leave | `HR_RETENTION_RECOGNITION_YEARS_AFTER_LEAVE` |
 
 Audit log retention stays under `retention.audit_log_days` (existing setting).
+
+The daily `hr:prune-retained` command (03:45) deletes leave, absences and left-member
+HR data past these windows and writes `hr.*_retention_deleted` audit events.

@@ -6,6 +6,7 @@ use App\Core\Modules\ModuleGuards;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Modules\Learning\Console\PruneRetained;
 use Modules\Learning\Console\RemindCertificateExpiry;
 use Modules\Learning\Gradebook\GradebookCalculator;
 use Modules\Learning\Models\Course;
@@ -55,7 +56,7 @@ class LearningServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'learning');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-        $this->commands([RemindCertificateExpiry::class]);
+        $this->commands([RemindCertificateExpiry::class, PruneRetained::class]);
 
         Gate::policy(Course::class, CoursePolicy::class);
         Gate::define('learning.grade.view', [LearningGradePolicy::class, 'view']);
@@ -64,6 +65,11 @@ class LearningServiceProvider extends ServiceProvider
 
         Schedule::command('learning:remind-certificate-expiry')
             ->dailyAt('09:30')
+            ->withoutOverlapping()
+            ->when(ModuleGuards::whenEnabled('learning'));
+
+        Schedule::command('learning:prune-retained')
+            ->dailyAt('03:50')
             ->withoutOverlapping()
             ->when(ModuleGuards::whenEnabled('learning'));
     }

@@ -8,6 +8,12 @@ baseline audit for v0.1.x Foundations and the rules for new pages.
 Glass and Jungle × light and dark were checked on Herd before shipping themes:
 [accessibility-themes-v0.6.14.md](accessibility-themes-v0.6.14.md).
 
+## Menus, rota and Manage (v0.11.0)
+
+Staff/Admin menus, rota landing and week day view, Manage mega menu and Who can
+see what were checked on Herd for keyboard, skip link, contrast and 390 px:
+[accessibility-menus-rota-v0.11.0.md](accessibility-menus-rota-v0.11.0.md).
+
 ## Local check (Herd)
 
 Playwright-based automation was removed so CI and local work do not launch
