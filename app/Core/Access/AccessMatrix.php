@@ -63,6 +63,7 @@ final class AccessMatrix
             RoleName::Management->value => [self::INTRANET_ACCESS, self::TEAM_SUPERVISE, self::TEAM_MANAGE],
             RoleName::Hr->value => [self::INTRANET_ACCESS, self::ACCESS_REVIEW_VIEW],
             RoleName::Legal->value => [self::INTRANET_ACCESS, self::LEGAL_ACCESS, self::LEGAL_PAGES_MANAGE],
+            RoleName::It->value => [self::INTRANET_ACCESS],
             RoleName::Admin->value => array_keys(self::permissions()),
         ];
     }

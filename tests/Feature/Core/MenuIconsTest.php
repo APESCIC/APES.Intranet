@@ -10,6 +10,7 @@ use Database\Seeders\HiringPermissionsSeeder;
 use Database\Seeders\LearningPermissionsSeeder;
 use Database\Seeders\Microsoft365BootstrapSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
+use Database\Seeders\PeoplePermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,6 +21,7 @@ beforeEach(function () {
     $this->seed(CommunicationsPermissionsSeeder::class);
     $this->seed(Microsoft365BootstrapSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(PeoplePermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
     $this->seed(LearningPermissionsSeeder::class);
     $this->seed(HiringPermissionsSeeder::class);

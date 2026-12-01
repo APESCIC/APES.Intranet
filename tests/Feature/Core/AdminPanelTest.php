@@ -111,7 +111,7 @@ it('ignores a menu mode left in the session by an earlier release', function () 
 it('lists every admin section on the overview for a full admin', function () {
     $response = $this->actingAs(panelUser(RoleName::Admin))->get(route('admin.overview'))->assertOk();
 
-    foreach (['roles', 'audit', 'access-review', 'system', 'modules', 'totp', 'm365-links'] as $key) {
+    foreach (['roles', 'audit', 'access-review', 'system', 'modules', 'totp'] as $key) {
         $response->assertSee('data-admin-section="'.$key.'"', false);
     }
     $response->assertDontSee('data-admin-section="admin-overview"', false);

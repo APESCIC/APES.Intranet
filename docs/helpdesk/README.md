@@ -7,13 +7,13 @@ to IT or Management and follow them in the intranet. Chat stays in Teams.
 
 Access uses the module's permissions (`modules/helpdesk/src/HelpdeskPermissions.php`).
 
-| Area | Members | Management | Admin |
-| --- | --- | --- | --- |
-| Raise tickets, see and reply to their own | Yes | Yes | Yes |
-| Work the Management queue | | Yes | Yes |
-| Work the IT queue | | | Yes |
-| Help desk reports and CSV, for the queues they work | | Yes | Yes |
-| Topics and routing (Admin panel) | | | Yes |
+| Area | Members | IT | Management | Admin |
+| --- | --- | --- | --- | --- |
+| Raise tickets, see and reply to their own | Yes | Yes | Yes | Yes |
+| Work the Management queue | | | Yes | Yes |
+| Work the IT queue | | Yes | | Yes |
+| Help desk reports and CSV, for the queues they work | | Yes | Yes | Yes |
+| Topics and routing (Admin panel) | | | | Yes |
 
 "Working a queue" means seeing its tickets, replying, adding private notes,
 assigning, changing status, topic and priority, and merging duplicates.

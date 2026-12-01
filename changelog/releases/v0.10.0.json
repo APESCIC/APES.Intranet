@@ -1,0 +1,39 @@
+{
+    "version": "v0.10.0",
+    "released_at": "2026-12-01",
+    "title": "Roles, permissions and Admin vs Staff area split",
+    "summary": "Volunteer and student menus are tighter, Legal and HR can reach their tools without the Admin panel, an IT role can work the IT help-desk queue, Who can see what is a plain-English matrix, and plugin settings live under Staff Manage.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "An IT role for the IT help-desk queue (Cloudron group intranet.it).",
+            "A plain-English Who can see what matrix that includes the rota access rules and IT."
+        ],
+        "changed": [
+            "Volunteer and student menus no longer show Appraisals, Timesheets or Hiring; volunteers also no longer see Student placements or My grades.",
+            "Legal pages, footer links and acceptance sit under Staff Agreements for Legal users.",
+            "Access review sits under Staff HR for HR users.",
+            "Sites, Form builder, Help desk topics and Microsoft 365 links sit under Staff Manage; turning modules on or off stays in Admin."
+        ]
+    },
+    "internal_notes": [
+        "Epic #588. Issues #591, #589, #590, #593, #592. Map Cloudron group intranet.it when ready."
+    ],
+    "module_versions": {
+        "core": "v0.10.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}

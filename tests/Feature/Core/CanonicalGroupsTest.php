@@ -30,7 +30,7 @@ beforeEach(function () {
     fakeCloudron($this);
 });
 
-it('lists exactly the 8 approved groups', function () {
+it('lists exactly the 9 approved groups', function () {
     expect(app(GroupRoleMapper::class)->approvedGroups())->toBe([
         'intranet.staff',
         'intranet.volunteer',
@@ -39,6 +39,7 @@ it('lists exactly the 8 approved groups', function () {
         'intranet.management',
         'intranet.hr',
         'intranet.legal',
+        'intranet.it',
         'intranet.admin',
     ]);
 });
@@ -55,6 +56,7 @@ it('signs each approved group in with the right role', function (string $group, 
     'management' => ['intranet.management', RoleName::Management],
     'hr' => ['intranet.hr', RoleName::Hr],
     'legal' => ['intranet.legal', RoleName::Legal],
+    'it' => ['intranet.it', RoleName::It],
     'admin' => ['intranet.admin', RoleName::Admin],
 ]);
 

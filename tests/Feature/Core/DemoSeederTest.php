@@ -117,7 +117,7 @@ it('only uses example domains and Ofcom drama phone numbers', function () {
 it('gives each permission role a demo person', function () {
     seedDemo();
 
-    foreach (['admin', 'management', 'hr', 'legal', 'supervisor'] as $role) {
+    foreach (['admin', 'management', 'hr', 'legal', 'it', 'supervisor'] as $role) {
         expect(User::role($role)->where('email', 'like', 'person%@example.test')->exists())->toBeTrue("no demo person has {$role}");
     }
 });

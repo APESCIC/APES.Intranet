@@ -21,8 +21,7 @@
         "heading": "People",
         "items": [
             "directory",
-            "org-chart",
-            "students"
+            "org-chart"
         ]
     },
     {
@@ -31,7 +30,6 @@
         "items": [
             "rota",
             "clock",
-            "timesheets",
             "tasks",
             "checklists",
             "forms"
@@ -55,7 +53,11 @@
             "agreements-mine",
             "legal-register",
             "agreement-templates",
-            "official-policies"
+            "official-policies",
+            "legal-pages",
+            "legal-footer-links",
+            "legal-acceptance",
+            "legal-audit"
         ]
     },
     {
@@ -81,8 +83,7 @@
         "items": [
             "hr-leave",
             "hr-training",
-            "hr-recognition",
-            "hr-appraisals"
+            "hr-recognition"
         ]
     }
 ]

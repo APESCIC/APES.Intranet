@@ -49,14 +49,19 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/clock/team', [ClockController::class, 'team'])->name('clock.team');
         Route::post('/clock/records/{record}/correct', [ClockController::class, 'correct'])->name('clock.correct');
 
-        Route::get('/timesheets', [TimesheetController::class, 'index'])->name('timesheets.index');
-        Route::post('/timesheets', [TimesheetController::class, 'build'])->name('timesheets.build');
-        Route::get('/timesheets/review', [TimesheetController::class, 'review'])->name('timesheets.review');
-        Route::get('/timesheets/volunteer-hours', [TimesheetController::class, 'hours'])->name('timesheets.hours');
-        Route::get('/timesheets/volunteer-hours.csv', [TimesheetController::class, 'hoursCsv'])->name('timesheets.hours.csv');
-        Route::get('/timesheets/{timesheet}', [TimesheetController::class, 'show'])->whereNumber('timesheet')->name('timesheets.show');
-        Route::post('/timesheets/{timesheet}/submit', [TimesheetController::class, 'submit'])->name('timesheets.submit');
-        Route::post('/timesheets/{timesheet}/decide', [TimesheetController::class, 'decide'])->name('timesheets.decide');
+        Route::middleware('can:'.OperationsPermissions::TIMESHEETS_USE)->group(function () {
+            Route::get('/timesheets', [TimesheetController::class, 'index'])->name('timesheets.index');
+            Route::post('/timesheets', [TimesheetController::class, 'build'])->name('timesheets.build');
+            Route::get('/timesheets/review', [TimesheetController::class, 'review'])->name('timesheets.review');
+            Route::get('/timesheets/{timesheet}', [TimesheetController::class, 'show'])->whereNumber('timesheet')->name('timesheets.show');
+            Route::post('/timesheets/{timesheet}/submit', [TimesheetController::class, 'submit'])->name('timesheets.submit');
+            Route::post('/timesheets/{timesheet}/decide', [TimesheetController::class, 'decide'])->name('timesheets.decide');
+        });
+
+        Route::middleware('can:'.OperationsPermissions::HOURS_EXPORT)->group(function () {
+            Route::get('/timesheets/volunteer-hours', [TimesheetController::class, 'hours'])->name('timesheets.hours');
+            Route::get('/timesheets/volunteer-hours.csv', [TimesheetController::class, 'hoursCsv'])->name('timesheets.hours.csv');
+        });
 
         Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
         Route::get('/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
