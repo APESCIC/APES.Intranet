@@ -27,26 +27,13 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
     public function groups(User $user, MenuMode $mode): array
     {
         if ($mode === MenuMode::Admin) {
-            return [
-                new NavGroup('admin-apps', 'Apps and content', [
-                    NavItem::route(
-                        'm365-links',
-                        'Microsoft 365 links',
-                        'app-window',
-                        Microsoft365Permissions::MANAGE,
-                        'admin.m365-links.index',
-                        'admin.m365-links.*',
-                        'microsoft-365',
-                        'Links shown under Apps for staff',
-                    ),
-                ], icon: 'app-window'),
-            ];
+            return [];
         }
 
         $items = [
             NavItem::external(
                 'teams',
-                'Chat in Teams',
+                'Teams',
                 'messages-square',
                 AccessMatrix::INTRANET_ACCESS,
                 self::TEAMS_URL,
@@ -55,6 +42,10 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
         ];
 
         foreach ($this->links->forUser($user) as $link) {
+            if ($link->key === 'teams') {
+                continue;
+            }
+
             $items[] = NavItem::external(
                 'm365-'.$link->key,
                 $link->name,
@@ -65,6 +56,26 @@ final class Microsoft365MenuContributor implements BelongsToModule, MenuContribu
             );
         }
 
-        return [new NavGroup('microsoft-365', 'Apps', $items, MicrosoftHelp::note(), MicrosoftHelp::links(), 'app-window')];
+        return [
+            new NavGroup('microsoft-365', 'Apps', $items, MicrosoftHelp::note(), MicrosoftHelp::links(), 'app-window'),
+            new NavGroup(
+                'staff-manage-m365',
+                'Manage',
+                [
+                    NavItem::route(
+                        'm365-links',
+                        'Microsoft 365 links',
+                        'app-window',
+                        Microsoft365Permissions::MANAGE,
+                        'admin.m365-links.index',
+                        'admin.m365-links.*',
+                        'microsoft-365',
+                        'Links shown under Apps for staff',
+                    ),
+                ],
+                icon: 'settings-2',
+                foldInto: 'manage',
+            ),
+        ];
     }
 }

@@ -28,12 +28,12 @@ Do not change any of them without her approval. Terms are explained in the
   from the Cloudron read-only API (decided by Bambie, 28 November 2026). See
   [cloudron-sign-in.md](cloudron-sign-in.md).
 - Volunteers and students are Cloudron directory users. Access comes only
-  from the 8 approved groups in `config/intranet.php`: `intranet.staff`,
+  from the 9 approved groups in `config/intranet.php`: `intranet.staff`,
   `intranet.volunteer`, `intranet.student`, `intranet.supervisor`,
-  `intranet.management`, `intranet.hr`, `intranet.legal` and
+  `intranet.management`, `intranet.hr`, `intranet.legal`, `intranet.it` and
   `intranet.admin`.
 - Account types: staff, volunteer, student. Permission roles: supervisor,
-  management, HR, legal, admin.
+  management, HR, legal, IT, admin.
 
 ## Features
 
@@ -53,9 +53,10 @@ Do not change any of them without her approval. Terms are explained in the
 - Rota, built in: person-by-day week table, editable templates (optional
   colour and unpaid break), copy week and copy day, hours totals, print/CSV,
   Working Time planning warnings (guidance only), open shifts, swaps and
-  approvals. Supervisors manage their own team's rotas; management and admin
-  manage all teams. Only people with `operations.rota.manage` see the full
-  week table; everyone else keeps My shifts (24–29 November 2026).
+  approvals. Supervisors manage their own team's rotas; management, HR and admin
+  manage all teams (`operations.rota.manage_all`). Staff get read-only week
+  table access (`operations.rota.view`); volunteers, students and legal keep
+  My shifts only. Supersedes #524 (1 December 2026).
 - Clock in/out by a tap on the web app or PWA. An optional geofence check
   runs at clock-in only. No continuous tracking. A DPIA is required before
   the geofence check is switched on ([DPIA](dpia/clock-in-geofence.md)).

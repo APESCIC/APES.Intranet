@@ -21,8 +21,22 @@ final class HelpdeskMenuContributor implements BelongsToModule, MenuContributor
     public function groups(User $user, MenuMode $mode): array
     {
         if ($mode === MenuMode::Admin) {
-            return [
-                new NavGroup('admin-helpdesk', 'Help desk', [
+            return [];
+        }
+
+        return [
+            new NavGroup('helpdesk', 'Help desk', [
+                NavItem::route('help-desk', 'Help desk', 'life-buoy', AccessMatrix::INTRANET_ACCESS, 'helpdesk.tickets.index', 'helpdesk.tickets.*', 'helpdesk'),
+            ], foldInto: 'help'),
+            new NavGroup('helpdesk-queues', 'Help desk queues', [
+                NavItem::route('helpdesk-it', 'IT queue', 'monitor-cog', HelpdeskPermissions::QUEUE_IT, 'helpdesk.queues.it', null, 'helpdesk'),
+                NavItem::route('helpdesk-management', 'Management queue', 'building-2', HelpdeskPermissions::QUEUE_MANAGEMENT, 'helpdesk.queues.management', null, 'helpdesk'),
+                NavItem::route('helpdesk-reports', 'Help desk reports', 'chart-column', HelpdeskPermissions::REPORTS_VIEW, 'helpdesk.reports.index', 'helpdesk.reports.*', 'helpdesk'),
+            ], foldInto: 'help'),
+            new NavGroup(
+                'staff-manage-helpdesk',
+                'Manage',
+                [
                     NavItem::route(
                         'helpdesk-topics',
                         'Topics and routing',
@@ -33,19 +47,10 @@ final class HelpdeskMenuContributor implements BelongsToModule, MenuContributor
                         'helpdesk',
                         'Queues, SLA targets and identity checks',
                     ),
-                ], icon: 'life-buoy'),
-            ];
-        }
-
-        return [
-            new NavGroup('helpdesk', 'Help desk', [
-                NavItem::route('help-desk', 'Help desk', 'life-buoy', AccessMatrix::INTRANET_ACCESS, 'helpdesk.tickets.index', 'helpdesk.tickets.*', 'helpdesk'),
-            ], foldInto: 'support'),
-            new NavGroup('helpdesk-queues', 'Help desk queues', [
-                NavItem::route('helpdesk-it', 'IT queue', 'monitor-cog', HelpdeskPermissions::QUEUE_IT, 'helpdesk.queues.it', null, 'helpdesk'),
-                NavItem::route('helpdesk-management', 'Management queue', 'briefcase', HelpdeskPermissions::QUEUE_MANAGEMENT, 'helpdesk.queues.management', null, 'helpdesk'),
-                NavItem::route('helpdesk-reports', 'Help desk reports', 'chart-column', HelpdeskPermissions::REPORTS_VIEW, 'helpdesk.reports.index', 'helpdesk.reports.*', 'helpdesk'),
-            ], foldInto: 'support'),
+                ],
+                icon: 'settings-2',
+                foldInto: 'manage',
+            ),
         ];
     }
 }

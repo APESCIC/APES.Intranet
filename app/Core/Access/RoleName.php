@@ -4,7 +4,7 @@ namespace App\Core\Access;
 
 /**
  * Account types (staff, volunteer, student) say who someone is. Permission
- * roles (supervisor, management, HR, legal, admin) say what they can do, on
+ * roles (supervisor, management, HR, legal, IT, admin) say what they can do, on
  * top of an account type.
  */
 enum RoleName: string
@@ -16,6 +16,7 @@ enum RoleName: string
     case Management = 'management';
     case Hr = 'hr';
     case Legal = 'legal';
+    case It = 'it';
     case Admin = 'admin';
 
     /**
@@ -25,7 +26,7 @@ enum RoleName: string
      */
     public static function byPrecedence(): array
     {
-        return [self::Admin, self::Hr, self::Legal, self::Management, self::Supervisor, self::Staff, self::Volunteer, self::Student];
+        return [self::Admin, self::Hr, self::Legal, self::It, self::Management, self::Supervisor, self::Staff, self::Volunteer, self::Student];
     }
 
     /**
@@ -54,6 +55,7 @@ enum RoleName: string
             self::Management => 'Manages teams and rotas, oversees every team, works the Management help desk queue, and can see all HR records.',
             self::Hr => 'Can see and look after HR records.',
             self::Legal => 'Can see and look after agreements and legal records, and draft and publish legal pages.',
+            self::It => 'Works the IT help desk queue: sees its tickets, replies, adds private notes and assigns.',
             self::Admin => 'Can do everything, including seeing HR and legal records and running the intranet.',
         };
     }
@@ -68,6 +70,7 @@ enum RoleName: string
             self::Management => 'Management',
             self::Hr => 'HR',
             self::Legal => 'Legal',
+            self::It => 'IT',
             self::Admin => 'Admin',
         };
     }

@@ -26,9 +26,9 @@ final class CommunicationsMenuContributor implements BelongsToModule, MenuContri
         return [
             new NavGroup('communications', 'Communications', [
                 NavItem::route('updates', 'Updates', 'newspaper', AccessMatrix::INTRANET_ACCESS, 'communications.updates.index', 'communications.updates.*', 'communications'),
-                NavItem::route('events', 'Events', 'calendar-days', AccessMatrix::INTRANET_ACCESS, 'communications.events.index', 'communications.events.*', 'communications'),
+                NavItem::route('events', 'Events', 'calendar-range', AccessMatrix::INTRANET_ACCESS, 'communications.events.index', 'communications.events.*', 'communications'),
                 NavItem::route('handbook', 'Handbook', 'book-open', AccessMatrix::INTRANET_ACCESS, 'communications.handbook.index', 'communications.handbook.*', 'communications'),
-                NavItem::route('policies', 'Policies', 'file-text', AccessMatrix::INTRANET_ACCESS, 'communications.policies.index', 'communications.policies.*', 'communications'),
+                NavItem::route('policies', 'Policies', 'book-text', AccessMatrix::INTRANET_ACCESS, 'communications.policies.index', 'communications.policies.*', 'communications'),
             ], icon: 'megaphone'),
         ];
     }

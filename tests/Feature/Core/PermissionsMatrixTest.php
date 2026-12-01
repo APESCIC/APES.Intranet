@@ -16,15 +16,16 @@ uses(RefreshDatabase::class);
  * AccessMatrix without changing this copy fails the test.
  */
 const EXPECTED_GRANTS = [
-    'staff' => ['intranet.access'],
+    'staff' => ['hr.appraisals.use', 'intranet.access'],
     'volunteer' => ['intranet.access'],
     'student' => ['intranet.access', 'student.area'],
-    'supervisor' => ['intranet.access', 'team.supervise'],
-    'management' => ['hr.access', 'hr.special_category.view', 'intranet.access', 'team.manage', 'team.supervise'],
-    'hr' => ['admin.access_review.view', 'hr.access', 'hr.special_category.view', 'intranet.access'],
+    'supervisor' => ['hr.appraisals.use', 'intranet.access', 'team.supervise'],
+    'management' => ['hr.access', 'hr.appraisals.use', 'hr.special_category.view', 'intranet.access', 'team.manage', 'team.supervise'],
+    'hr' => ['admin.access_review.view', 'hr.access', 'hr.appraisals.use', 'hr.special_category.view', 'intranet.access'],
     'legal' => ['intranet.access', 'legal.access', 'legal.pages.manage'],
+    'it' => ['intranet.access'],
     'admin' => [
-        'admin.access_review.view', 'admin.audit.view', 'admin.modules.manage', 'admin.roles.view', 'admin.system.view', 'hr.access', 'hr.special_category.view',
+        'admin.access_review.view', 'admin.audit.view', 'admin.modules.manage', 'admin.roles.view', 'admin.system.view', 'hr.access', 'hr.appraisals.use', 'hr.special_category.view',
         'intranet.access', 'legal.access', 'legal.pages.manage', 'student.area', 'team.manage', 'team.supervise',
     ],
 ];
@@ -64,9 +65,9 @@ it('matches the approved matrix exactly', function () {
         ->and(array_keys(CoreAccessCatalog::permissions()))->toEqualCanonicalizing(EXPECTED_GRANTS['admin']);
 });
 
-it('covers the 8 groups and the 4 common stacks', function () {
+it('covers the 9 groups and the 4 common stacks', function () {
     expect(array_keys(matrixProfiles()))->toBe([
-        'staff', 'volunteer', 'student', 'supervisor', 'management', 'hr', 'legal', 'admin',
+        'staff', 'volunteer', 'student', 'supervisor', 'management', 'hr', 'legal', 'it', 'admin',
         'staff-hr', 'staff-management', 'volunteer-supervisor', 'staff-admin',
     ]);
 });
@@ -85,6 +86,6 @@ it('grants each group and stack exactly its permissions after signing in', funct
         expect($user->can($permission))->toBe(in_array($permission, $expected, true), "{$profile} / {$permission}");
     }
 })->with([
-    'staff', 'volunteer', 'student', 'supervisor', 'management', 'hr', 'legal', 'admin',
+    'staff', 'volunteer', 'student', 'supervisor', 'management', 'hr', 'legal', 'it', 'admin',
     'staff-hr', 'staff-management', 'volunteer-supervisor', 'staff-admin',
 ]);

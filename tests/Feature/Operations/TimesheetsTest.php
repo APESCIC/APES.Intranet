@@ -17,7 +17,7 @@ beforeEach(function () {
     Operations::seedRoles();
     Mail::fake();
     $this->travelTo(CarbonImmutable::parse('2026-11-20 12:00'));
-    $this->member = Operations::member(RoleName::Volunteer);
+    $this->member = Operations::member(RoleName::Staff);
     $this->manager = Operations::member(RoleName::Supervisor);
 });
 
@@ -90,23 +90,24 @@ it('shows members only their own timesheets', function () {
 
     $this->actingAs($this->member)->get(route('operations.timesheets.show', $timesheet))->assertOk();
     $this->actingAs($colleague)->get(route('operations.timesheets.show', $timesheet))->assertForbidden();
-    $this->actingAs($colleague)->get(route('operations.timesheets.index'))->assertOk()->assertDontSee('16 Nov 2026');
+    $this->actingAs($colleague)->get(route('operations.timesheets.index'))->assertForbidden();
     $this->actingAs($this->manager)->get(route('operations.timesheets.show', $timesheet))->assertOk();
 });
 
 it('exports volunteer hours to CSV with the same totals as the screen', function () {
+    $volunteer = Operations::member(RoleName::Volunteer);
     $second = Operations::member(RoleName::Volunteer, ['name' => '=Formula Volunteer']);
     $staff = Operations::member(RoleName::Staff);
-    clockRecord($this->member, '2026-11-02 09:00', 240);
-    clockRecord($this->member, '2026-11-10 09:00', 135);
+    clockRecord($volunteer, '2026-11-02 09:00', 240);
+    clockRecord($volunteer, '2026-11-10 09:00', 135);
     clockRecord($second, '2026-11-11 09:00', 50);
     clockRecord($staff, '2026-11-11 09:00', 480);
-    approvedTimesheet($this->member, $this->manager, '2026-11-02');
-    approvedTimesheet($this->member, $this->manager, '2026-11-10');
+    approvedTimesheet($volunteer, $this->manager, '2026-11-02');
+    approvedTimesheet($volunteer, $this->manager, '2026-11-10');
     approvedTimesheet($second, $this->manager, '2026-11-11');
     approvedTimesheet($staff, $this->manager, '2026-11-11');
-    clockRecord($this->member, '2026-11-17 09:00', 600);
-    app(Timesheets::class)->build($this->member, CarbonImmutable::parse('2026-11-17'));
+    clockRecord($volunteer, '2026-11-17 09:00', 600);
+    app(Timesheets::class)->build($volunteer, CarbonImmutable::parse('2026-11-17'));
 
     $hr = Operations::member(RoleName::Hr);
     $query = ['from' => '2026-11-01', 'to' => '2026-11-30'];
@@ -129,5 +130,5 @@ it('exports volunteer hours to CSV with the same totals as the screen', function
         ->and($total[5])->toBe('7.08')
         ->and($body[0][0])->toBe("'=Formula Volunteer");
 
-    $this->actingAs($this->member)->get(route('operations.timesheets.hours', $query))->assertForbidden();
+    $this->actingAs($volunteer)->get(route('operations.timesheets.hours', $query))->assertForbidden();
 });

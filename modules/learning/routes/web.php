@@ -25,7 +25,9 @@ Route::middleware(['web', 'auth', 'can:'.LearningPermissions::ACCESS, 'module:le
     ->name('learning.')
     ->group(function () {
         Route::get('/', MyLearningController::class)->name('mine');
-        Route::get('/grades', [GradeViewController::class, 'mine'])->name('grades.mine');
+        Route::middleware('can:'.LearningPermissions::GRADES_MINE)->group(function () {
+            Route::get('/grades', [GradeViewController::class, 'mine'])->name('grades.mine');
+        });
         Route::get('/courses/{course}/grades/export.csv', [GradeViewController::class, 'export'])->name('courses.grades.export');
         Route::get('/certificates/{certificate}/download', [CertificateController::class, 'download'])->name('certificates.download');
         Route::get('/reports', [LearningReportController::class, 'index'])->name('reports.index');

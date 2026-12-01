@@ -202,3 +202,8 @@ minimums apply if unset.
 | Course content versions (published) | Keep while the course exists; archive copies 6 years after course archival | `LEARNING_RETENTION_COURSE_VERSION_YEARS_AFTER_ARCHIVE` |
 
 Audit log retention stays under `retention.audit_log_days` (existing setting).
+
+The daily `learning:prune-retained` command (03:50) deletes ended enrolments and related
+learner progress, submissions and grades past these windows and writes
+`learning.*_retention_deleted` audit events. Role assignments and course content versions
+are not pruned until those rows carry an end or archive timestamp.

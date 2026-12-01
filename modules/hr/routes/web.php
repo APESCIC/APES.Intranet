@@ -23,6 +23,9 @@ Route::middleware(['web', 'auth', 'can:'.AccessMatrix::INTRANET_ACCESS, 'module:
     Route::get('/recognition', [RecognitionController::class, 'create'])->name('recognition.create');
     Route::post('/recognition', [RecognitionController::class, 'store'])->name('recognition.store');
 
+});
+
+Route::middleware(['web', 'auth', 'can:'.HrPermissions::APPRAISALS_USE, 'module:hr'])->prefix('hr')->name('hr.')->group(function () {
     Route::get('/appraisals', [AppraisalController::class, 'index'])->name('appraisals.index');
     Route::get('/appraisals/{appraisal}', [AppraisalController::class, 'show'])->whereNumber('appraisal')->name('appraisals.show');
     Route::post('/appraisals/{appraisal}/self', [AppraisalController::class, 'updateSelf'])->whereNumber('appraisal')->name('appraisals.self');
