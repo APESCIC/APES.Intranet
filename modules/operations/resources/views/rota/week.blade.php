@@ -84,13 +84,29 @@
             outline: 2px solid var(--sg-teal, #0d9488);
             outline-offset: 2px;
         }
+        [data-rota-day-picker] {
+            display: none;
+        }
         @media (max-width: 40rem) {
+            [data-rota-day-picker] {
+                display: flex;
+            }
             [data-rota-grid] {
                 font-size: 0.9rem;
+            }
+            [data-rota-grid] [data-rota-day-col] {
+                display: none;
+            }
+            [data-rota-grid] [data-rota-day-col].rota-day-visible {
+                display: table-cell;
             }
             [data-rota-grid] th,
             [data-rota-grid] td {
                 min-width: 8.5rem;
+            }
+            [data-rota-grid] th[data-rota-day-col],
+            [data-rota-grid] td[data-rota-day-col] {
+                min-width: 10rem;
             }
         }
         @media print {
@@ -128,8 +144,24 @@
         }
     </style>
 
-    <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading">
+    <section class="sg-card mb-6 p-6" aria-labelledby="week-grid-heading" data-rota-day-view>
         <h2 id="week-grid-heading" class="mb-3 font-serif text-xl font-semibold">Week grid</h2>
+        @php
+            $rotaDayPickerDays = collect($grid['days'])->map(fn ($day) => [
+                'key' => $day->toDateString(),
+                'label' => $day->format('l j M'),
+            ])->values();
+        @endphp
+        <div
+            class="mb-3 flex flex-wrap items-center justify-between gap-2"
+            data-rota-day-picker
+            data-rota-days='@json($rotaDayPickerDays)'
+            aria-label="Choose day"
+        >
+            <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-day-prev>Previous day</button>
+            <span class="font-medium" data-rota-day-current aria-live="polite"></span>
+            <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-day-next>Next day</button>
+        </div>
         @if ($grid['has_overnight'])
             <p class="mb-3 text-sm text-sg-muted" data-rota-overnight-note>
                 Overnight shifts stay on the day they start. Hours count the full length until they end the next morning.
@@ -141,7 +173,8 @@
                     <tr>
                         <th scope="col" class="sticky left-0 z-10 min-w-[10rem] bg-sg-mist">Person</th>
                         @foreach ($grid['days'] as $day)
-                            <th scope="col" class="min-w-[11rem]">
+                            @php($dayKey = $day->toDateString())
+                            <th scope="col" class="min-w-[11rem]" data-rota-day-col="{{ $dayKey }}">
                                 <span class="block">{{ $day->format('D') }}</span>
                                 <span class="font-normal text-sg-muted">{{ $day->format('j M') }}</span>
                             </th>
@@ -160,7 +193,7 @@
                             </th>
                             @foreach ($grid['days'] as $day)
                                 @php($dayKey = $day->toDateString())
-                                <td class="align-top" data-rota-cell="{{ $row['key'] }}:{{ $dayKey }}">
+                                <td class="align-top" data-rota-cell="{{ $row['key'] }}:{{ $dayKey }}" data-rota-day-col="{{ $dayKey }}">
                                     @foreach ($row['cells'][$dayKey] as $shift)
                                         @if ($canEdit ?? true)
                                             <button
@@ -232,7 +265,7 @@
                         <th scope="row" class="sticky left-0 z-10 bg-sg-mist">Day total</th>
                         @foreach ($grid['days'] as $day)
                             @php($dayKey = $day->toDateString())
-                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
+                            <td class="text-right font-medium" data-rota-day-total="{{ $dayKey }}" data-rota-day-col="{{ $dayKey }}">{{ $grid['day_hours_labels'][$dayKey] }}</td>
                         @endforeach
                         <td></td>
                     </tr>
@@ -456,4 +489,76 @@
         })();
     </script>
     @endif
+
+    <script>
+        (() => {
+            const picker = document.querySelector('[data-rota-day-picker]');
+            const grid = document.querySelector('[data-rota-grid]');
+            if (!picker || !grid) {
+                return;
+            }
+
+            const days = JSON.parse(picker.getAttribute('data-rota-days') || '[]');
+            if (days.length === 0) {
+                return;
+            }
+
+            const currentLabel = picker.querySelector('[data-rota-day-current]');
+            const prevButton = picker.querySelector('[data-rota-day-prev]');
+            const nextButton = picker.querySelector('[data-rota-day-next]');
+            const narrowQuery = window.matchMedia('(max-width: 40rem)');
+            const today = new Date().toISOString().slice(0, 10);
+            let index = days.findIndex((day) => day.key === today);
+            if (index === -1) {
+                index = 0;
+            }
+
+            const dayColumns = () => grid.querySelectorAll('[data-rota-day-col]');
+
+            const applyDay = () => {
+                const active = days[index];
+                if (!active) {
+                    return;
+                }
+
+                currentLabel.textContent = active.label;
+                grid.setAttribute('data-active-day', active.key);
+                prevButton.disabled = index === 0;
+                nextButton.disabled = index === days.length - 1;
+
+                if (!narrowQuery.matches) {
+                    dayColumns().forEach((cell) => cell.classList.remove('rota-day-visible'));
+
+                    return;
+                }
+
+                dayColumns().forEach((cell) => {
+                    cell.classList.toggle('rota-day-visible', cell.getAttribute('data-rota-day-col') === active.key);
+                });
+            };
+
+            prevButton.addEventListener('click', () => {
+                if (index > 0) {
+                    index -= 1;
+                    applyDay();
+                }
+            });
+
+            nextButton.addEventListener('click', () => {
+                if (index < days.length - 1) {
+                    index += 1;
+                    applyDay();
+                }
+            });
+
+            const onBreakpoint = () => applyDay();
+            if (typeof narrowQuery.addEventListener === 'function') {
+                narrowQuery.addEventListener('change', onBreakpoint);
+            } else if (typeof narrowQuery.addListener === 'function') {
+                narrowQuery.addListener(onBreakpoint);
+            }
+
+            applyDay();
+        })();
+    </script>
 </x-layouts.app>
