@@ -98,7 +98,8 @@
             "hr-records",
             "hr-checklists",
             "hr-training-overdue",
-            "hr-checks"
+            "hr-checks",
+            "access-review"
         ]
     },
     {
