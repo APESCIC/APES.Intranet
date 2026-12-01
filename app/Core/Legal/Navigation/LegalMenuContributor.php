@@ -68,7 +68,7 @@ final class LegalMenuContributor implements MenuContributor
             NavItem::soon(
                 'legal-audit',
                 'Legal audit log',
-                'scroll-text',
+                'history',
                 AccessMatrix::LEGAL_PAGES_MANAGE,
                 description: 'Draft, publish, restore, footer and export events',
             ),
