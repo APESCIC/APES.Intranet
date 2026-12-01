@@ -27,7 +27,7 @@ The private intranet for APES CIC staff, volunteers and students: updates, the d
 | Clone | `C:\Users\BambieMurphy\Documents\GitHub\APES.Intranet` |
 | Herd site | `apes-intranet` (linked; PHP 8.4 isolated) |
 | Preview URL | `https://apes-intranet.test` (Herd secure; `http://` redirects) |
-| Preview command | `scripts\preview.ps1` (live preview gate: syncs code, runs pending migrations locally, idempotent `LegalPagesSeeder` only, `/healthz`, Vite), then `npm run dev` / Vite |
+| Preview command | `scripts\preview.ps1` (live preview gate: syncs code, runs pending migrations locally, idempotent `LegalPagesSeeder` only, `/healthz`, Vite); after deploy use `-RequireLiveMatch -ExpectedVersion vX.Y.Z`, then `npm run dev` / Vite |
 | HMR port | 5174 (Vite) |
 | Env file | `.env.example` (key names only, never values) |
 | Database | MySQL `apes_intranet_local` (Herd MySQL 8.4 on 127.0.0.1:3306, `root`, empty password) |
@@ -112,7 +112,7 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 | Deploys | The published release tag only, via GitHub Actions (never a branch, never local `deploy.ps1`). Merge and release do not auto-deploy |
 | Auto-deploy couplings | None |
 | Health URL | <https://intranet.apes.org.uk/healthz> |
-| Version field | JSON `version` (tag) and `revision` (first 12 chars of the tag commit) |
+| Version field | JSON `version` (tag) and `revision` (first 12 chars of the tag commit). Deploy evidence also requires Herd `local.git_revision` to match live `revision` via `preview.ps1 -RequireLiveMatch -ExpectedVersion vX.Y.Z` (Herd top-level `version` stays `dev`) |
 | Secrets live in | APES Vault; Cloudron `shared/.env` (never commit values) |
 
 ## Rules you must follow

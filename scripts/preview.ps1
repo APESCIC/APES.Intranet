@@ -24,16 +24,28 @@
 
     Opening the page in Cursor's browser is the agent's step 3.
 
-    Exit codes: 0 ready, 1 blocked (the message says why), 3 needs a decision.
+    When -RequireLiveMatch is set, also fetches the live Cloudron /healthz from
+    profile liveUrl and requires Herd local.git_revision to equal live revision.
+    Pass -ExpectedVersion vX.Y.Z to also require live version equals that tag.
+    Use after a deploy (or when aligning main to the live release). Normal
+    milestone work leaves this off so Herd may be ahead of live.
+
+    Exit codes: 0 ready, 1 blocked (the message says why), 3 needs a decision
+    (including a Herd/live revision or version mismatch under -RequireLiveMatch).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\preview.ps1
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\preview.ps1 -RequireLiveMatch -ExpectedVersion v0.8.0
 #>
 [CmdletBinding()]
 param(
     [switch]$NoSync,
     [switch]$NoMergeMain,
     [switch]$NoVite,
+    [switch]$RequireLiveMatch,
+    [string]$ExpectedVersion = '',
     [string]$HerdRoot = (Join-Path $env:USERPROFILE '.config\herd')
 )
 
@@ -232,6 +244,32 @@ try {
     if ($health.status -ne 'ok') {
         $failed = ($health.checks.PSObject.Properties | Where-Object { $_.Value -ne 'ok' } | ForEach-Object { $_.Name }) -join ', '
         Write-Warn "/healthz reports $($health.status) ($failed). The preview still works; add that Herd service if the task needs it."
+    }
+
+    if ($RequireLiveMatch) {
+        Write-Step 'Herd ↔ live version match'
+        $liveUrl = [string]$p.liveUrl
+        if ([string]::IsNullOrWhiteSpace($liveUrl)) {
+            Stop-Preview 1 'docs/herd/profile.json has no liveUrl. Add the Cloudron site URL (for example https://intranet.apes.org.uk).'
+        }
+        $live = Get-Health $liveUrl
+        if ($null -eq $live -or [string]::IsNullOrWhiteSpace([string]$live.revision)) {
+            Stop-Preview 1 "$liveUrl/healthz did not answer with a revision. Is the live site up?"
+        }
+        $herdRevision = [string]$health.local.git_revision
+        $liveRevision = [string]$live.revision
+        $liveVersion = [string]$live.version
+        if ($herdRevision -ne $liveRevision) {
+            Stop-Preview 3 "Herd revision $herdRevision does not match live $liveRevision ($liveUrl). Sync main to the deployed tag, then run again."
+        }
+        if (-not [string]::IsNullOrWhiteSpace($ExpectedVersion) -and $liveVersion -ne $ExpectedVersion) {
+            Stop-Preview 3 "Live version is $liveVersion, expected $ExpectedVersion. Deploy that tag (or pass the version that is live)."
+        }
+        if ([string]::IsNullOrWhiteSpace($ExpectedVersion)) {
+            Write-Ok "Herd $herdRevision matches live $liveVersion ($liveRevision)"
+        } else {
+            Write-Ok "Herd $herdRevision matches live $liveVersion ($liveRevision); expected $ExpectedVersion"
+        }
     }
 
     # 4. Vite ------------------------------------------------------------------
