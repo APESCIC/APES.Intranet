@@ -5,6 +5,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Operations\Models\RotaWeek;
 use Modules\Operations\Models\ShiftTemplate;
+use Modules\Operations\Models\Site;
 use Tests\Support\Operations;
 
 uses(RefreshDatabase::class);
@@ -49,6 +50,16 @@ it('lets supervisors management and admin manage the rota for the teams they sho
     RoleName::Management,
     RoleName::Admin,
 ]);
+
+it('shows an honest empty state when a manager has no active sites', function () {
+    $manager = Operations::member(RoleName::Admin);
+    Site::query()->update(['active' => false]);
+
+    $this->actingAs($manager)->get(route('operations.rota.index'))
+        ->assertOk()
+        ->assertSee('There are no active sites (teams) to build a rota for yet', false)
+        ->assertSee('data-rota-empty-sites', false);
+});
 
 it('forbids staff volunteer student hr and legal from managing the rota table', function (RoleName $role) {
     $member = Operations::member($role);
