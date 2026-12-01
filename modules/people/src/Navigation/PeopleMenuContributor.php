@@ -9,6 +9,7 @@ use App\Core\Navigation\MenuMode;
 use App\Core\Navigation\NavGroup;
 use App\Core\Navigation\NavItem;
 use App\Models\User;
+use Modules\People\PeoplePermissions;
 
 final class PeopleMenuContributor implements BelongsToModule, MenuContributor
 {
@@ -27,7 +28,7 @@ final class PeopleMenuContributor implements BelongsToModule, MenuContributor
             new NavGroup('people', 'People', [
                 NavItem::route('directory', 'Directory', 'book-user', AccessMatrix::INTRANET_ACCESS, 'people.directory.index', 'people.directory.*', 'people'),
                 NavItem::route('org-chart', 'Organisation chart', 'network', AccessMatrix::INTRANET_ACCESS, 'people.org-chart', null, 'people'),
-                NavItem::route('students', 'Student placements', 'graduation-cap', AccessMatrix::INTRANET_ACCESS, 'people.students.index', 'people.students.*', 'people'),
+                NavItem::route('students', 'Student placements', 'graduation-cap', PeoplePermissions::STUDENTS_VIEW, 'people.students.index', 'people.students.*', 'people'),
             ], icon: 'users'),
         ];
     }

@@ -29,7 +29,7 @@ final class HrMenuContributor implements BelongsToModule, MenuContributor
                 NavItem::route('hr-leave', 'Leave', 'sun', AccessMatrix::INTRANET_ACCESS, 'hr.leave.index', 'hr.leave.*', 'hr'),
                 NavItem::route('hr-training', 'My training', 'award', AccessMatrix::INTRANET_ACCESS, 'hr.training.mine', 'hr.training.mine', 'hr'),
                 NavItem::route('hr-recognition', 'Give recognition', 'heart', AccessMatrix::INTRANET_ACCESS, 'hr.recognition.create', 'hr.recognition.*', 'hr'),
-                NavItem::route('hr-appraisals', 'Appraisals', 'clipboard-pen', AccessMatrix::INTRANET_ACCESS, 'hr.appraisals.index', 'hr.appraisals.*', 'hr'),
+                NavItem::route('hr-appraisals', 'Appraisals', 'clipboard-pen', HrPermissions::APPRAISALS_USE, 'hr.appraisals.index', 'hr.appraisals.*', 'hr'),
                 NavItem::route('hr-records', 'HR records', 'id-card', HrPermissions::ACCESS, 'hr.records.index', 'hr.records.*', 'hr'),
                 NavItem::route('hr-checklists', 'Checklists', 'user-round-check', HrPermissions::ACCESS, 'hr.checklists.index', 'hr.checklists.*', 'hr'),
                 NavItem::route('hr-training-overdue', 'Overdue training', 'circle-alert', HrPermissions::ACCESS, 'hr.training.overdue', 'hr.training.overdue', 'hr'),

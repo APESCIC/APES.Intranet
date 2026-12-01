@@ -33,7 +33,6 @@
         "items": [
             "rota",
             "clock",
-            "timesheets",
             "tasks",
             "checklists",
             "forms"
@@ -76,8 +75,7 @@
         "items": [
             "hr-leave",
             "hr-training",
-            "hr-recognition",
-            "hr-appraisals"
+            "hr-recognition"
         ]
     }
 ]
