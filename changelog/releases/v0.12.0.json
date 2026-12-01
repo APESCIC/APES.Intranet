@@ -1,0 +1,38 @@
+{
+    "version": "v0.12.0",
+    "released_at": "2026-12-01",
+    "title": "Organisation structure",
+    "summary": "Admins can set up divisions, departments, teams, sites and internal locations, and put people on a primary team. The directory now shows people from your teams, and a default team can be assigned the first time someone signs in.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "Admin → Organisation lets admins create and edit divisions, departments, teams, sites and internal locations, and manage who belongs to each team.",
+            "A person can belong to more than one team, with one primary team.",
+            "When a default team is set, a new person can get that membership the first time they sign in with Cloudron."
+        ],
+        "changed": [
+            "The directory lists people from your organisation teams. Management and admin still see everyone.",
+            "Team membership is set by an admin; people no longer edit their own team on their profile."
+        ]
+    },
+    "internal_notes": [
+        "Epic #619. Issues #622, #623, #624, #625, #626. Operations Sites menu move remains v0.13.0. Rota roster auto-add remains v0.14.0. Formal launch DPIA remains #75."
+    ],
+    "module_versions": {
+        "core": "v0.12.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0"
+    },
+    "published": true
+}
