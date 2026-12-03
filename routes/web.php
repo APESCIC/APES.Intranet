@@ -131,7 +131,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [AdminModulesController::class, 'index'])->name('index');
             Route::get('/{slug}', [AdminModulesController::class, 'show'])->name('show');
             Route::post('/{slug}/state', [AdminModulesController::class, 'updateState'])->name('state');
-            Route::post('/{slug}/settings', [AdminModulesController::class, 'updateSettings'])->name('settings');
         });
         Route::middleware(['can:'.AccessMatrix::ORGANISATION_MANAGE, 'fresh-signin'])->prefix('organisation')->name('organisation.')->group(function () {
             Route::get('/', [OrganisationIndexController::class, 'index'])->name('index');

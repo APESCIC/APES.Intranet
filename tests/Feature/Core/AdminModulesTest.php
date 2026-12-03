@@ -4,6 +4,7 @@ use App\Core\Access\AccessMatrix;
 use App\Core\Access\RoleName;
 use App\Core\Audit\AuditLog;
 use App\Core\Audit\AuditLogger;
+use App\Core\Modules\ModulePermissionCatalog;
 use App\Core\Modules\ModuleRegistry;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -32,18 +33,7 @@ return [
     'default_enabled' => true,
     'depends_on' => [],
     'cloudron_addons' => [],
-    'settings' => [
-        'label' => [
-            'type' => 'string',
-            'default' => 'Alpha',
-            'label' => 'Label',
-        ],
-        'api_token' => [
-            'type' => 'secret_ref',
-            'default' => ['env' => null, 'vault' => null],
-            'label' => 'API token',
-        ],
-    ],
+    'settings' => [],
 ];
 PHP);
 
@@ -145,7 +135,7 @@ it('refuses the Modules screen without the manage permission', function () {
         ->assertForbidden();
 });
 
-it('shows module detail with dependencies and settings', function () {
+it('shows module detail with dependencies and a permissions registry', function () {
     $this->actingAs(adminModulesUser())
         ->withSession(modulesFreshSignIn())
         ->get(route('admin.modules.show', 'beta'))
@@ -153,7 +143,8 @@ it('shows module detail with dependencies and settings', function () {
         ->assertSee('Depends on Alpha', false)
         ->assertSee('Alpha', false)
         ->assertSee('data-version="0.1.0"', false)
-        ->assertSee(route('change-log.index'), false);
+        ->assertSee(route('change-log.index'), false)
+        ->assertSee('data-module-permissions', false);
 
     $this->actingAs(adminModulesUser())
         ->withSession(modulesFreshSignIn())
@@ -161,7 +152,8 @@ it('shows module detail with dependencies and settings', function () {
         ->assertOk()
         ->assertSee('Depended on by', false)
         ->assertSee('Beta', false)
-        ->assertSee('data-secret-ref', false);
+        ->assertSee('data-module-permissions-empty', false)
+        ->assertDontSee('name="settings[label]"', false);
 });
 
 it('blocks disable while a dependent module is still enabled and audits a successful change', function () {
@@ -209,33 +201,26 @@ it('blocks disable while a dependent module is still enabled and audits a succes
         ->and(AuditLog::query()->where('event', 'admin.module.disabled')->count())->toBe(2);
 });
 
-it('saves typed settings on the detail page and shows secret_ref as set without storing a secret value', function () {
+it('does not save options from the Admin Modules page', function () {
     $admin = adminModulesUser();
+    $registry = app(ModuleRegistry::class);
 
     $this->actingAs($admin)
         ->withSession(modulesFreshSignIn())
-        ->post(route('admin.modules.settings', 'alpha'), [
-            'return' => 'show',
+        ->post('/admin/modules/alpha/settings', [
             'settings' => [
-                'label' => 'Renamed Alpha',
-                'api_token' => [
-                    'env' => 'ALPHA_API_TOKEN',
-                    'vault' => 'Alpha API Token',
-                ],
+                'label' => 'Should not save',
             ],
         ])
-        ->assertRedirect(route('admin.modules.show', 'alpha'))
-        ->assertSessionHas('status');
+        ->assertNotFound();
 
-    $registry = app(ModuleRegistry::class);
-    expect($registry->setting('alpha', 'label'))->toBe('Renamed Alpha')
-        ->and($registry->secretRefIsSet('alpha', 'api_token'))->toBeTrue()
-        ->and(json_encode($registry->setting('alpha', 'api_token')))->not->toContain('sk-');
+    expect($registry->settings('alpha'))->toBe([]);
+});
 
-    $this->actingAs($admin)
-        ->withSession(modulesFreshSignIn())
-        ->get(route('admin.modules.show', 'alpha'))
-        ->assertOk()
-        ->assertSee('data-secret-ref="set"', false)
-        ->assertDontSee('sk-');
+it('resolves the read-only permissions registry for known modules', function () {
+    $operations = ModulePermissionCatalog::forSlug('operations');
+
+    expect($operations)->toHaveKey('operations.rota.manage')
+        ->and($operations['operations.rota.manage'])->toContain('Build and publish rotas')
+        ->and(ModulePermissionCatalog::forSlug('alpha'))->toBe([]);
 });

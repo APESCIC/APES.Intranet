@@ -1,5 +1,5 @@
 @php($manifest = $row['manifest'])
-<x-layouts.app :title="$manifest->name" subtitle="Module details, dependencies and settings.">
+<x-layouts.app :title="$manifest->name" subtitle="Module administration: version, change log, permissions, and enable or disable.">
   <nav class="mb-4 text-sm" aria-label="Back to modules">
     <a href="{{ route('admin.modules.index') }}" class="text-brand underline">← Modules</a>
   </nav>
@@ -100,14 +100,26 @@
       @endif
     </section>
 
-    @if ($manifest->settings !== [])
-      <section class="sg-card p-5" aria-labelledby="module-settings-heading">
-        <h2 id="module-settings-heading" class="font-serif text-lg font-semibold">Settings</h2>
-        <div class="mt-4">
-          @include('core.admin.modules._settings-form', ['row' => $row, 'returnToShow' => true])
-        </div>
-      </section>
-    @endif
+    <section class="sg-card p-5" aria-labelledby="module-permissions-heading" data-module-permissions>
+      <h2 id="module-permissions-heading" class="font-serif text-lg font-semibold">Permissions</h2>
+      <p class="mt-2 text-sm text-sg-muted">
+        Read-only registry of permissions this module registers. Grant or revoke them on
+        <a href="{{ route('admin.roles.index') }}" class="text-brand underline">Roles</a>.
+        Day-to-day options stay in the Staff area.
+      </p>
+      @if ($permissions === [])
+        <p class="mt-3 text-sm text-sg-muted" data-module-permissions-empty>No named permissions for this module.</p>
+      @else
+        <ul class="mt-4 list-none space-y-2 text-sm" data-module-permissions-list>
+          @foreach ($permissions as $name => $description)
+            <li class="rounded-sg-field border border-sg-line px-3 py-2">
+              <code class="font-medium text-sg-ink">{{ $name }}</code>
+              <p class="mt-1 text-sg-muted">{{ $description }}</p>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </section>
 
     @php($blockDisable = $row['enabled'] && $row['enabled_dependents']->isNotEmpty())
     <section class="sg-card p-5" aria-labelledby="module-state-heading">
