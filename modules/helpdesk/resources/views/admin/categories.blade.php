@@ -2,6 +2,7 @@
     $selected = $selectedCategory;
 @endphp
 <x-layouts.app title="Help desk topics" subtitle="Each topic sends tickets to one queue with a usual priority. Retire a topic rather than deleting it.">
+    <x-staff.module-options-toolbar area="helpdesk" />
     @include('helpdesk::partials.flash')
 
     <section class="sg-card mb-6 p-6" aria-labelledby="sla-heading">
