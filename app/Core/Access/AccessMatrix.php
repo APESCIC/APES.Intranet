@@ -47,7 +47,7 @@ final class AccessMatrix
             self::ADMIN_ROLES_VIEW => 'View roles and permissions',
             self::ADMIN_AUDIT_VIEW => 'View the audit log',
             self::ADMIN_SYSTEM_VIEW => 'View system status, push delivery counts and send a test email',
-            self::ADMIN_MODULES_MANAGE => 'View, enable, disable and configure modules',
+            self::ADMIN_MODULES_MANAGE => 'View, enable and disable modules (administration only)',
             self::ACCESS_REVIEW_VIEW => 'Run the quarterly group membership and access review',
             self::ORGANISATION_MANAGE => 'Manage organisation units and membership',
         ];

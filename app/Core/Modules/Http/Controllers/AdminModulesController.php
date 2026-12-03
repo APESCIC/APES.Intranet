@@ -3,10 +3,9 @@
 namespace App\Core\Modules\Http\Controllers;
 
 use App\Core\Changelog\Release;
-use App\Core\Modules\InvalidModuleSettingException;
 use App\Core\Modules\ModuleManifest;
+use App\Core\Modules\ModulePermissionCatalog;
 use App\Core\Modules\ModuleRegistry;
-use App\Core\Modules\SettingType;
 use App\Core\System\CloudronAddons;
 use App\Core\Version\AppVersion;
 use Illuminate\Http\RedirectResponse;
@@ -50,6 +49,7 @@ final class AdminModulesController
             'row' => $this->row($modules, $manifest),
             'coreVersion' => $appVersion->current(),
             'deployedRelease' => $deployedRelease,
+            'permissions' => ModulePermissionCatalog::forSlug($manifest->slug),
         ]);
     }
 
@@ -78,51 +78,10 @@ final class AdminModulesController
             ->with('status', "Module {$slug} {$verb}.");
     }
 
-    public function updateSettings(Request $request, string $slug, ModuleRegistry $modules): RedirectResponse
-    {
-        $manifest = $modules->manifest($slug);
-        if ($manifest === null) {
-            abort(404);
-        }
-
-        $values = [];
-        foreach ($manifest->settings as $key => $definition) {
-            $raw = $request->input('settings.'.$key);
-
-            if ($definition->type === SettingType::SecretRef) {
-                $values[$key] = [
-                    'env' => $request->input("settings.{$key}.env"),
-                    'vault' => $request->input("settings.{$key}.vault"),
-                ];
-
-                continue;
-            }
-
-            if ($definition->type === SettingType::Bool) {
-                $values[$key] = $request->boolean("settings.{$key}");
-
-                continue;
-            }
-
-            $values[$key] = $raw;
-        }
-
-        try {
-            $modules->setSettings($slug, $values);
-        } catch (InvalidModuleSettingException $exception) {
-            return $this->redirectFor($request, $slug)
-                ->with('error', $exception->getMessage());
-        }
-
-        return $this->redirectFor($request, $slug)
-            ->with('status', "Settings for {$slug} saved.");
-    }
-
     /**
      * @return array{
      *     manifest: ModuleManifest,
      *     enabled: bool,
-     *     settings: array<string, mixed>,
      *     missing_addons: list<string>,
      *     missing_addon_labels: list<string>,
      *     dependencies: Collection<int, ModuleManifest>,
@@ -137,7 +96,6 @@ final class AdminModulesController
         return [
             'manifest' => $manifest,
             'enabled' => $modules->enabled($manifest->slug),
-            'settings' => $modules->settings($manifest->slug),
             'missing_addons' => $missing,
             'missing_addon_labels' => collect($missing)->map(
                 fn (string $key) => CloudronAddons::definitions()[$key]['label'] ?? $key,

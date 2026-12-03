@@ -1,4 +1,4 @@
-<x-layouts.app title="Modules" subtitle="Switch modules on or off and open each module for settings. Core sign-in, audit and health cannot be disabled. Secret values are never shown.">
+<x-layouts.app title="Modules" subtitle="Switch modules on or off and open each module for version, change log and permissions. Day-to-day options live in the Staff area. Core sign-in, audit and health cannot be disabled.">
     @if (session('status'))
         <p class="mb-4 rounded-sg-field bg-sg-ok-mist p-3 text-sg-ok" role="status">{{ session('status') }}</p>
     @endif
