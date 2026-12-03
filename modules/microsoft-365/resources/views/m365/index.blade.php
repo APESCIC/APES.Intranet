@@ -1,4 +1,5 @@
-<x-layouts.app title="Microsoft 365 links" subtitle="Admin registry for Microsoft app links.">
+<x-layouts.app title="Microsoft 365 links" subtitle="Staff registry for Microsoft app links.">
+    <x-staff.module-options-toolbar area="microsoft-365" />
     <ul class="grid gap-4">
         @foreach ($links as $link)
             <li class="sg-card p-5">

@@ -1,4 +1,5 @@
 <x-layouts.app title="Rota" subtitle="Your published shifts, and the rotas you look after.">
+    <x-staff.module-options-toolbar area="operations-rota" />
     @include('operations::rota.nav')
     @include('operations::partials.flash')
 
