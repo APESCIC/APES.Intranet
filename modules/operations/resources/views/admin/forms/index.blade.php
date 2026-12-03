@@ -1,4 +1,5 @@
 <x-layouts.app title="Form builder" subtitle="Build forms without code and choose who receives each submission.">
+    <x-staff.module-options-toolbar area="operations-forms" />
     @include('operations::partials.flash')
 
     <section class="sg-card mb-6 max-w-3xl p-6" aria-labelledby="new-form">

@@ -96,11 +96,11 @@ it('puts plugin settings in the Staff Manage section for permitted admins', func
 
     expect($menu->pluck('heading'))->toContain('Manage')
         ->and(collect($manage?->items ?? [])->pluck('key')->all())->toContain(
-            'operations-sites',
             'operations-forms',
             'helpdesk-topics',
             'm365-links',
         )
+        ->and(collect($manage?->items ?? [])->pluck('key')->all())->not->toContain('operations-sites')
         ->and(collect($manage?->items ?? [])->pluck('key')->all())->not->toContain('modules');
 });
 

@@ -26,6 +26,7 @@ use App\Core\Organisation\Http\Controllers\OrganisationMembershipController;
 use App\Core\Organisation\Http\Controllers\OrganisationUnitController;
 use App\Core\Qa\Http\Controllers\QaLoginController;
 use App\Core\Qa\Http\Middleware\EnsureQaLoginEnabled;
+use App\Core\Staff\Http\Controllers\StaffModuleOptionsController;
 use App\Core\System\Http\Controllers\SendTestEmailController;
 use App\Core\System\Http\Controllers\SystemStatusController;
 use App\Http\Controllers\LegalPageController;
@@ -63,6 +64,8 @@ Route::middleware('auth')->group(function () {
         ->name('access-guide');
 
     Route::middleware('can:'.AccessMatrix::INTRANET_ACCESS)->group(function () {
+        Route::get('/staff/module-options/{area}', [StaffModuleOptionsController::class, 'show'])
+            ->name('staff.module-options.show');
         Route::get('/change-log', [ChangeLogController::class, 'index'])->name('change-log.index');
         Route::get('/change-log/{version}', [ChangeLogController::class, 'show'])
             ->where('version', 'v[0-9]+\.[0-9]+\.[0-9]+')
@@ -131,7 +134,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [AdminModulesController::class, 'index'])->name('index');
             Route::get('/{slug}', [AdminModulesController::class, 'show'])->name('show');
             Route::post('/{slug}/state', [AdminModulesController::class, 'updateState'])->name('state');
-            Route::post('/{slug}/settings', [AdminModulesController::class, 'updateSettings'])->name('settings');
         });
         Route::middleware(['can:'.AccessMatrix::ORGANISATION_MANAGE, 'fresh-signin'])->prefix('organisation')->name('organisation.')->group(function () {
             Route::get('/', [OrganisationIndexController::class, 'index'])->name('index');
