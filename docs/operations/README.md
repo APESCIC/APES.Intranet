@@ -1,6 +1,6 @@
 # Operations
 
-The Operations module (`modules/operations`, v0.4.0) runs day-to-day work in
+The Operations module (`modules/operations`, v0.1.0) runs day-to-day work in
 the intranet: rotas, clock in/out, timesheets, tasks, forms and daily
 checklists. Chat stays in Teams and team projects stay in Microsoft Planner.
 
@@ -21,7 +21,7 @@ every team.
 | Volunteer hours totals and CSV | | | Yes | Yes | Yes |
 | Assign tasks | | Yes | Yes | | Yes |
 | Checklist templates | | Own team | All | | All |
-| Sites and the form builder (Admin panel) | | | | | Yes |
+| Form builder (Staff Manage) | | | | | Yes |
 
 A supervisor's team comes from their profile, and a member's line manager
 (`manager_id`) also counts as their supervisor for timesheets, tasks and
@@ -29,10 +29,11 @@ clock records. Nobody can approve their own claim, swap or timesheet.
 
 ## Sites
 
-Admins add sites in **Admin → Operations admin → Sites** and link each one to
-a team. Rotas, shift templates and checklists belong to a site. A site can
-also have a geofence area (latitude, longitude, radius), used only when the
-geofence is approved and switched on.
+Organisation **Site** units are managed in **Admin → Organisation** (see
+[People](../people/README.md)). Rotas, shift templates and checklists still
+use the operations site records behind the scenes. Geofence areas for clock-in
+(latitude, longitude, radius) remain on those operations site records; a
+later release may unify them with Organisation sites.
 
 ## Rota
 
@@ -119,7 +120,8 @@ and are sanitised.
 
 ## Forms
 
-Admins build forms in **Admin → Operations admin → Form builder**: short and
+Admins build forms in **Staff → Manage → Form builder** (or **Options and
+settings** on Rota): short and
 long text, number, date, choice, tick box, photo and signature. Each form is
 sent to a person, to everyone with a role, or both, and they are emailed on
 each submission. Photos and signatures are kept on the private disk

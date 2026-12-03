@@ -142,5 +142,6 @@ The geofence is on only when **both** of these are set in the Cloudron app's env
 - `OPERATIONS_GEOFENCE_ENABLED=true`.
 
 Without the approval date the switch has no effect, and a test proves it. Each site also needs a
-geofence area (latitude, longitude, radius) set by an admin in **Admin → Operations admin → Sites**.
+geofence area (latitude, longitude, radius) on the operations site record;
+organisation **Site** units are managed in **Admin → Organisation**.
 Sites without an area are never checked.
