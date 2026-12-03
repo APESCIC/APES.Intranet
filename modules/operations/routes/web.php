@@ -92,7 +92,8 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     Route::middleware('module:operations')->prefix('admin/operations')->name('admin.operations.')->group(function () {
         Route::middleware('can:'.OperationsPermissions::SITES_MANAGE)->prefix('sites')->name('sites.')->group(function () {
-            Route::get('/', [SiteController::class, 'index'])->name('index');
+            Route::get('/', fn () => redirect()->route('admin.organisation.index', ['type' => 'site'], 302))
+                ->name('index');
             Route::post('/', [SiteController::class, 'store'])->name('store');
             Route::put('/{site}', [SiteController::class, 'update'])->name('update');
         });

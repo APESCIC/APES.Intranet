@@ -52,16 +52,6 @@ final class OperationsMenuContributor implements BelongsToModule, MenuContributo
                 'Manage',
                 [
                     NavItem::route(
-                        'operations-sites',
-                        'Sites',
-                        'map-pin',
-                        OperationsPermissions::SITES_MANAGE,
-                        'admin.operations.sites.index',
-                        'admin.operations.sites.*',
-                        'operations',
-                        'Locations used on rotas and forms',
-                    ),
-                    NavItem::route(
                         'operations-forms',
                         'Form builder',
                         'file-pen-line',
