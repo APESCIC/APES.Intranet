@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Operations\OperationsPermissions;
+use Modules\Rota\RotaPermissions;
 
 uses(RefreshDatabase::class);
 
@@ -75,9 +76,9 @@ it('matches shipped grants for every role and capability row', function (RoleNam
         $cell = AccessGuideMatrix::cell($role, $row['id']);
 
         if ($row['id'] === 'rota-edit') {
-            if (in_array(OperationsPermissions::ROTA_MANAGE_ALL, $grants, true)) {
+            if (in_array(RotaPermissions::MANAGE_ALL, $grants, true)) {
                 expect($cell)->toBe('Every team');
-            } elseif (in_array(OperationsPermissions::ROTA_MANAGE, $grants, true)) {
+            } elseif (in_array(RotaPermissions::MANAGE, $grants, true)) {
                 expect($cell)->toBe('Own team only');
             } else {
                 expect($cell)->toBe(AccessGuideMatrix::EMPTY);
@@ -105,7 +106,7 @@ it('matches shipped grants for every role and capability row', function (RoleNam
         }
 
         $permission = match ($row['id']) {
-            'rota-table' => OperationsPermissions::ROTA_VIEW,
+            'rota-table' => RotaPermissions::VIEW,
             'tasks' => OperationsPermissions::TASKS_MANAGE,
             'forms' => OperationsPermissions::FORMS_MANAGE,
             'sites' => OperationsPermissions::SITES_MANAGE,

@@ -12,6 +12,7 @@ use Database\Seeders\HelpdeskPermissionsSeeder;
 use Database\Seeders\Microsoft365PermissionsSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\RotaPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -23,6 +24,7 @@ beforeEach(function () {
     $this->seed(CommunicationsPermissionsSeeder::class);
     $this->seed(Microsoft365PermissionsSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(RotaPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
 });
 

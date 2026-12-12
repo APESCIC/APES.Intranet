@@ -16,7 +16,7 @@ it('hides the Options and settings button when the user lacks rota manage permis
     $staff = Operations::member(RoleName::Staff);
 
     $this->actingAs($staff)
-        ->get(route('operations.rota.index', ['skip_week_redirect' => 1]))
+        ->get(route('rota.index', ['skip_week_redirect' => 1]))
         ->assertOk()
         ->assertDontSee('data-staff-module-options-button', false);
 });
@@ -25,7 +25,7 @@ it('shows the Options and settings button for rota managers', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
 
     $this->actingAs($supervisor)
-        ->get(route('operations.rota.index'))
+        ->get(route('rota.index'))
         ->assertOk()
         ->assertSee('data-staff-module-options-button', false)
         ->assertSee('Options and settings', false);
@@ -35,7 +35,7 @@ it('forbids the options hub without permission', function () {
     $staff = Operations::member(RoleName::Staff);
 
     $this->actingAs($staff)
-        ->get(route('staff.module-options.show', 'operations-rota'))
+        ->get(route('staff.module-options.show', 'rota'))
         ->assertForbidden();
 });
 
@@ -43,11 +43,11 @@ it('lists shift templates on the rota options hub', function () {
     $supervisor = Operations::member(RoleName::Supervisor);
 
     $this->actingAs($supervisor)
-        ->get(route('staff.module-options.show', 'operations-rota'))
+        ->get(route('staff.module-options.show', 'rota'))
         ->assertOk()
         ->assertSee('data-staff-module-options-hub', false)
         ->assertSee('Shift templates', false)
-        ->assertSee(route('operations.rota.templates.index'), false);
+        ->assertSee(route('rota.templates.index'), false);
 });
 
 it('does not offer the form builder options area without forms manage permission', function () {
@@ -62,7 +62,7 @@ it('does not offer the form builder options area without forms manage permission
 
 it('exposes catalog areas for each staff module options entry', function () {
     expect(array_keys(StaffModuleOptionsCatalog::areas()))->toContain(
-        'operations-rota',
+        'rota',
         'operations-forms',
         'helpdesk',
         'microsoft-365',

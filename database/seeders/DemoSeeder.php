@@ -28,21 +28,21 @@ use Modules\Communications\Models\UpdateRead;
 use Modules\Helpdesk\Models\Category as HelpdeskCategory;
 use Modules\Helpdesk\Models\Ticket as HelpdeskTicket;
 use Modules\Helpdesk\Services\Sla;
-use Modules\Operations\Models\Availability;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ChecklistTemplate;
 use Modules\Operations\Models\ClockRecord;
 use Modules\Operations\Models\Form;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\Shift;
-use Modules\Operations\Models\ShiftRequest;
-use Modules\Operations\Models\ShiftTemplate;
 use Modules\Operations\Models\Site;
 use Modules\Operations\Models\Task;
 use Modules\Operations\Models\Timesheet;
 use Modules\Operations\Services\Checklists;
 use Modules\People\Models\Placement;
 use Modules\People\Models\PlacementHour;
+use Modules\Rota\Models\Availability;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
+use Modules\Rota\Models\ShiftRequest;
+use Modules\Rota\Models\ShiftTemplate;
 use RuntimeException;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -88,7 +88,7 @@ class DemoSeeder extends Seeder
         $registrar->initializeCache();
 
         try {
-            $this->call([RolesAndPermissionsSeeder::class, HrBootstrapSeeder::class, HiringBootstrapSeeder::class, CommunicationsBootstrapSeeder::class, Microsoft365BootstrapSeeder::class, OperationsBootstrapSeeder::class, HelpdeskBootstrapSeeder::class, LearningBootstrapSeeder::class, QaUserSeeder::class, ReleaseNotesSeeder::class, LegalPagesSeeder::class]);
+            $this->call([RolesAndPermissionsSeeder::class, HrBootstrapSeeder::class, HiringBootstrapSeeder::class, CommunicationsBootstrapSeeder::class, Microsoft365BootstrapSeeder::class, OperationsBootstrapSeeder::class, RotaBootstrapSeeder::class, HelpdeskBootstrapSeeder::class, LearningBootstrapSeeder::class, QaUserSeeder::class, ReleaseNotesSeeder::class, LegalPagesSeeder::class]);
 
             $this->seedPeople();
             $this->seedOrganisationUnits();
@@ -473,7 +473,7 @@ class DemoSeeder extends Seeder
 
         $checklist = ChecklistTemplate::query()->updateOrCreate(
             ['site_id' => $reptiles->id, 'name' => 'Reptile house checks (demo)'],
-            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30Â°C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
+            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30°C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
         );
 
         $pool = $this->people->filter(fn (User $u) => $u->team === 'Animal care')->values()

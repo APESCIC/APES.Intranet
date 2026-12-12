@@ -218,9 +218,9 @@ it('does not save options from the Admin Modules page', function () {
 });
 
 it('resolves the read-only permissions registry for known modules', function () {
-    $operations = ModulePermissionCatalog::forSlug('operations');
+    $rota = ModulePermissionCatalog::forSlug('rota');
 
-    expect($operations)->toHaveKey('operations.rota.manage')
-        ->and($operations['operations.rota.manage'])->toContain('Build and publish rotas')
+    expect($rota)->toHaveKey('rota.manage')
+        ->and($rota['rota.manage'])->toContain('Build and publish rotas')
         ->and(ModulePermissionCatalog::forSlug('alpha'))->toBe([]);
 });

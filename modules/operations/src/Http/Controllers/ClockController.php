@@ -9,10 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Modules\Operations\Models\ClockRecord;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Models\Site;
 use Modules\Operations\Services\Clock;
 use Modules\Operations\Services\Geofence;
+use Modules\Rota\Models\Shift;
 use RuntimeException;
 
 class ClockController

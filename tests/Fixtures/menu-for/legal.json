@@ -26,9 +26,8 @@
     },
     {
         "key": "operations",
-        "heading": "Work and rota",
+        "heading": "Work",
         "items": [
-            "rota",
             "clock",
             "tasks",
             "checklists",
@@ -84,6 +83,13 @@
             "hr-leave",
             "hr-training",
             "hr-recognition"
+        ]
+    },
+    {
+        "key": "rota",
+        "heading": "Rota",
+        "items": [
+            "rota-home"
         ]
     }
 ]

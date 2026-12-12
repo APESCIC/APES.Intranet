@@ -6,6 +6,7 @@ use App\Models\User;
 use Modules\Helpdesk\HelpdeskPermissions;
 use Modules\Microsoft365\Microsoft365Permissions;
 use Modules\Operations\OperationsPermissions;
+use Modules\Rota\RotaPermissions;
 
 /**
  * Staff-area module options and settings entries (permission-gated).
@@ -23,15 +24,15 @@ final class StaffModuleOptionsCatalog
     public static function areas(): array
     {
         return [
-            'operations-rota' => [
-                'permission' => OperationsPermissions::ROTA_MANAGE,
+            'rota' => [
+                'permission' => RotaPermissions::MANAGE,
                 'title' => 'Rota options',
                 'intro' => 'Settings for rotas you build and publish.',
                 'items' => [
                     [
                         'label' => 'Shift templates',
                         'description' => 'Reusable shift patterns used when you create or copy a draft week.',
-                        'route' => 'operations.rota.templates.index',
+                        'route' => 'rota.templates.index',
                     ],
                 ],
             ],

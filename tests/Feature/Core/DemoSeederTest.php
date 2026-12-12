@@ -17,12 +17,12 @@ use Modules\Helpdesk\Models\Ticket;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ClockRecord;
 use Modules\Operations\Models\Form;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Models\Task;
 use Modules\Operations\Models\Timesheet;
 use Modules\People\Models\Placement;
 use Modules\People\Models\PlacementHour;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
 
 uses(RefreshDatabase::class);
 

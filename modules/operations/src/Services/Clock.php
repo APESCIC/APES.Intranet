@@ -7,8 +7,8 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Modules\Operations\Models\ClockRecord;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Models\Site;
+use Modules\Rota\Models\Shift;
 use RuntimeException;
 
 final class Clock

@@ -93,6 +93,7 @@ artisan db:seed --class='Database\Seeders\RolesAndPermissionsSeeder' --force
 artisan db:seed --class='Database\Seeders\CommunicationsBootstrapSeeder' --force
 artisan db:seed --class='Database\Seeders\Microsoft365BootstrapSeeder' --force
 artisan db:seed --class='Database\Seeders\OperationsBootstrapSeeder' --force
+artisan db:seed --class='Database\Seeders\RotaBootstrapSeeder' --force
 artisan db:seed --class='Database\Seeders\PeopleBootstrapSeeder' --force
 artisan db:seed --class='Database\Seeders\HelpdeskBootstrapSeeder' --force
 artisan db:seed --class='Database\Seeders\LearningBootstrapSeeder' --force

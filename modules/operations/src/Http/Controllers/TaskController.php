@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Models\Task;
 use Modules\Operations\Services\Tasks;
+use Modules\Rota\Models\Shift;
 
 class TaskController
 {
