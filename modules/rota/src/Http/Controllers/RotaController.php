@@ -62,13 +62,11 @@ class RotaController
                 }
             }
 
-            if ($sites->isNotEmpty()) {
-                return redirect()->route('rota.calendar', [
-                    'site' => $sites->first()->getKey(),
-                    'view' => RotaCalendarContext::VIEW_WEEK,
-                    'date' => $weekStart,
-                ]);
-            }
+            return redirect()->route('rota.calendar', [
+                'site' => $sites->first()->getKey(),
+                'view' => RotaCalendarContext::VIEW_WEEK,
+                'date' => $weekStart,
+            ]);
         }
 
         return view('rota::rota.index', [

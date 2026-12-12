@@ -291,6 +291,7 @@ class DemoSeeder extends Seeder
         $rosterMembers = app(RosterMembers::class);
         $supervisor = $this->people->first(fn (User $u) => $u->hasRole(RoleName::Supervisor->value));
 
+        /** @var list<array{string, RoleName, bool, bool}> $cast */
         $cast = [
             ['Mira Soltani', RoleName::Staff, true, false],
             ['Ellis Quinn', RoleName::Volunteer, false, false],

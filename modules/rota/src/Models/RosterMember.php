@@ -6,7 +6,21 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $rota_roster_id
+ * @property int $user_id
+ * @property Carbon $added_at
+ * @property Carbon|null $removed_at
+ * @property int|null $added_by
+ * @property int|null $removed_by
+ * @property bool $auto_added
+ * @property bool $never_auto_add_again
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class RosterMember extends Model
 {
     protected $table = 'rota_roster_members';

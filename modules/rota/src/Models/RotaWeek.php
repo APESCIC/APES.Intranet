@@ -4,12 +4,30 @@ namespace Modules\Rota\Models;
 
 use App\Core\Access\Contracts\BelongsToTeam;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Operations\Models\Site;
 
+/**
+ * @property int $id
+ * @property int $site_id
+ * @property CarbonImmutable $week_start
+ * @property string $status
+ * @property Carbon|null $published_at
+ * @property int|null $published_by
+ * @property int|null $created_by
+ * @property Carbon|null $archived_at
+ * @property int|null $archived_by
+ * @property string|null $status_before_archive
+ * @property string|null $live_site_week_key
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Site|null $site
+ */
 class RotaWeek extends Model implements BelongsToTeam
 {
     public const STATUS_DRAFT = 'draft';
@@ -110,7 +128,7 @@ class RotaWeek extends Model implements BelongsToTeam
         });
 
         static::saving(function (RotaWeek $week) {
-            $week->live_site_week_key = $week->archived_at === null && $week->site_id !== null && $week->week_start !== null
+            $week->live_site_week_key = $week->archived_at === null
                 ? $week->site_id.'|'.$week->week_start->toDateString()
                 : null;
         });

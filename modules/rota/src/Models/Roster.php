@@ -6,8 +6,19 @@ use App\Core\Organisation\OrganisationUnit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Operations\Models\Site;
 
+/**
+ * @property int $id
+ * @property int $organisation_unit_id
+ * @property string|null $label
+ * @property int|null $operations_site_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read OrganisationUnit|null $organisationUnit
+ * @property-read Site|null $operationsSite
+ */
 class Roster extends Model
 {
     protected $table = 'rota_rosters';
@@ -56,6 +67,8 @@ class Roster extends Model
             return $this->label;
         }
 
-        return $this->organisationUnit?->name ?? 'Roster';
+        $unit = $this->organisationUnit;
+
+        return $unit !== null ? $unit->name : 'Roster';
     }
 }

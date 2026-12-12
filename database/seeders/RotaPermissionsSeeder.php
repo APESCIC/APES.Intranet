@@ -21,7 +21,7 @@ class RotaPermissionsSeeder extends Seeder
             'operations.rota.manage_all' => RotaPermissions::MANAGE_ALL,
         ] as $from => $to) {
             $existing = Permission::query()->where('name', $from)->where('guard_name', 'web')->first();
-            if ($existing !== null && $from !== $to) {
+            if ($existing !== null) {
                 $existing->update(['name' => $to]);
             }
         }

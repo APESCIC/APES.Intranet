@@ -30,7 +30,7 @@ final class RotaWeekGrid
         $week->loadMissing(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
 
         $filter = $context !== null ? new RotaOrganisationFilter($context) : null;
-        $layout = $context?->layout ?? RotaCalendarContext::LAYOUT_PERSON;
+        $layout = $context !== null ? $context->layout : RotaCalendarContext::LAYOUT_PERSON;
 
         $weekStart = CarbonImmutable::parse($week->week_start->toDateString())->startOfDay();
         $days = [];
@@ -264,7 +264,11 @@ final class RotaWeekGrid
             ->with('unit')
             ->first();
 
-        return $primary?->unit?->name ?? $user->team ?? 'Unknown team';
+        if ($primary === null) {
+            return $user->team ?? 'Unknown team';
+        }
+
+        return $primary->unit->name ?? $user->team ?? 'Unknown team';
     }
 
     private static function locationLabelForShift(Shift $shift): string
@@ -272,11 +276,11 @@ final class RotaWeekGrid
         $orgSite = OrganisationUnit::query()
             ->ofType(OrganisationUnitType::Site)
             ->active()
-            ->where('name', $shift->site?->name ?? '')
+            ->where('name', $shift->site->name ?? '')
             ->first();
 
         if ($orgSite === null) {
-            return self::locationFromRole($shift->role) ?? ($shift->site?->name ?? 'Site');
+            return self::locationFromRole($shift->role) ?? ($shift->site->name ?? 'Site');
         }
 
         $locations = OrganisationUnit::query()
