@@ -4,9 +4,9 @@ use App\Core\Access\AccessMatrix;
 use App\Core\Access\RoleName;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Operations\Models\Site;
 use Modules\Rota\Models\RotaWeek;
 use Modules\Rota\Models\ShiftTemplate;
-use Modules\Operations\Models\Site;
 use Tests\Support\Operations;
 
 uses(RefreshDatabase::class);

@@ -4,10 +4,10 @@ namespace Modules\Rota\Services;
 
 use App\Core\Audit\AuditLogger;
 use App\Models\User;
-use Modules\Rota\Models\RotaWeek;
-use Modules\Rota\Models\Shift;
 use Modules\Operations\Services\Checklists;
 use Modules\Operations\Support\Notifier;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
 
 final class RotaPublisher
 {

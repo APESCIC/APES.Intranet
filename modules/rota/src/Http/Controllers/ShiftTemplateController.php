@@ -7,10 +7,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Modules\Rota\Models\ShiftTemplate;
 use Modules\Operations\Models\Site;
-use Modules\Rota\RotaPermissions;
 use Modules\Operations\Support\TeamAccess;
+use Modules\Rota\Models\ShiftTemplate;
+use Modules\Rota\RotaPermissions;
 
 class ShiftTemplateController
 {
