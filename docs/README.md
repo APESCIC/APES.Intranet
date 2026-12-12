@@ -37,6 +37,7 @@ for organisation members ([where documents live](decisions.md#where-documents-li
 | [accessibility-themes-v0.6.14.md](accessibility-themes-v0.6.14.md) | Theme contrast and keyboard check for Glass/Jungle × light/dark (v0.6.14) |
 | [accessibility-menus-rota-v0.11.0.md](accessibility-menus-rota-v0.11.0.md) | Menus, rota and Manage keyboard / skip / contrast / 390 px (v0.11.0) |
 | [accessibility-rota-v0.14.0.md](accessibility-rota-v0.14.0.md) | Rota calendar, claim, archive and 390 px (v0.14.0) |
+| [security/launch-repo-checks.md](security/launch-repo-checks.md) | v1.0.0 launch evidence: licence file and full-history secret scan |
 | [dpia/clock-in-geofence.md](dpia/clock-in-geofence.md) | The approved data protection impact assessment for the clock-in geofence |
 | [dpia/hr-records.md](dpia/hr-records.md) | The approved DPIA for HR records (DBS, right-to-work, leave, appraisals) |
 | [dpia/learning-records.md](dpia/learning-records.md) | The approved DPIA for Learning Module learner records (enrolment, progress, future grades) |
