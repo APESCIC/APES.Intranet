@@ -1,7 +1,7 @@
 # Pull request
 
 <!--
-Issue PR: from an issue branch into the version branch, titled "[vX.Y.Z] <summary> (#<issue>)", ending "Refs #<issue>".
+Milestone PR: from `milestone/vX-Y-Z-<slug>` into `main`, titled `vX.Y.Z: <milestone name>`, with `Closes #<leaf>` for each leaf and `Refs #<epic>`.
 Version PR: from the version branch into main, titled "vX.Y.Z: <milestone name>", listing every issue shipped, ending "Refs #<epic>".
 composer milestone:next prints both titles. Plain words; link logs instead of pasting them.
 -->

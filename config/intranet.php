@@ -72,6 +72,10 @@ return [
             'assignment_years_after_end' => max(1, (int) (env('LEARNING_RETENTION_ASSIGNMENT_YEARS_AFTER_END') ?: 2)),
             'course_version_years_after_archive' => max(1, (int) (env('LEARNING_RETENTION_COURSE_VERSION_YEARS_AFTER_ARCHIVE') ?: 6)),
         ],
+        'rota' => [
+            'working_time_years' => max(1, (int) (env('ROTA_RETENTION_WORKING_TIME_YEARS') ?: 2)),
+            'restore_days' => max(1, (int) (env('ROTA_RESTORE_DAYS') ?: 14)),
+        ],
     ],
 
     /*

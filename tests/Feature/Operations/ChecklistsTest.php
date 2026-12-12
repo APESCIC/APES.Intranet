@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Operations\Mail\OperationsNoticeMail;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ChecklistTemplate;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\ShiftTemplate;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\ShiftTemplate;
 use Tests\Support\Operations;
 
 uses(RefreshDatabase::class);
@@ -40,7 +40,7 @@ function publishTemplatedWeek(object $test): RotaWeek
         $week->shifts()->create(['site_id' => $test->site->id, 'shift_template_id' => $template->id, 'user_id' => $test->member->id, 'role' => $template->name, 'starts_at' => $start, 'ends_at' => $end]);
     }
 
-    $test->actingAs($test->supervisor)->post(route('operations.rota.weeks.publish', $week))->assertRedirect();
+    $test->actingAs($test->supervisor)->post(route('rota.weeks.publish', $week))->assertRedirect();
 
     return $week;
 }
@@ -55,10 +55,10 @@ it('puts the checklist on the right shift when the rota is published', function 
         ->and($runs->first()->due_at->toDateTimeString())->toBe('2026-11-16 10:00:00')
         ->and($runs->first()->items->pluck('label')->all())->toBe(['Basking lamps on', 'Water bowls refilled']);
 
-    $this->actingAs($this->supervisor)->post(route('operations.rota.weeks.publish', $week));
+    $this->actingAs($this->supervisor)->post(route('rota.weeks.publish', $week));
     expect(ChecklistRun::query()->count())->toBe(1);
 
-    $this->actingAs($this->member)->get(route('operations.rota.index'))
+    $this->actingAs($this->member)->get(route('rota.index'))
         ->assertOk()
         ->assertSee('data-shift-checklist="'.$runs->first()->id.'"', false);
 });

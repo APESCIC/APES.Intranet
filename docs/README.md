@@ -36,6 +36,7 @@ for organisation members ([where documents live](decisions.md#where-documents-li
 | [accessibility.md](accessibility.md) | The WCAG 2.2 AA baseline, the automated check and rules for new pages |
 | [accessibility-themes-v0.6.14.md](accessibility-themes-v0.6.14.md) | Theme contrast and keyboard check for Glass/Jungle × light/dark (v0.6.14) |
 | [accessibility-menus-rota-v0.11.0.md](accessibility-menus-rota-v0.11.0.md) | Menus, rota and Manage keyboard / skip / contrast / 390 px (v0.11.0) |
+| [accessibility-rota-v0.14.0.md](accessibility-rota-v0.14.0.md) | Rota calendar, claim, archive and 390 px (v0.14.0) |
 | [dpia/clock-in-geofence.md](dpia/clock-in-geofence.md) | The approved data protection impact assessment for the clock-in geofence |
 | [dpia/hr-records.md](dpia/hr-records.md) | The approved DPIA for HR records (DBS, right-to-work, leave, appraisals) |
 | [dpia/learning-records.md](dpia/learning-records.md) | The approved DPIA for Learning Module learner records (enrolment, progress, future grades) |
@@ -54,7 +55,8 @@ for organisation members ([where documents live](decisions.md#where-documents-li
 | [communications/admin-menu-mode.md](communications/admin-menu-mode.md) | The Staff and Admin panel switch |
 | [communications/microsoft-links-a11y.md](communications/microsoft-links-a11y.md) | Accessibility and mobile notes for the Microsoft 365 links |
 | [communications/sharepoint-split.md](communications/sharepoint-split.md) | What lives on the intranet and what stays in SharePoint |
-| [operations/README.md](operations/README.md) | Rotas, clock in and out, timesheets, tasks, forms and checklists |
+| [operations/README.md](operations/README.md) | Clock in and out, timesheets, tasks, forms and checklists |
+| [rota/README.md](rota/README.md) | Calendar, rotas, rosters, claims, swaps, archive and restore |
 | [helpdesk/README.md](helpdesk/README.md) | Tickets, queues, SLAs, 2FA resets, email and reports |
 
 ## Cloudron

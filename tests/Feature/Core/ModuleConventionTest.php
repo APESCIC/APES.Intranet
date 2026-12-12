@@ -14,6 +14,7 @@ it('discovers every modules folder with a manifest', function () {
         'microsoft-365',
         'operations',
         'people',
+        'rota',
     ]);
 });
 

@@ -11,6 +11,7 @@ use Modules\Learning\LearningPermissions;
 use Modules\Microsoft365\Microsoft365Permissions;
 use Modules\Operations\OperationsPermissions;
 use Modules\People\PeoplePermissions;
+use Modules\Rota\RotaPermissions;
 
 /**
  * Read-only map of module slug → permission name and description for Admin → Modules.
@@ -52,6 +53,7 @@ final class ModulePermissionCatalog
                 ARRAY_FILTER_USE_KEY,
             ),
             'operations' => OperationsPermissions::permissions(),
+            'rota' => RotaPermissions::permissions(),
             'helpdesk' => HelpdeskPermissions::permissions(),
             'hr' => HrPermissions::permissions(),
             'people' => PeoplePermissions::permissions(),

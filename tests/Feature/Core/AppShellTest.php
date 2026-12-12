@@ -13,6 +13,7 @@ use Database\Seeders\Microsoft365PermissionsSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
 use Database\Seeders\PeoplePermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\RotaPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -22,6 +23,7 @@ beforeEach(function () {
     $this->seed(CommunicationsPermissionsSeeder::class);
     $this->seed(Microsoft365PermissionsSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(RotaPermissionsSeeder::class);
     $this->seed(PeoplePermissionsSeeder::class);
     $this->seed(LearningPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
@@ -61,7 +63,7 @@ it('shows the dashboard to every intranet role', function (RoleName $role) {
 it('shows menu items only to roles with their permission', function (RoleName $role, array $visible, array $hidden) {
     $keys = menuKeysFor(userWithRole($role), MenuMode::Staff);
 
-    expect($keys)->toContain('dashboard', 'teams', 'updates', 'directory', 'rota', 'help-desk');
+    expect($keys)->toContain('dashboard', 'teams', 'updates', 'directory', 'rota-home', 'help-desk');
     foreach ($visible as $key) {
         expect($keys)->toContain($key);
     }
@@ -117,7 +119,8 @@ it('shows only the Admin inventory in the Admin panel, starting with the overvie
             'Users and access',
             'System',
             'Modules',
-            'Operations',
+            'Organisation',
+            'Rota',
         )
         ->and($menu->pluck('heading')->all())->not->toContain('Admin', 'Apps and content', 'Help desk', 'Operations admin', 'Help desk admin', 'Microsoft 365 admin');
 
@@ -144,7 +147,7 @@ it('keeps Agreements and Help separate without duplicating HR', function () {
     $help = $menu->firstWhere('key', 'help');
     $agreements = $menu->firstWhere('key', 'agreements');
 
-    expect($menu->pluck('heading'))->toContain('Help', 'Agreements', 'Work and rota', 'HR')
+    expect($menu->pluck('heading'))->toContain('Help', 'Agreements', 'Work', 'Rota', 'HR')
         ->and($menu->pluck('heading'))->not->toContain('More', 'HR and legal', 'Support', 'Support extras', 'Operations')
         ->and(collect($agreements?->items ?? [])->pluck('key')->all())->toContain('agreements-register', 'agreements-mine')
         ->and(collect($help?->items ?? [])->pluck('key')->all())->toContain('access-guide', 'change-log')
@@ -173,7 +176,7 @@ it('keeps student placements, learning and HR self-service in the student menu',
         'hr-training',
         'hr-recognition',
         'clock',
-        'rota',
+        'rota-home',
     );
 });
 
@@ -325,7 +328,9 @@ it('renders Home as a direct dashboard link without a section dropdown', functio
         ->not->toContain('aria-controls="top-nav-panel-home"')
         ->toContain('id="top-nav-panel-communications"')
         ->toContain('sg-mega-panel')
-        ->toContain('data-top-nav-heading="Work and rota"')
+        ->toContain('data-top-nav-heading="Work"')
+        ->toContain('data-top-nav-heading="Rota"')
+        ->not->toContain('data-top-nav-heading="Work and rota"')
         ->not->toContain('data-top-nav-heading="Operations"')
         ->not->toContain('data-top-nav-heading="Learning"');
 });

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Operations\Support\TeamAccess;
+use Modules\Rota\Models\Shift;
 
 class ClockRecord extends Model implements BelongsToTeam
 {

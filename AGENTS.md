@@ -57,14 +57,14 @@ This project runs on Laravel Herd. Run `herd site:info` for the URL, PHP version
 
 ## This repo's shipping flow
 
-Each *milestone* is one version (`vMAJOR.MINOR.PATCH` in the title) and ships once. **This repo's flow wins** over personal Cursor skills that use one PR per milestone, `Closes #n`, `cursor/feature/...` branches, or `Close-Milestone.ps1`.
+Each *milestone* is one version (`vMAJOR.MINOR.PATCH` in the title) and ships once. Cursor owns delivery (`github-milestone-completion`, `ship-gate`, `github-closeout`); this file fills named slots only.
 
-1. **Work.** Each issue gets an issue branch from the version branch, commits, and a PR into the version branch. After merge and green checks: "Work complete" comment, then close the issue. Then the next issue.
-2. **Merge.** When every issue is closed, merge `main` into the version branch and open one PR into `main`. After the ship-gate answer, merge once with a merge commit (never squash or rebase).
-3. **Release.** One tag `vX.Y.Z` and one GitHub release.
-4. **Deploy.** One Cloudron deploy of that tag; `/healthz` is evidence. Then close the Epic and the milestone.
+1. **Work.** Every leaf is committed on the milestone branch (`milestone/vX-Y-Z-<slug>`). One draft PR into `main` lists `Closes #<leaf>` for each leaf and `Refs #<epic>`. Leaves stay open until that PR merges.
+2. **Merge.** After checks are green, Cursor's `ship-gate` asks before the single merge commit into `main` (never squash or rebase).
+3. **Release.** One tag `vX.Y.Z` and one GitHub release on the merge commit.
+4. **Deploy.** One Cloudron deploy of that tag; `/healthz` is evidence. Then close-out closes the Epic and the milestone.
 
-"Complete the next version" means the open milestone with the lowest version above the latest tag, never GitHub's milestone number. Hotfix need written approval on the issue. Full flow: [CONTRIBUTING.md](CONTRIBUTING.md). Skills: `.cursor/skills/`. Rule: [`.cursor/rules/shipping.mdc`](.cursor/rules/shipping.mdc).
+"Complete the next version" means the open milestone with the lowest version above the latest tag, never GitHub's milestone number. Hotfixes need written approval on the issue. Full flow: [CONTRIBUTING.md](CONTRIBUTING.md). Slots and stop points: [`.cursor/rules/shipping.mdc`](.cursor/rules/shipping.mdc).
 
 Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH` milestones — never Linear.
 
@@ -90,16 +90,14 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 
 | Slot | Value |
 | --- | --- |
-| Milestone / version branch | `milestone/vX-Y-Z-<slug>` (`composer milestone:branch`) |
-| Issue branch | `<type>/<issue>-<slug>` from the version branch |
-| Issue PR title | `[vX.Y.Z] <summary> (#<issue>)` into the version branch |
-| Version PR into `main` | `vX.Y.Z: <milestone name>`, body `Refs #<epic>` (not `Closes`) |
+| Milestone branch | `milestone/vX-Y-Z-<slug>` (`composer milestone:branch`) |
+| Milestone PR into `main` | `vX.Y.Z: <milestone name>`; `Closes #<leaf>` for each leaf, `Refs #<epic>` |
 | Version files / release note | `composer milestone:bump -- vX.Y.Z` → `changelog/releases/vX.Y.Z.json` |
 | Release tooling | Annotated tag `vX.Y.Z`; title `vX.Y.Z <milestone name>` |
 | Area labels | As on sibling issues (for example `area:local-dev`, `area:cloudron`) |
 | Issue title prefix | `[Type] Short title` |
-| Issue comments | Templates in `.cursor/skills/work-on-issue/templates/` (not `Add-IssueUpdate.ps1`) |
-| Milestone close | `gh api` step in `deploy-version` skill (not `Close-Milestone.ps1`) |
+| Issue comments | Cursor `github-closeout` (`Add-IssueUpdate.ps1` / status block) |
+| Milestone close | Cursor `github-closeout` (`Close-IssueTree.ps1` / `Close-Milestone.ps1`) after verified deploy |
 
 ## Deploy and health
 
@@ -120,7 +118,7 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 - Never commit, print or paste passwords, tokens, keys or `.env` values.
 - Fake data only.
 - Never commit to `main`, force-push, or rebase a shared branch.
-- No merge into `main`, release or deploy without the ship-gate answer in the current chat.
+- Merge into `main`, release and deploy only after Cursor's `ship-gate` answer in the current chat.
 - The Project coordinator chat title stays `Next version plan – APES.Intranet` unless Bambie asks to change it.
 - Ask before `demo:reset`, installing any system tool, or ad-hoc migrations outside `scripts\preview.ps1` / `scripts\herd-setup.ps1` (those already run pending migrations locally).
 - Do not rename or delete milestones or labels; do not change DNS or Cloudflare.

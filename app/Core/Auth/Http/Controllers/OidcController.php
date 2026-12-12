@@ -18,6 +18,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Modules\Rota\AssignDefaultRosterMembership;
 
 class OidcController
 {
@@ -146,6 +147,7 @@ class OidcController
         $this->audit->recordRoleChange($user, $before, $roles, 'cloudron');
 
         app(AssignDefaultOrganisationMembership::class)->handle($user);
+        app(AssignDefaultRosterMembership::class)->handle($user);
 
         $fresh = new FreshSignIn($request->session());
         $requestedAt = $fresh->pullRequestedAt();

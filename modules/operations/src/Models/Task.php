@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Operations\Support\TeamAccess;
+use Modules\Rota\Models\Shift;
 
 class Task extends Model implements BelongsToTeam
 {

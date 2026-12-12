@@ -9,24 +9,17 @@ Follows `.cursor/rules/shipping.mdc`. Then `release-version` and `deploy-version
 
 ## Steps
 
-1. **Check every issue is closed.** `composer milestone:status -- vX.Y.Z`. **Stop** if it fails: list the open issues and work them with `work-on-issue`, or ask Bambie about moving them.
-2. **Sync.** `git switch <version branch>`, `git pull --ff-only`, run the live preview gate (`.cursor/skills/live-preview-gate/SKILL.md`; it merges `origin/main` in).
+1. **Check every leaf is committed.** Open leaves must be covered by `Closes` on the milestone PR (they close on merge). **Stop** if work remains: list open leaves and continue with `work-on-issue`, or ask Bambie about moving them.
+2. **Sync.** `git switch <milestone branch>`, `repo-sync`, run the live preview gate.
 3. **Release note.** `composer milestone:bump -- vX.Y.Z` creates `changelog/releases/vX.Y.Z.json` from its template. Write it by `docs/release-notes.md`, for the people who use the intranet. Developer-only releases are for `staff`, summary "No changes you will notice", detail in `internal_notes`.
 4. **Last commit.** `chore: release vX.Y.Z (Refs #<epic>)`, setting `"published": true`. Run `php artisan changelog:validate`. Push.
-5. **Version PR.** `gh pr create --base main --title "<Milestone PR title from composer milestone:next>" --body-file "$env:TEMP\report.md"`. The body follows `docs/templates/report.md`, lists every issue shipped, and says `Refs #<epic>` (never `Closes`, so the Epic stays open until the deploy).
-6. **Checks.** `gh pr checks <pr> --watch`. Fix failures on the version branch. **Stop and ask** if still red after one fix attempt.
+5. **PR ready.** Mark the existing draft PR ready (or create it if missing): title from `composer milestone:next`, body with `Closes #<leaf>` for each leaf and `Refs #<epic>`.
+6. **Checks.** `gh pr checks <pr> --watch`. Fix failures on the milestone branch. **Stop and ask** if still red after one fix attempt.
 7. **Check the names.** `composer milestone:check-release -- vX.Y.Z "<Release title from composer milestone:next>"`.
-8. **Ship gate.** Summarise: milestone and issues, PR, checks, target `main`, merge method (merge commit), tag, deploy target (Cloudron, `intranet.apes.org.uk`), and that nothing auto-deploys. Then ask with AskQuestion using exactly:
-   - a. Merge
-   - b. Release
-   - c. Deploy
-   - d. Merge, release and deploy
-   - e. Stop here
-
-   Add `(Recommended)` to the best one (d when everything is green, e when something is blocked) and give the reason. Post the answer on the Epic. Run only what was chosen, in order. After each single step, ask again with only the remaining steps.
+8. **Ship gate.** Follow Cursor's `ship-gate` skill (summary then AskQuestion a–e). Post the answer on the Epic. Run only what was chosen, in order. After each single step, ask again with only the remaining steps.
 9. **Merge.** `gh pr merge <pr> --merge --delete-branch`. Confirm with `gh pr view <pr> --json state,mergeCommit`.
 
 ## Never
 
-- Squash or rebase into `main`, or merge without the ship-gate answer in the current chat.
-- Merge with an open issue in the milestone (the Epic excepted).
+- Squash or rebase into `main`. Always use Cursor's `ship-gate` before merge, release or deploy.
+- Merge while a planned leaf is still missing from the PR's `Closes` list (the Epic stays open via `Refs` until close-out).

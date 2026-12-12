@@ -32,17 +32,17 @@
         ]
     },
     {
-        "key": "admin-operations",
-        "heading": "Operations",
-        "items": [
-            "operations-rota"
-        ]
-    },
-    {
         "key": "admin-organisation",
         "heading": "Organisation",
         "items": [
             "organisation"
+        ]
+    },
+    {
+        "key": "admin-rota",
+        "heading": "Rota",
+        "items": [
+            "rota-week"
         ]
     }
 ]
