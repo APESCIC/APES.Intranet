@@ -24,7 +24,11 @@ it('redirects a manager with a current-week rota to the person-by-day table', fu
 
     $this->actingAs($supervisor)
         ->get(route('rota.index'))
-        ->assertRedirect(route('rota.weeks.show', $week, absolute: false));
+        ->assertRedirect(route('rota.calendar', [
+            'site' => $this->site->id,
+            'view' => 'week',
+            'date' => $weekStart->toDateString(),
+        ], absolute: false));
 
     $this->actingAs($supervisor)
         ->get(route('rota.index', ['skip_week_redirect' => 1]))

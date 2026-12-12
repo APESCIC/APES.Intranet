@@ -11,6 +11,7 @@ use Modules\Rota\Http\Controllers\ShiftTemplateController;
 Route::middleware(['web', 'auth'])->group(function () {
     Route::middleware(['can:'.AccessMatrix::INTRANET_ACCESS, 'module:rota'])->prefix('rota')->name('rota.')->group(function () {
         Route::get('/', [RotaController::class, 'index'])->name('index');
+        Route::get('/calendar', [RotaController::class, 'calendar'])->name('calendar');
         Route::post('/weeks', [RotaController::class, 'storeWeek'])->name('weeks.store');
         Route::get('/weeks/{week}', [RotaController::class, 'showWeek'])->name('weeks.show');
         Route::get('/weeks/{week}/export.csv', [RotaController::class, 'exportWeek'])->name('weeks.export');

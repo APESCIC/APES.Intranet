@@ -12,17 +12,24 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\Operations\Models\Site;
+use Modules\Operations\Support\TeamAccess;
 use Modules\Rota\Models\RotaWeek;
 use Modules\Rota\Models\Shift;
 use Modules\Rota\Models\ShiftTemplate;
-use Modules\Operations\Models\Site;
 use Modules\Rota\RotaPermissions;
 use Modules\Rota\Services\ClashDetector;
 use Modules\Rota\Services\RotaBuilder;
 use Modules\Rota\Services\RotaPublisher;
 use Modules\Rota\Services\WorkingTimeWarnings;
+use Modules\Rota\Support\RotaCalendarAgenda;
+use Modules\Rota\Support\RotaCalendarContext;
+use Modules\Rota\Support\RotaCalendarMonth;
+use Modules\Rota\Support\RotaCalendarNavigation;
+use Modules\Rota\Support\RotaCalendarOrganisationOptions;
+use Modules\Rota\Support\RotaOrganisationFilter;
+use Modules\Rota\Support\RotaShiftHours;
 use Modules\Rota\Support\RotaWeekGrid;
-use Modules\Operations\Support\TeamAccess;
 use RuntimeException;
 
 class RotaController
@@ -45,8 +52,20 @@ class RotaController
             foreach ($sites as $site) {
                 $week = $weeksBySite->get((int) $site->getKey());
                 if ($week !== null) {
-                    return redirect()->route('rota.weeks.show', $week);
+                    return redirect()->route('rota.calendar', [
+                        'site' => $site->getKey(),
+                        'view' => RotaCalendarContext::VIEW_WEEK,
+                        'date' => $weekStart,
+                    ]);
                 }
+            }
+
+            if ($sites->isNotEmpty()) {
+                return redirect()->route('rota.calendar', [
+                    'site' => $sites->first()->getKey(),
+                    'view' => RotaCalendarContext::VIEW_WEEK,
+                    'date' => $weekStart,
+                ]);
             }
         }
 
@@ -87,32 +106,107 @@ class RotaController
             return back()->withErrors(['week_of' => $e->getMessage()])->withInput();
         }
 
-        return redirect()->route('rota.weeks.show', $week)->with('status', 'Draft rota created from the templates.');
+        return redirect()->route('rota.calendar', [
+            'site' => $week->site_id,
+            'view' => RotaCalendarContext::VIEW_WEEK,
+            'date' => $week->week_start->toDateString(),
+        ])->with('status', 'Draft rota created from the templates.');
     }
 
-    public function showWeek(Request $request, RotaWeek $week, ClashDetector $clashes, WorkingTimeWarnings $workingTime): View
+    public function showWeek(Request $request, RotaWeek $week, ClashDetector $clashes, WorkingTimeWarnings $workingTime): View|RedirectResponse
     {
         $this->authoriseView($request, $week);
 
-        $week->load(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
-        $user = $request->user();
-        $canEdit = TeamAccess::canManageSite($user, $week->site, RotaPermissions::MANAGE);
+        $week->loadMissing('site');
+        $context = RotaCalendarContext::fromWeek($week, (string) $request->query('view', RotaCalendarContext::VIEW_WEEK));
 
-        return view('rota::rota.week', [
-            'week' => $week,
+        $calendarRequest = $request->duplicate()->merge(array_merge(
+            $context->toQuery(),
+            $request->only(['layout', 'division', 'department', 'team', 'org_site', 'internal_location']),
+        ));
+
+        return $this->calendar($calendarRequest, $clashes, $workingTime);
+    }
+
+    public function calendar(Request $request, ClashDetector $clashes, WorkingTimeWarnings $workingTime): View|RedirectResponse
+    {
+        $user = $request->user();
+        $sites = TeamAccess::viewableSites($user);
+
+        if ($sites->isEmpty()) {
+            return view('rota::rota.index', [
+                'myShifts' => collect(),
+                'sites' => collect(),
+                'canManageRota' => $user->can(RotaPermissions::MANAGE),
+                'weeks' => collect(),
+            ]);
+        }
+
+        $siteId = (int) $request->query('site', $sites->first()->getKey());
+        $site = $sites->firstWhere('id', $siteId) ?? $sites->first();
+        abort_unless(TeamAccess::canViewSite($user, $site), 403);
+
+        $context = RotaCalendarContext::fromRequest($request, $site);
+        $filter = new RotaOrganisationFilter($context);
+        $navigation = RotaCalendarNavigation::for($context);
+        $canEdit = TeamAccess::canManageSite($user, $site, RotaPermissions::MANAGE);
+
+        $weekStart = $context->weekStart();
+        $week = RotaWeek::query()
+            ->where('site_id', $site->getKey())
+            ->whereDate('week_start', $weekStart->toDateString())
+            ->first();
+
+        $weekPayload = null;
+        if ($week !== null) {
+            $week->load(['site', 'shifts.member', 'shifts.template', 'shifts.checklistRuns.template']);
+            $weekPayload = [
+                'week' => $week,
+                'clashes' => $clashes->forWeek($week),
+                'workingTimeWarnings' => $workingTime->forWeek($week),
+                'workingTimeSummaries' => $workingTime->summariesForWeek($week),
+                'workingTimeGuidance' => WorkingTimeWarnings::GUIDANCE,
+                'grid' => RotaWeekGrid::forWeek($week, $context),
+                'templates' => ShiftTemplate::query()
+                    ->where('site_id', $week->site_id)
+                    ->where('active', true)
+                    ->orderBy('weekday')
+                    ->orderBy('starts_at')
+                    ->get(),
+                'members' => User::query()->active()->permission(AccessMatrix::INTRANET_ACCESS)->orderBy('name')->get(['id', 'name', 'team']),
+            ];
+        }
+
+        $month = null;
+        if ($context->view === RotaCalendarContext::VIEW_MONTH) {
+            $month = RotaCalendarMonth::for($site, $context->anchorDate, $filter);
+        }
+
+        $agenda = null;
+        if ($context->view === RotaCalendarContext::VIEW_AGENDA) {
+            $agenda = RotaCalendarAgenda::forWeek($site, $weekStart, $filter);
+        }
+
+        $dayGrid = null;
+        if ($context->view === RotaCalendarContext::VIEW_DAY && $weekPayload !== null) {
+            $dayGrid = $this->dayGridForDate($weekPayload['grid'], $context->anchorDate);
+        }
+
+        return view('rota::rota.calendar', [
+            'sites' => $sites,
+            'site' => $site,
+            'context' => $context,
+            'navigation' => $navigation,
             'canEdit' => $canEdit,
-            'clashes' => $clashes->forWeek($week),
-            'workingTimeWarnings' => $workingTime->forWeek($week),
-            'workingTimeSummaries' => $workingTime->summariesForWeek($week),
-            'workingTimeGuidance' => WorkingTimeWarnings::GUIDANCE,
-            'grid' => RotaWeekGrid::forWeek($week),
-            'templates' => ShiftTemplate::query()
-                ->where('site_id', $week->site_id)
-                ->where('active', true)
-                ->orderBy('weekday')
-                ->orderBy('starts_at')
-                ->get(),
-            'members' => User::query()->active()->permission(AccessMatrix::INTRANET_ACCESS)->orderBy('name')->get(['id', 'name', 'team']),
+            'canManageRota' => $user->can(RotaPermissions::MANAGE),
+            'orgOptions' => $canEdit ? RotaCalendarOrganisationOptions::all() : [],
+            'weekPayload' => $weekPayload,
+            'month' => $month,
+            'agenda' => $agenda,
+            'dayGrid' => $dayGrid,
+            'publishWeek' => $context->view === RotaCalendarContext::VIEW_MONTH
+                ? ($month['focused_week'] ?? null)
+                : $week,
         ]);
     }
 
@@ -292,7 +386,11 @@ class RotaController
         }
 
         return redirect()
-            ->route('rota.weeks.show', $result['week'])
+            ->route('rota.calendar', [
+                'site' => $result['week']->site_id,
+                'view' => RotaCalendarContext::VIEW_WEEK,
+                'date' => $result['week']->week_start->toDateString(),
+            ])
             ->with('status', $status);
     }
 
@@ -333,6 +431,52 @@ class RotaController
         $publisher->publish($week, $request->user());
 
         return back()->with('status', 'Rota published. Members with shifts have been emailed.');
+    }
+
+    /**
+     * @param  array{
+     *     days: list<CarbonImmutable>,
+     *     rows: list<array<string, mixed>>,
+     *     day_minutes: array<string, int>,
+     *     day_hours_labels: array<string, string>,
+     *     has_overnight: bool,
+     *     layout?: string
+     * }  $grid
+     * @return array<string, mixed>
+     */
+    private function dayGridForDate(array $grid, CarbonImmutable $date): array
+    {
+        $dayKey = $date->toDateString();
+        $day = collect($grid['days'])->first(fn (CarbonImmutable $d) => $d->toDateString() === $dayKey);
+        if ($day === null) {
+            return [
+                'date' => $date,
+                'rows' => [],
+                'day_hours_label' => '0h',
+            ];
+        }
+
+        $rows = [];
+        foreach ($grid['rows'] as $row) {
+            $shifts = $row['cells'][$dayKey] ?? [];
+            $minutes = 0;
+            foreach ($shifts as $shift) {
+                $minutes += RotaShiftHours::plannedMinutes($shift);
+            }
+            $rows[] = [
+                'key' => $row['key'],
+                'label' => $row['label'],
+                'subtitle' => $row['subtitle'],
+                'shifts' => $shifts,
+                'hours_label' => RotaShiftHours::formatHours($minutes),
+            ];
+        }
+
+        return [
+            'date' => $day,
+            'rows' => $rows,
+            'day_hours_label' => $grid['day_hours_labels'][$dayKey] ?? '0h',
+        ];
     }
 
     private function authoriseView(Request $request, ?RotaWeek $week): void

@@ -193,6 +193,7 @@ class DemoSeeder extends Seeder
         $reptiles = $this->demoOrganisationUnit(OrganisationUnitType::Department, 'Reptiles and Amphibians', $animalCare);
         $mainShelter = $this->demoOrganisationUnit(OrganisationUnitType::Site, 'Main Shelter');
         $this->demoOrganisationUnit(OrganisationUnitType::InternalLocation, 'Small Mammal Room', $mainShelter);
+        $this->demoOrganisationUnit(OrganisationUnitType::InternalLocation, 'Reptile Room 1', $mainShelter);
         $rabbitTeam = $this->demoOrganisationUnit(
             OrganisationUnitType::Team,
             'Rabbit and Guinea Pig Care',
