@@ -26,6 +26,11 @@
             @class(['sg-btn sg-btn-sm', 'sg-btn-primary' => request()->routeIs('rota.templates.*'), 'sg-btn-secondary' => ! request()->routeIs('rota.templates.*')])
             @if (request()->routeIs('rota.templates.*')) aria-current="page" @endif
         >Shift templates</a>
+        <a
+            href="{{ route('rota.rosters.index') }}"
+            @class(['sg-btn sg-btn-sm', 'sg-btn-primary' => request()->routeIs('rota.rosters.*'), 'sg-btn-secondary' => ! request()->routeIs('rota.rosters.*')])
+            @if (request()->routeIs('rota.rosters.*')) aria-current="page" @endif
+        >Rosters</a>
     @else
         <a
             href="{{ route('rota.index') }}"

@@ -39,10 +39,13 @@ use Modules\Operations\Services\Checklists;
 use Modules\People\Models\Placement;
 use Modules\People\Models\PlacementHour;
 use Modules\Rota\Models\Availability;
+use Modules\Rota\Models\Roster;
+use Modules\Rota\Models\RosterMember;
 use Modules\Rota\Models\RotaWeek;
 use Modules\Rota\Models\Shift;
 use Modules\Rota\Models\ShiftRequest;
 use Modules\Rota\Models\ShiftTemplate;
+use Modules\Rota\Services\RosterMembers;
 use RuntimeException;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -92,6 +95,7 @@ class DemoSeeder extends Seeder
 
             $this->seedPeople();
             $this->seedOrganisationUnits();
+            $this->seedRotaRosters();
             $this->seedPlacements();
             $this->seedUpdates();
             $this->seedEvents();
@@ -250,6 +254,97 @@ class DemoSeeder extends Seeder
         ])->save();
 
         return $unit;
+    }
+
+    private function seedRotaRosters(): void
+    {
+        $mainShelter = OrganisationUnit::query()
+            ->where('type', OrganisationUnitType::Site->value)
+            ->where('name', 'Main Shelter')
+            ->first();
+
+        $rabbitTeam = OrganisationUnit::query()
+            ->where('type', OrganisationUnitType::Team->value)
+            ->where('name', 'Rabbit and Guinea Pig Care')
+            ->first();
+
+        if ($mainShelter === null || $rabbitTeam === null) {
+            return;
+        }
+
+        $roster = Roster::query()->firstOrCreate(
+            ['organisation_unit_id' => $mainShelter->getKey()],
+            ['label' => 'Main Shelter rota'],
+        );
+
+        $rosterMembers = app(RosterMembers::class);
+        $supervisor = $this->people->first(fn (User $u) => $u->hasRole(RoleName::Supervisor->value));
+
+        $cast = [
+            ['Mira Soltani', RoleName::Staff, true, false],
+            ['Ellis Quinn', RoleName::Volunteer, false, false],
+            ['Jonah West', RoleName::Student, false, false],
+            ['Rowan Hale', RoleName::Supervisor, false, false],
+            ['Blair Chen', RoleName::Staff, false, true],
+        ];
+
+        foreach ($cast as $index => [$name, $role, $autoAdded, $showRemoved]) {
+            $email = 'roster-demo-'.Str::slug($name).'@example.test';
+            $user = User::query()->firstOrNew(['email' => $email]);
+            $user->fill([
+                'name' => $name,
+                'team' => $rabbitTeam->name,
+                'job_title' => match ($role) {
+                    RoleName::Volunteer => 'Animal Care Volunteer',
+                    RoleName::Student => 'Placement Student',
+                    RoleName::Supervisor => 'Team Supervisor',
+                    default => 'Animal Care Lead',
+                },
+                'is_active' => true,
+            ]);
+            if (! $user->exists) {
+                $user->password = Str::random(40);
+            }
+            $user->forceFill(['email_verified_at' => $this->today->subMonths(2)])->save();
+            $user->syncRoles([$role->value]);
+
+            if ($role === RoleName::Supervisor && $supervisor !== null && ! $supervisor->is($user)) {
+                $user->forceFill(['manager_id' => $supervisor->getKey()])->save();
+            }
+
+            $membership = OrganisationMembership::query()->firstOrNew([
+                'user_id' => $user->getKey(),
+                'organisation_unit_id' => $rabbitTeam->getKey(),
+                'ended_at' => null,
+            ]);
+            $membership->fill(['is_primary' => true])->save();
+
+            if ($showRemoved) {
+                RosterMember::query()->updateOrCreate(
+                    [
+                        'rota_roster_id' => $roster->getKey(),
+                        'user_id' => $user->getKey(),
+                        'removed_at' => $this->today->subWeeks(2),
+                    ],
+                    [
+                        'added_at' => $this->today->subMonths(3),
+                        'added_by' => $supervisor?->getKey(),
+                        'removed_by' => $supervisor?->getKey(),
+                        'auto_added' => false,
+                        'never_auto_add_again' => true,
+                    ],
+                );
+
+                continue;
+            }
+
+            if ($rosterMembers->activeMember($roster, $user) === null) {
+                $row = $rosterMembers->add($roster, $user, $supervisor, autoAdded: $autoAdded);
+                if ($autoAdded) {
+                    $row->forceFill(['added_at' => $this->today->subMonths(1)])->save();
+                }
+            }
+        }
     }
 
     private function seedPlacements(): void

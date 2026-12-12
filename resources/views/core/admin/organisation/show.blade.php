@@ -51,7 +51,7 @@
                     <div>
                         <label class="sg-label" for="default_rota_label">Default rota label</label>
                         <input id="default_rota_label" name="default_rota_label" class="sg-input w-full" value="{{ old('default_rota_label', $unit->default_rota_label) }}" maxlength="120">
-                        <p class="mt-1 text-xs text-sg-muted">Stored for later rota roster auto-add. Not applied in this version.</p>
+                        <p class="mt-1 text-xs text-sg-muted">Used for first sign-in auto-add to this team's usual-site rota roster.</p>
                     </div>
                     <label class="flex items-center gap-2 text-sm font-semibold">
                         <input type="checkbox" name="is_default_for_new_members" value="1" @checked(old('is_default_for_new_members', $unit->is_default_for_new_members))>

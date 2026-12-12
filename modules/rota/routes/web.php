@@ -3,6 +3,7 @@
 use App\Core\Access\AccessMatrix;
 use Illuminate\Support\Facades\Route;
 use Modules\Rota\Http\Controllers\AvailabilityController;
+use Modules\Rota\Http\Controllers\RosterController;
 use Modules\Rota\Http\Controllers\RotaController;
 use Modules\Rota\Http\Controllers\ShiftRequestController;
 use Modules\Rota\Http\Controllers\ShiftTemplateController;
@@ -36,5 +37,10 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/availability', [AvailabilityController::class, 'index'])->name('availability.index');
         Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
         Route::delete('/availability/{availability}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+
+        Route::get('/rosters', [RosterController::class, 'index'])->name('rosters.index');
+        Route::get('/rosters/{roster}', [RosterController::class, 'show'])->name('rosters.show');
+        Route::post('/rosters/{roster}/members', [RosterController::class, 'storeMember'])->name('rosters.members.store');
+        Route::delete('/rosters/{roster}/members/{member}', [RosterController::class, 'destroyMember'])->name('rosters.members.destroy');
     });
 });
