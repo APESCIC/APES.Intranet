@@ -43,7 +43,7 @@ class ShiftRequestController
             return back()->withErrors(['claim' => $e->getMessage()]);
         }
 
-        return redirect()->route('rota.requests.index')->with('status', 'Claim sent. A manager will approve or decline it.');
+        return redirect()->back()->with('status', 'Claim sent. A manager will approve or decline it.');
     }
 
     public function createSwap(Request $request, Shift $shift): View

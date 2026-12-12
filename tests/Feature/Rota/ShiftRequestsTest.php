@@ -31,7 +31,7 @@ function sentTo(string $email): bool
 it('fills an open shift only after a manager approves the claim', function () {
     $shift = Operations::shift($this->week, null, $this->start);
 
-    $this->actingAs($this->member)->post(route('rota.claim', $shift))->assertRedirect(route('rota.requests.index'));
+    $this->actingAs($this->member)->from(route('rota.open'))->post(route('rota.claim', $shift))->assertRedirect(route('rota.open'));
 
     expect($shift->refresh()->isOpen())->toBeTrue()
         ->and(sentTo('manager@example.test'))->toBeTrue()

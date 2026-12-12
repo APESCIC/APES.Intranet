@@ -30,11 +30,15 @@
     @if ($context->view === RotaCalendarContext::VIEW_MONTH && $month)
         @include('rota::rota.partials.calendar-month')
     @elseif ($context->view === RotaCalendarContext::VIEW_DAY && $dayGrid)
-        @include('rota::rota.partials.calendar-day')
+        @include('rota::rota.partials.calendar-day', compact('dayGrid', 'claimAccess', 'pendingClaimShiftIds'))
     @elseif ($context->view === RotaCalendarContext::VIEW_AGENDA && $agenda !== null)
         @include('rota::rota.partials.calendar-agenda')
     @elseif ($context->view === RotaCalendarContext::VIEW_WEEK && $weekPayload)
-        @include('rota::rota.partials.week-workspace', $weekPayload + ['canEdit' => $canEdit])
+        @include('rota::rota.partials.week-workspace', $weekPayload + [
+            'canEdit' => $canEdit,
+            'claimAccess' => $claimAccess,
+            'pendingClaimShiftIds' => $pendingClaimShiftIds,
+        ])
     @elseif ($week === null)
         <p class="sg-card p-6 text-sg-muted">No rota week exists for this period yet.</p>
     @endif

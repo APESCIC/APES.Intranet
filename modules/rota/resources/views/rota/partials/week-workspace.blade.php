@@ -105,6 +105,15 @@
                 min-width: 10rem;
             }
         }
+        @media (max-width: 24.375rem) {
+            [data-rota-claim] {
+                width: 100%;
+            }
+            [data-rota-claim] .sg-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
         @media print {
             header, footer, nav, [data-rota-week-actions], [data-rota-week-view-actions] .sg-btn, [data-rota-copy-day], [data-rota-add-cell], dialog, .sg-btn, [data-herd-ai-host] {
                 display: none !important;
@@ -191,54 +200,71 @@
                                 @php($dayKey = $day->toDateString())
                                 <td class="align-top" data-rota-cell="{{ $row['key'] }}:{{ $dayKey }}" data-rota-day-col="{{ $dayKey }}">
                                     @foreach ($row['cells'][$dayKey] as $shift)
-                                        @if ($canEdit ?? true)
-                                            <button
-                                                type="button"
-                                                class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0 hover:border-sg-teal"
-                                                @if ($shift->template?->colour)
-                                                    style="border-left: 0.35rem solid {{ $shift->template->colour }};"
-                                                    data-template-colour="{{ $shift->template->colour }}"
-                                                @endif
-                                                data-shift="{{ $shift->id }}"
-                                                data-rota-edit-shift
-                                                data-shift-role="{{ $shift->role }}"
-                                                data-shift-starts="{{ $shift->starts_at->format('Y-m-d\TH:i') }}"
-                                                data-shift-ends="{{ $shift->ends_at->format('Y-m-d\TH:i') }}"
-                                                data-shift-user="{{ $shift->user_id }}"
-                                                data-shift-update="{{ route('rota.shifts.update', $shift) }}"
-                                                data-shift-destroy="{{ route('rota.shifts.destroy', $shift) }}"
-                                                data-shift-label="{{ $shift->label() }}"
-                                            >
-                                        @else
-                                            <div
-                                                class="mb-2 block w-full rounded-sg-field border border-sg-line p-2 text-left last:mb-0"
-                                                @if ($shift->template?->colour)
-                                                    style="border-left: 0.35rem solid {{ $shift->template->colour }};"
-                                                @endif
-                                                data-shift="{{ $shift->id }}"
-                                            >
-                                        @endif
-                                            <span class="block font-medium">{{ $shift->role }}</span>
-                                            <span class="block text-sm text-sg-muted">
-                                                {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
-                                                @if (\Modules\Rota\Support\RotaWeekGrid::isOvernight($shift))
-                                                    <span class="sg-badge sg-badge--neutral">Overnight</span>
-                                                @endif
-                                            </span>
-                                            @foreach ($shift->checklistRuns as $run)
-                                                <span class="block text-sm">{{ $run->template->name }}@if ($run->isComplete()) (done)@endif</span>
-                                            @endforeach
-                                            @foreach ($clashes->get($shift->id, []) as $clash)
-                                                <span class="sg-badge sg-badge--warn" data-clash>{{ $clash }}</span>
-                                            @endforeach
-                                            @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
-                                                <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
-                                            @endforeach
-                                        @if ($canEdit ?? true)
-                                            </button>
-                                        @else
-                                            </div>
-                                        @endif
+                                        <div
+                                            class="mb-2 rounded-sg-field border border-sg-line p-2 last:mb-0"
+                                            data-rota-shift-card
+                                            @if ($shift->template?->colour)
+                                                style="border-left: 0.35rem solid {{ $shift->template->colour }};"
+                                            @endif
+                                            data-shift="{{ $shift->id }}"
+                                        >
+                                            @if ($canEdit ?? true)
+                                                <button
+                                                    type="button"
+                                                    class="block w-full text-left hover:text-sg-teal"
+                                                    @if ($shift->template?->colour)
+                                                        data-template-colour="{{ $shift->template->colour }}"
+                                                    @endif
+                                                    data-rota-edit-shift
+                                                    data-shift-role="{{ $shift->role }}"
+                                                    data-shift-starts="{{ $shift->starts_at->format('Y-m-d\TH:i') }}"
+                                                    data-shift-ends="{{ $shift->ends_at->format('Y-m-d\TH:i') }}"
+                                                    data-shift-user="{{ $shift->user_id }}"
+                                                    data-shift-update="{{ route('rota.shifts.update', $shift) }}"
+                                                    data-shift-destroy="{{ route('rota.shifts.destroy', $shift) }}"
+                                                    data-shift-label="{{ $shift->label() }}"
+                                                >
+                                                    <span class="block font-medium">{{ $shift->role }}</span>
+                                                    <span class="block text-sm text-sg-muted">
+                                                        {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
+                                                        @if (\Modules\Rota\Support\RotaWeekGrid::isOvernight($shift))
+                                                            <span class="sg-badge sg-badge--neutral">Overnight</span>
+                                                        @endif
+                                                    </span>
+                                                    @foreach ($shift->checklistRuns as $run)
+                                                        <span class="block text-sm">{{ $run->template->name }}@if ($run->isComplete()) (done)@endif</span>
+                                                    @endforeach
+                                                    @foreach ($clashes->get($shift->id, []) as $clash)
+                                                        <span class="sg-badge sg-badge--warn" data-clash>{{ $clash }}</span>
+                                                    @endforeach
+                                                    @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
+                                                        <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
+                                                    @endforeach
+                                                </button>
+                                            @else
+                                                <div>
+                                                    <span class="block font-medium">{{ $shift->role }}</span>
+                                                    <span class="block text-sm text-sg-muted">
+                                                        {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
+                                                        @if (\Modules\Rota\Support\RotaWeekGrid::isOvernight($shift))
+                                                            <span class="sg-badge sg-badge--neutral">Overnight</span>
+                                                        @endif
+                                                    </span>
+                                                    @foreach ($shift->checklistRuns as $run)
+                                                        <span class="block text-sm">{{ $run->template->name }}@if ($run->isComplete()) (done)@endif</span>
+                                                    @endforeach
+                                                    @foreach ($clashes->get($shift->id, []) as $clash)
+                                                        <span class="sg-badge sg-badge--warn" data-clash>{{ $clash }}</span>
+                                                    @endforeach
+                                                    @foreach ($workingTimeWarnings->get($shift->id, []) as $warning)
+                                                        <span class="sg-badge sg-badge--warn" data-working-time>{{ $warning }}</span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                            @if ($shift->isOpen())
+                                                @include('rota::rota.partials.shift-claim', ['shift' => $shift])
+                                            @endif
+                                        </div>
                                     @endforeach
                                     @if ($canEdit ?? true)
                                         <button

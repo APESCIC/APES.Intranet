@@ -6,10 +6,11 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Hr\Contracts\ApprovedLeaveLookup;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Modules\Rota\Models\Shift;
-use Modules\Rota\Models\ShiftRequest;
 use Modules\Operations\Support\Notifier;
 use Modules\Operations\Support\TeamAccess;
+use Modules\Rota\Models\Shift;
+use Modules\Rota\Models\ShiftRequest;
+use Modules\Rota\Support\ShiftClaimAccess;
 use RuntimeException;
 
 /**
@@ -21,6 +22,7 @@ final class ShiftRequests
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly ApprovedLeaveLookup $leave,
+        private readonly ShiftClaimAccess $claimAccess,
     ) {}
 
     public function claim(Shift $shift, User $member, ?string $note = null): ShiftRequest
@@ -37,6 +39,10 @@ final class ShiftRequests
 
         if ($this->hasPending($shift, $member)) {
             throw new RuntimeException('You have already asked for this shift.');
+        }
+
+        if (! $this->claimAccess->onSiteRoster($member, $shift->site)) {
+            throw new RuntimeException('You are not on the roster for this site.');
         }
 
         $request = ShiftRequest::query()->create([

@@ -16,6 +16,7 @@ use Modules\Operations\Models\Site;
 use Modules\Operations\Support\TeamAccess;
 use Modules\Rota\Models\RotaWeek;
 use Modules\Rota\Models\Shift;
+use Modules\Rota\Models\ShiftRequest;
 use Modules\Rota\Models\ShiftTemplate;
 use Modules\Rota\RotaPermissions;
 use Modules\Rota\Services\ClashDetector;
@@ -30,6 +31,7 @@ use Modules\Rota\Support\RotaCalendarOrganisationOptions;
 use Modules\Rota\Support\RotaOrganisationFilter;
 use Modules\Rota\Support\RotaShiftHours;
 use Modules\Rota\Support\RotaWeekGrid;
+use Modules\Rota\Support\ShiftClaimAccess;
 use RuntimeException;
 
 class RotaController
@@ -192,6 +194,12 @@ class RotaController
             $dayGrid = $this->dayGridForDate($weekPayload['grid'], $context->anchorDate);
         }
 
+        $claimAccess = app(ShiftClaimAccess::class);
+        $pendingClaimShiftIds = ShiftRequest::query()
+            ->where('requester_id', $user->getKey())
+            ->where('status', ShiftRequest::STATUS_PENDING)
+            ->pluck('shift_id');
+
         return view('rota::rota.calendar', [
             'sites' => $sites,
             'site' => $site,
@@ -207,6 +215,8 @@ class RotaController
             'publishWeek' => $context->view === RotaCalendarContext::VIEW_MONTH
                 ? ($month['focused_week'] ?? null)
                 : $week,
+            'claimAccess' => $claimAccess,
+            'pendingClaimShiftIds' => $pendingClaimShiftIds,
         ]);
     }
 

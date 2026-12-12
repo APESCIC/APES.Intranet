@@ -273,10 +273,18 @@ class DemoSeeder extends Seeder
             return;
         }
 
+        $mainShelterSite = Site::query()->updateOrCreate(
+            ['name' => 'Main Shelter'],
+            ['team' => $rabbitTeam->name, 'active' => true],
+        );
+
         $roster = Roster::query()->firstOrCreate(
             ['organisation_unit_id' => $mainShelter->getKey()],
-            ['label' => 'Main Shelter rota'],
+            ['label' => 'Main Shelter rota', 'operations_site_id' => $mainShelterSite->getKey()],
         );
+        if ($roster->operations_site_id === null) {
+            $roster->forceFill(['operations_site_id' => $mainShelterSite->getKey()])->save();
+        }
 
         $rosterMembers = app(RosterMembers::class);
         $supervisor = $this->people->first(fn (User $u) => $u->hasRole(RoleName::Supervisor->value));
@@ -346,6 +354,30 @@ class DemoSeeder extends Seeder
                 }
             }
         }
+
+        $weekStart = $this->today->startOfWeek();
+        $week = RotaWeek::query()->firstOrCreate(
+            ['site_id' => $mainShelterSite->id, 'week_start' => $weekStart->toDateString()],
+            ['status' => RotaWeek::STATUS_PUBLISHED, 'published_at' => $weekStart->subDays(2)->setTime(16, 0)],
+        );
+        $week->forceFill([
+            'status' => RotaWeek::STATUS_PUBLISHED,
+            'published_at' => $week->published_at ?? $weekStart->subDays(2)->setTime(16, 0),
+        ])->save();
+
+        $eveningStart = $weekStart->addDays(3)->setTime(17, 0);
+        Shift::query()->firstOrCreate(
+            [
+                'site_id' => $mainShelterSite->id,
+                'role' => 'Evening feed',
+                'starts_at' => $eveningStart,
+            ],
+            [
+                'rota_week_id' => $week->id,
+                'user_id' => null,
+                'ends_at' => $eveningStart->addHours(4),
+            ],
+        );
     }
 
     private function seedPlacements(): void
