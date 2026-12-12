@@ -10,11 +10,11 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ChecklistTemplate;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Support\Notifier;
 use Modules\Operations\Support\TeamAccess;
 use Modules\Operations\Support\Uploads;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
 use RuntimeException;
 
 final class Checklists

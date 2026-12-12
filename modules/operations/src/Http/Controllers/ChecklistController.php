@@ -12,12 +12,12 @@ use Illuminate\View\View;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ChecklistRunItem;
 use Modules\Operations\Models\ChecklistTemplate;
-use Modules\Operations\Models\ShiftTemplate;
 use Modules\Operations\Models\Site;
 use Modules\Operations\OperationsPermissions;
 use Modules\Operations\Services\Checklists;
 use Modules\Operations\Support\TeamAccess;
 use Modules\Operations\Support\Uploads;
+use Modules\Rota\Models\ShiftTemplate;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

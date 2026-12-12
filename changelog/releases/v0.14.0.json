@@ -1,0 +1,44 @@
+{
+    "version": "v0.14.0",
+    "released_at": "2026-12-12",
+    "title": "Rota module v2",
+    "summary": "Rota is now its own module with a roster, a calendar (week, month, day and agenda), clearer open-shift claiming, and a way to archive a mistaken week and start again.",
+    "audiences": [
+        "staff",
+        "volunteers",
+        "students"
+    ],
+    "changes": {
+        "added": [
+            "Rota appears under Admin → Modules and can be switched off without turning off clock or timesheets.",
+            "Each site can have a rota roster; managers add and remove people, and first sign-in can auto-add when a default team or site is known.",
+            "A rota calendar with week (default), month, day and agenda views, a date changer, and filters by division, department, team, site and internal location.",
+            "Claim an open shift from the calendar, including on a phone.",
+            "Archive a week or a whole site rota, restore within 14 days, and start a new draft for the same week."
+        ],
+        "changed": [
+            "Rota lives under its own menu and addresses; clock and timesheets stay in Operations.",
+            "Publish still works one week at a time, including when you are looking at a month."
+        ],
+        "accessibility": [
+            "Calendar chrome, date changer, claim buttons and archive confirmations are keyboard-usable, with a 390 px layout for claim actions."
+        ]
+    },
+    "internal_notes": [
+        "Epic #621. Issues #631–#636. Formal accessibility and DPIA launch issues #74 and #75 stay open."
+    ],
+    "module_versions": {
+        "core": "v0.14.0",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0",
+        "rota": "0.1.0"
+    },
+    "published": true
+}

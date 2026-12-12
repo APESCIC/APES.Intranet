@@ -29,9 +29,8 @@
     },
     {
         "key": "operations",
-        "heading": "Work and rota",
+        "heading": "Work",
         "items": [
-            "rota",
             "clock",
             "timesheets",
             "tasks",
@@ -93,6 +92,13 @@
         "items": [
             "hiring-vacancies",
             "hiring-import"
+        ]
+    },
+    {
+        "key": "rota",
+        "heading": "Rota",
+        "items": [
+            "rota-home"
         ]
     }
 ]

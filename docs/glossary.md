@@ -91,6 +91,14 @@ Plain-English meanings of the terms used in this repository's docs.
 | Mail catcher | Herd's local mail server. It keeps every email the site sends, in Herd's Mail window, and never delivers it. |
 | `.env` | The local settings file. Never commit it. |
 
+## Organisation
+
+| Term | Meaning |
+| --- | --- |
+| Organisation unit | A division, department, team, site or internal location in the organisation tree. Separate from app-wide roles. |
+| Primary team | The one open team membership that sets a person's `users.team` label for rota and supervision bridges. |
+| Organisation chart | The line-manager tree under People (not the same as organisation units). |
+
 ## Cursor
 
 | Term | Meaning |

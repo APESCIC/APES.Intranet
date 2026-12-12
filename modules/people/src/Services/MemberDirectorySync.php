@@ -10,6 +10,7 @@ use App\Core\Auth\Exceptions\DirectoryUnavailable;
 use App\Core\Auth\GroupRoleMapper;
 use App\Core\Notifications\AlertDispatcher;
 use App\Core\Notifications\NotificationCategory;
+use App\Core\Organisation\OrganisationMemberships;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -250,6 +251,7 @@ final class MemberDirectorySync
         }
 
         if ($changed) {
+            app(OrganisationMemberships::class)->endAllOpenFor($user);
             $this->endSessions($user);
             $this->audit->record('people.member_deactivated', $user, ['source' => $source]);
         }

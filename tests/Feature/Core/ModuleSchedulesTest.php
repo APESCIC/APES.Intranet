@@ -30,6 +30,7 @@ it('lists module schedules with the same cadence as before the move', function (
     'HR retention prune' => ['hr:prune-retained', '45 3 * * *'],
     'learning certificates' => ['learning:remind-certificate-expiry', '30 9 * * *'],
     'learning retention prune' => ['learning:prune-retained', '50 3 * * *'],
+    'rota retention prune' => ['rota:prune-retained', '55 3 * * *'],
     'agreements legal expiry' => ['agreements:remind-legal-expiry', '20 9 * * *'],
     'agreements member expiry' => ['agreements:remind-expiry', '25 9 * * *'],
     'agreements retention prune' => ['agreements:prune-retained-files', '40 3 * * *'],

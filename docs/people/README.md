@@ -28,15 +28,23 @@ and the module's policies (`modules/people/src/Policies/`).
 email, job title and team, and filters by account type (staff, volunteer or
 student), team and skill.
 
+Roles (Staff, Volunteer, Admin and so on) are app-wide permissions from
+Cloudron groups. Organisation units (divisions, departments, teams, sites)
+scope which people appear in the directory: a member of Rabbit and Guinea Pig
+Care does not see people who only belong to Reptile Husbandry. Management and
+admin (`team.manage`) still see the full list. Admins manage units and
+membership under **Admin → Organisation**.
+
 Everyone sees the public fields: name, email, job title, team, phone, mobile,
 location, skills, bio, photo and role. The HR-only fields (emergency contact
 and employee number) are shown to the person themselves and to HR,
 management and admin. Whether someone has 2FA on is shown to HR, management
 and admin only. The lists are in `modules/people/src/Support/ProfileFields.php`.
 
-**My profile** lets each person edit their job title, team, phone, mobile,
-location, skills, bio, photo and emergency contact. Their name, email and
-groups come from Cloudron and change there.
+**My profile** lets each person edit their job title, phone, mobile,
+location, skills, bio, photo and emergency contact. Organisation team
+membership is set by an admin. Their name, email and groups come from Cloudron
+and change there.
 
 ## Organisation chart
 

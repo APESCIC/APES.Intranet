@@ -1,8 +1,10 @@
 # Operations
 
-The Operations module (`modules/operations`, v0.4.0) runs day-to-day work in
-the intranet: rotas, clock in/out, timesheets, tasks, forms and daily
-checklists. Chat stays in Teams and team projects stay in Microsoft Planner.
+The Operations module (`modules/operations`, v0.1.0) runs day-to-day work in
+the intranet: clock in/out, timesheets, tasks, forms and daily checklists.
+Rotas, shift templates and the calendar live in the separate
+[Rota module](../rota/README.md) (`/rota`). Chat stays in Teams and team
+projects stay in Microsoft Planner.
 
 ## Who can do what
 
@@ -13,15 +15,12 @@ every team.
 
 | Area | Members | Supervisors | Management | HR | Admin |
 | --- | --- | --- | --- | --- | --- |
-| See own published shifts, set unavailability, claim and swap | Yes | Yes | Yes | Yes | Yes |
-| See the full person-by-day week table (read only where marked) | Yes | Own team | All | All | All |
-| Copy a week, edit templates, build and publish rotas | | Own team | All | All | All |
-| Approve claims, swaps and timesheets, record missed clock-outs | | Own team | All | | All |
+| Approve timesheets, record missed clock-outs | | Own team | All | | All |
 | Clock in and out, build and submit own timesheets | Yes | Yes | Yes | Yes | Yes |
 | Volunteer hours totals and CSV | | | Yes | Yes | Yes |
 | Assign tasks | | Yes | Yes | | Yes |
 | Checklist templates | | Own team | All | | All |
-| Sites and the form builder (Admin panel) | | | | | Yes |
+| Form builder (Staff Manage) | | | | | Yes |
 
 A supervisor's team comes from their profile, and a member's line manager
 (`manager_id`) also counts as their supervisor for timesheets, tasks and
@@ -29,52 +28,17 @@ clock records. Nobody can approve their own claim, swap or timesheet.
 
 ## Sites
 
-Admins add sites in **Admin → Operations admin → Sites** and link each one to
-a team. Rotas, shift templates and checklists belong to a site. A site can
-also have a geofence area (latitude, longitude, radius), used only when the
-geofence is approved and switched on.
+Organisation **Site** units are managed in **Admin → Organisation** (see
+[People](../people/README.md)). Rotas and checklists still use the operations
+site records behind the scenes. Geofence areas for clock-in
+(latitude, longitude, radius) remain on those operations site records; a
+later release may unify them with Organisation sites.
 
 ## Rota
 
-Supervisors manage rotas for their own team (sites linked to that team).
-Management, HR and admin manage every team (`operations.rota.manage_all`).
-Staff may open the person-by-day week table read-only
-(`operations.rota.view`): print and CSV export work; publish, copy and cell
-edits do not. Volunteers, students and legal keep **My shifts** only and cannot
-open the week table. Supersedes #524; confirmed 1 December 2026.
-
-1. Add or edit shift templates (site, name, role, day, times, optional colour
-   and unpaid break minutes) on **Rota → Shift templates**. A shift that ends
-   before it starts runs past midnight. Retiring a template leaves shifts
-   already on a week in place.
-2. On **Rota**, choose a site and a week and **Create draft week**, or **Copy
-   to next week** from an existing week. Every active template (or the copied
-   pattern) becomes shifts on a draft week. Copy does not send publish email.
-3. Use the person-by-day table to add or change shifts from a cell (template
-   or one-off), or the fallback form. The table scrolls sideways on a phone
-   with a sticky Person column. Tab through cells and buttons; opening a cell
-   dialog moves focus into it and returns focus when it closes. Assigning
-   someone with **approved leave** covering the shift is blocked. Overlap with
-   unavailability or another shift is a clash warning, not a block.
-4. The week page also shows planned **hours totals** per person and day
-   (unpaid template breaks are subtracted), **Working Time** planning warnings
-   (guidance only: 20-minute break on shifts over 6 hours, 11 hours between
-   shifts, 48 hours in the week), **Print week**, **Download CSV**, and
-   **Copy day** within the same week.
-5. **Publish and email members.** Each member with shifts gets one email.
-   Members only ever see their own published shifts.
-
-### Accessibility note (rota week table)
-
-The manager week grid is meant to meet WCAG 2.2 AA for keyboard use: every
-Add and shift control is a real button, focus is visible, and the add/edit
-dialogs use the native modal dialog focus trap and restore focus to the
-control that opened them. Formal audit of the whole intranet remains #74.
-
-Members claim open shifts or ask to swap one of their shifts with a
-colleague's at the same site. Nothing changes until a manager approves.
-Both members and the managers are emailed, and every request and decision
-is in the audit log.
+Rotas moved to the Rota module in v0.14.0. See [docs/rota/README.md](../rota/README.md)
+for permissions, the calendar, rosters, archive and restore. Checklists below
+still attach when a rota week is published.
 
 ## Clock in and out
 
@@ -119,7 +83,8 @@ and are sanitised.
 
 ## Forms
 
-Admins build forms in **Admin → Operations admin → Form builder**: short and
+Admins build forms in **Staff → Manage → Form builder** (or **Options and
+settings** on Rota): short and
 long text, number, date, choice, tick box, photo and signature. Each form is
 sent to a person, to everyone with a role, or both, and they are emailed on
 each submission. Photos and signatures are kept on the private disk

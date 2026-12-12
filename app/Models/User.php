@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Core\Access\AccessMatrix;
 use App\Core\Access\RoleName;
 use App\Core\Notifications\NotificationPreference;
+use App\Core\Organisation\OrganisationMembership;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -144,6 +145,22 @@ class User extends Authenticatable
     public function directReports(): HasMany
     {
         return $this->hasMany(self::class, 'manager_id');
+    }
+
+    /**
+     * @return HasMany<OrganisationMembership, $this>
+     */
+    public function organisationMemberships(): HasMany
+    {
+        return $this->hasMany(OrganisationMembership::class);
+    }
+
+    /**
+     * @return HasMany<OrganisationMembership, $this>
+     */
+    public function openOrganisationMemberships(): HasMany
+    {
+        return $this->organisationMemberships()->whereNull('ended_at');
     }
 
     /**

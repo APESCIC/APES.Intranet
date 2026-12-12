@@ -7,10 +7,11 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\OperationsPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\RotaPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\Shift;
 use Modules\Operations\Models\Site;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
 
 /**
  * Fixtures for the Operations feature tests. Fake data only.
@@ -21,6 +22,7 @@ final class Operations
     {
         Artisan::call('db:seed', ['--class' => RolesAndPermissionsSeeder::class]);
         Artisan::call('db:seed', ['--class' => OperationsPermissionsSeeder::class]);
+        Artisan::call('db:seed', ['--class' => RotaPermissionsSeeder::class]);
     }
 
     /**

@@ -10,6 +10,7 @@ use Modules\Learning\LearningPermissions;
 use Modules\Microsoft365\Microsoft365Permissions;
 use Modules\Operations\OperationsPermissions;
 use Modules\People\PeoplePermissions;
+use Modules\Rota\RotaPermissions;
 
 /**
  * Merged role grants from every module permission catalogue. Matches what
@@ -54,6 +55,7 @@ final class IntranetGrants
             AccessMatrix::grants(),
             HrPermissions::grants(),
             OperationsPermissions::grants(),
+            RotaPermissions::grants(),
             HelpdeskPermissions::grants(),
             PeoplePermissions::grants(),
             CommunicationsPermissions::grants(),

@@ -4,43 +4,15 @@ use App\Core\Access\AccessMatrix;
 use Illuminate\Support\Facades\Route;
 use Modules\Operations\Http\Controllers\Admin\FormBuilderController;
 use Modules\Operations\Http\Controllers\Admin\SiteController;
-use Modules\Operations\Http\Controllers\AvailabilityController;
 use Modules\Operations\Http\Controllers\ChecklistController;
 use Modules\Operations\Http\Controllers\ClockController;
 use Modules\Operations\Http\Controllers\FormController;
-use Modules\Operations\Http\Controllers\RotaController;
-use Modules\Operations\Http\Controllers\ShiftRequestController;
-use Modules\Operations\Http\Controllers\ShiftTemplateController;
 use Modules\Operations\Http\Controllers\TaskController;
 use Modules\Operations\Http\Controllers\TimesheetController;
 use Modules\Operations\OperationsPermissions;
 
 Route::middleware(['web', 'auth'])->group(function () {
     Route::middleware(['can:'.AccessMatrix::INTRANET_ACCESS, 'module:operations'])->prefix('operations')->name('operations.')->group(function () {
-        Route::get('/rota', [RotaController::class, 'index'])->name('rota.index');
-        Route::post('/rota/weeks', [RotaController::class, 'storeWeek'])->name('rota.weeks.store');
-        Route::get('/rota/weeks/{week}', [RotaController::class, 'showWeek'])->name('rota.weeks.show');
-        Route::get('/rota/weeks/{week}/export.csv', [RotaController::class, 'exportWeek'])->name('rota.weeks.export');
-        Route::post('/rota/weeks/{week}/shifts', [RotaController::class, 'storeShift'])->name('rota.weeks.shifts.store');
-        Route::post('/rota/weeks/{week}/copy', [RotaController::class, 'copyWeek'])->name('rota.weeks.copy');
-        Route::post('/rota/weeks/{week}/copy-day', [RotaController::class, 'copyDay'])->name('rota.weeks.copy-day');
-        Route::post('/rota/weeks/{week}/publish', [RotaController::class, 'publish'])->name('rota.weeks.publish');
-        Route::patch('/rota/shifts/{shift}', [RotaController::class, 'updateShift'])->name('rota.shifts.update');
-        Route::delete('/rota/shifts/{shift}', [RotaController::class, 'destroyShift'])->name('rota.shifts.destroy');
-
-        Route::get('/rota/open', [ShiftRequestController::class, 'open'])->name('rota.open');
-        Route::post('/rota/shifts/{shift}/claim', [ShiftRequestController::class, 'claim'])->name('rota.claim');
-        Route::get('/rota/shifts/{shift}/swap', [ShiftRequestController::class, 'createSwap'])->name('rota.swap.create');
-        Route::post('/rota/shifts/{shift}/swap', [ShiftRequestController::class, 'storeSwap'])->name('rota.swap.store');
-        Route::get('/rota/requests', [ShiftRequestController::class, 'index'])->name('rota.requests.index');
-        Route::post('/rota/requests/{shiftRequest}/decide', [ShiftRequestController::class, 'decide'])->name('rota.requests.decide');
-        Route::post('/rota/requests/{shiftRequest}/cancel', [ShiftRequestController::class, 'cancel'])->name('rota.requests.cancel');
-
-        Route::get('/rota/templates', [ShiftTemplateController::class, 'index'])->name('rota.templates.index');
-        Route::post('/rota/templates', [ShiftTemplateController::class, 'store'])->name('rota.templates.store');
-        Route::patch('/rota/templates/{template}', [ShiftTemplateController::class, 'update'])->name('rota.templates.update');
-        Route::delete('/rota/templates/{template}', [ShiftTemplateController::class, 'destroy'])->name('rota.templates.destroy');
-
         Route::get('/clock', [ClockController::class, 'index'])->name('clock.index');
         Route::post('/clock/in', [ClockController::class, 'clockIn'])->name('clock.in');
         Route::post('/clock/out', [ClockController::class, 'clockOut'])->name('clock.out');
@@ -85,14 +57,12 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::put('/checklists/runs/{run}', [ChecklistController::class, 'update'])->name('checklists.runs.update');
         Route::get('/checklists/photos/{item}', [ChecklistController::class, 'photo'])->name('checklists.photos.show');
 
-        Route::get('/rota/availability', [AvailabilityController::class, 'index'])->name('rota.availability.index');
-        Route::post('/rota/availability', [AvailabilityController::class, 'store'])->name('rota.availability.store');
-        Route::delete('/rota/availability/{availability}', [AvailabilityController::class, 'destroy'])->name('rota.availability.destroy');
     });
 
     Route::middleware('module:operations')->prefix('admin/operations')->name('admin.operations.')->group(function () {
         Route::middleware('can:'.OperationsPermissions::SITES_MANAGE)->prefix('sites')->name('sites.')->group(function () {
-            Route::get('/', [SiteController::class, 'index'])->name('index');
+            Route::get('/', fn () => redirect()->route('admin.organisation.index', ['type' => 'site'], 302))
+                ->name('index');
             Route::post('/', [SiteController::class, 'store'])->name('store');
             Route::put('/{site}', [SiteController::class, 'update'])->name('update');
         });

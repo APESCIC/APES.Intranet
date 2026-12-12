@@ -9,6 +9,7 @@ use Modules\Hr\HrPermissions;
 use Modules\Learning\LearningPermissions;
 use Modules\Operations\OperationsPermissions;
 use Modules\People\PeoplePermissions;
+use Modules\Rota\RotaPermissions;
 
 /**
  * Plain-English capability rows for Who can see what, derived from {@see IntranetGrants}.
@@ -49,7 +50,7 @@ final class AccessGuideMatrix
                         'rota-table',
                         'Person-by-day rota week table (read only)',
                         $grants,
-                        fn (string $role) => self::yesWhen($grants, $role, OperationsPermissions::ROTA_VIEW),
+                        fn (string $role) => self::yesWhen($grants, $role, RotaPermissions::VIEW),
                     ),
                     self::row(
                         'rota-edit',
@@ -257,11 +258,11 @@ final class AccessGuideMatrix
     {
         $permissions = $grants[$role] ?? [];
 
-        if (in_array(OperationsPermissions::ROTA_MANAGE_ALL, $permissions, true)) {
+        if (in_array(RotaPermissions::MANAGE_ALL, $permissions, true)) {
             return 'Every team';
         }
 
-        if (in_array(OperationsPermissions::ROTA_MANAGE, $permissions, true)) {
+        if (in_array(RotaPermissions::MANAGE, $permissions, true)) {
             return 'Own team only';
         }
 

@@ -38,7 +38,6 @@ final class ProfileFields
     /** Fields a person may edit on their own profile. */
     public const OWN_EDITABLE = [
         'job_title',
-        'team',
         'phone',
         'mobile',
         'location',

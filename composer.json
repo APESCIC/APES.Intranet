@@ -39,6 +39,7 @@
             "Modules\\Communications\\": "modules/communications/src/",
             "Modules\\Microsoft365\\": "modules/microsoft-365/src/",
             "Modules\\Operations\\": "modules/operations/src/",
+            "Modules\\Rota\\": "modules/rota/src/",
             "Modules\\Helpdesk\\": "modules/helpdesk/src/",
             "Modules\\Hiring\\": "modules/hiring/src/",
             "Modules\\Hr\\": "modules/hr/src/",

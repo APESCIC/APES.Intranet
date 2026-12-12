@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Operations\Models\Site;
-use Modules\Operations\OperationsPermissions;
+use Modules\Rota\RotaPermissions;
 
 /**
  * Who oversees which site or member. Supervisors oversee the team named on
@@ -26,7 +26,7 @@ final class TeamAccess
             return collect();
         }
 
-        if ($user->can(OperationsPermissions::ROTA_MANAGE_ALL)) {
+        if ($user->can(RotaPermissions::MANAGE_ALL)) {
             return Site::query()->active()->orderBy('name')->get();
         }
 
@@ -42,11 +42,11 @@ final class TeamAccess
      */
     public static function viewableSites(User $user): Collection
     {
-        if ($user->can(OperationsPermissions::ROTA_MANAGE)) {
-            return self::manageableSites($user, OperationsPermissions::ROTA_MANAGE);
+        if ($user->can(RotaPermissions::MANAGE)) {
+            return self::manageableSites($user, RotaPermissions::MANAGE);
         }
 
-        if ($user->can(OperationsPermissions::ROTA_VIEW)) {
+        if ($user->can(RotaPermissions::VIEW)) {
             return Site::query()->active()->orderBy('name')->get();
         }
 
@@ -56,14 +56,14 @@ final class TeamAccess
     public static function canManageSite(User $user, Site $site, string $permission): bool
     {
         return $user->can($permission)
-            && ($user->can(OperationsPermissions::ROTA_MANAGE_ALL)
+            && ($user->can(RotaPermissions::MANAGE_ALL)
                 || Gate::forUser($user)->allows('viewTeamRota', $site));
     }
 
     public static function canViewSite(User $user, Site $site): bool
     {
-        return self::canManageSite($user, $site, OperationsPermissions::ROTA_MANAGE)
-            || ($user->can(OperationsPermissions::ROTA_VIEW) && $site->active);
+        return self::canManageSite($user, $site, RotaPermissions::MANAGE)
+            || ($user->can(RotaPermissions::VIEW) && $site->active);
     }
 
     /**

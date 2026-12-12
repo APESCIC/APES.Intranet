@@ -11,6 +11,7 @@ use Modules\Learning\LearningServiceProvider;
 use Modules\Microsoft365\Microsoft365ServiceProvider;
 use Modules\Operations\OperationsServiceProvider;
 use Modules\People\PeopleServiceProvider;
+use Modules\Rota\RotaServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -19,6 +20,7 @@ return [
     CommunicationsServiceProvider::class,
     Microsoft365ServiceProvider::class,
     OperationsServiceProvider::class,
+    RotaServiceProvider::class,
     HelpdeskServiceProvider::class,
     HiringServiceProvider::class,
     HrServiceProvider::class,

@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Core\Access\RoleName;
 use App\Core\Audit\AuditLog;
+use App\Core\Organisation\OrganisationMembership;
+use App\Core\Organisation\OrganisationUnit;
+use App\Core\Organisation\OrganisationUnitType;
 use App\Core\Qa\QaLogin;
 use App\Core\Support\HtmlSanitizer;
 use App\Models\User;
@@ -25,21 +28,24 @@ use Modules\Communications\Models\UpdateRead;
 use Modules\Helpdesk\Models\Category as HelpdeskCategory;
 use Modules\Helpdesk\Models\Ticket as HelpdeskTicket;
 use Modules\Helpdesk\Services\Sla;
-use Modules\Operations\Models\Availability;
 use Modules\Operations\Models\ChecklistRun;
 use Modules\Operations\Models\ChecklistTemplate;
 use Modules\Operations\Models\ClockRecord;
 use Modules\Operations\Models\Form;
-use Modules\Operations\Models\RotaWeek;
-use Modules\Operations\Models\Shift;
-use Modules\Operations\Models\ShiftRequest;
-use Modules\Operations\Models\ShiftTemplate;
 use Modules\Operations\Models\Site;
 use Modules\Operations\Models\Task;
 use Modules\Operations\Models\Timesheet;
 use Modules\Operations\Services\Checklists;
 use Modules\People\Models\Placement;
 use Modules\People\Models\PlacementHour;
+use Modules\Rota\Models\Availability;
+use Modules\Rota\Models\Roster;
+use Modules\Rota\Models\RosterMember;
+use Modules\Rota\Models\RotaWeek;
+use Modules\Rota\Models\Shift;
+use Modules\Rota\Models\ShiftRequest;
+use Modules\Rota\Models\ShiftTemplate;
+use Modules\Rota\Services\RosterMembers;
 use RuntimeException;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -55,6 +61,8 @@ class DemoSeeder extends Seeder
     public const SEED = 20261109;
 
     public const PEOPLE = 50;
+
+    public const ROSTER_DEMO_PEOPLE = 5;
 
     public const REFUSAL = 'The demo data is fake and only loads when APP_ENV is local.';
 
@@ -85,9 +93,11 @@ class DemoSeeder extends Seeder
         $registrar->initializeCache();
 
         try {
-            $this->call([RolesAndPermissionsSeeder::class, HrBootstrapSeeder::class, HiringBootstrapSeeder::class, CommunicationsBootstrapSeeder::class, Microsoft365BootstrapSeeder::class, OperationsBootstrapSeeder::class, HelpdeskBootstrapSeeder::class, LearningBootstrapSeeder::class, QaUserSeeder::class, ReleaseNotesSeeder::class, LegalPagesSeeder::class]);
+            $this->call([RolesAndPermissionsSeeder::class, HrBootstrapSeeder::class, HiringBootstrapSeeder::class, CommunicationsBootstrapSeeder::class, Microsoft365BootstrapSeeder::class, OperationsBootstrapSeeder::class, RotaBootstrapSeeder::class, HelpdeskBootstrapSeeder::class, LearningBootstrapSeeder::class, QaUserSeeder::class, ReleaseNotesSeeder::class, LegalPagesSeeder::class]);
 
             $this->seedPeople();
+            $this->seedOrganisationUnits();
+            $this->seedRotaRosters();
             $this->seedPlacements();
             $this->seedUpdates();
             $this->seedEvents();
@@ -176,6 +186,207 @@ class DemoSeeder extends Seeder
             };
             $user->forceFill(['manager_id' => $manager?->getKey()])->save();
         }
+    }
+
+    private function seedOrganisationUnits(): void
+    {
+        $animalCare = $this->demoOrganisationUnit(OrganisationUnitType::Division, 'Animal Care');
+        $smallMammals = $this->demoOrganisationUnit(OrganisationUnitType::Department, 'Small Mammals', $animalCare);
+        $reptiles = $this->demoOrganisationUnit(OrganisationUnitType::Department, 'Reptiles and Amphibians', $animalCare);
+        $mainShelter = $this->demoOrganisationUnit(OrganisationUnitType::Site, 'Main Shelter');
+        $this->demoOrganisationUnit(OrganisationUnitType::InternalLocation, 'Small Mammal Room', $mainShelter);
+        $this->demoOrganisationUnit(OrganisationUnitType::InternalLocation, 'Reptile Room 1', $mainShelter);
+        $rabbitTeam = $this->demoOrganisationUnit(
+            OrganisationUnitType::Team,
+            'Rabbit and Guinea Pig Care',
+            $smallMammals,
+            $mainShelter,
+            'Main Shelter rota',
+            true,
+        );
+        $reptileTeam = $this->demoOrganisationUnit(
+            OrganisationUnitType::Team,
+            'Reptile Husbandry',
+            $reptiles,
+            $mainShelter,
+            'Main Shelter rota',
+            false,
+        );
+
+        foreach ($this->people as $index => $person) {
+            $team = $index % 2 === 0 ? $rabbitTeam : $reptileTeam;
+            $membership = OrganisationMembership::query()->firstOrNew([
+                'user_id' => $person->getKey(),
+                'organisation_unit_id' => $team->getKey(),
+                'ended_at' => null,
+            ]);
+            $membership->fill([
+                'is_primary' => true,
+            ])->save();
+
+            OrganisationMembership::query()
+                ->open()
+                ->where('user_id', $person->getKey())
+                ->whereKeyNot($membership->getKey())
+                ->update(['is_primary' => false]);
+
+            if ($person->team !== $team->name) {
+                $person->forceFill(['team' => $team->name])->save();
+            }
+        }
+    }
+
+    private function demoOrganisationUnit(
+        OrganisationUnitType $type,
+        string $name,
+        ?OrganisationUnit $parent = null,
+        ?OrganisationUnit $usualSite = null,
+        ?string $defaultRotaLabel = null,
+        bool $isDefaultForNewMembers = false,
+    ): OrganisationUnit {
+        $unit = OrganisationUnit::query()->firstOrNew([
+            'type' => $type->value,
+            'name' => $name,
+        ]);
+        $unit->fill([
+            'parent_id' => $parent?->getKey(),
+            'usual_site_id' => $usualSite?->getKey(),
+            'default_rota_label' => $defaultRotaLabel,
+            'is_default_for_new_members' => $isDefaultForNewMembers,
+            'active' => true,
+        ])->save();
+
+        return $unit;
+    }
+
+    private function seedRotaRosters(): void
+    {
+        $mainShelter = OrganisationUnit::query()
+            ->where('type', OrganisationUnitType::Site->value)
+            ->where('name', 'Main Shelter')
+            ->first();
+
+        $rabbitTeam = OrganisationUnit::query()
+            ->where('type', OrganisationUnitType::Team->value)
+            ->where('name', 'Rabbit and Guinea Pig Care')
+            ->first();
+
+        if ($mainShelter === null || $rabbitTeam === null) {
+            return;
+        }
+
+        $mainShelterSite = Site::query()->updateOrCreate(
+            ['name' => 'Main Shelter'],
+            ['team' => $rabbitTeam->name, 'active' => true],
+        );
+
+        $roster = Roster::query()->firstOrCreate(
+            ['organisation_unit_id' => $mainShelter->getKey()],
+            ['label' => 'Main Shelter rota', 'operations_site_id' => $mainShelterSite->getKey()],
+        );
+        if ($roster->operations_site_id === null) {
+            $roster->forceFill(['operations_site_id' => $mainShelterSite->getKey()])->save();
+        }
+
+        $rosterMembers = app(RosterMembers::class);
+        $supervisor = $this->people->first(fn (User $u) => $u->hasRole(RoleName::Supervisor->value));
+
+        /** @var list<array{string, RoleName, bool, bool}> $cast */
+        $cast = [
+            ['Mira Soltani', RoleName::Staff, true, false],
+            ['Ellis Quinn', RoleName::Volunteer, false, false],
+            ['Jonah West', RoleName::Student, false, false],
+            ['Rowan Hale', RoleName::Supervisor, false, false],
+            ['Blair Chen', RoleName::Staff, false, true],
+        ];
+
+        foreach ($cast as $index => [$name, $role, $autoAdded, $showRemoved]) {
+            $email = 'roster-demo-'.Str::slug($name).'@example.test';
+            $user = User::query()->firstOrNew(['email' => $email]);
+            $user->fill([
+                'name' => $name,
+                'team' => $rabbitTeam->name,
+                'job_title' => match ($role) {
+                    RoleName::Volunteer => 'Animal Care Volunteer',
+                    RoleName::Student => 'Placement Student',
+                    RoleName::Supervisor => 'Team Supervisor',
+                    default => 'Animal Care Lead',
+                },
+                'is_active' => true,
+            ]);
+            if (! $user->exists) {
+                $user->password = Str::random(40);
+            }
+            $user->forceFill(['email_verified_at' => $this->today->subMonths(2)])->save();
+            $user->syncRoles([$role->value]);
+
+            if ($role === RoleName::Supervisor && $supervisor !== null && ! $supervisor->is($user)) {
+                $user->forceFill(['manager_id' => $supervisor->getKey()])->save();
+            }
+
+            $membership = OrganisationMembership::query()->firstOrNew([
+                'user_id' => $user->getKey(),
+                'organisation_unit_id' => $rabbitTeam->getKey(),
+                'ended_at' => null,
+            ]);
+            $membership->fill(['is_primary' => true])->save();
+
+            if ($showRemoved) {
+                RosterMember::query()->updateOrCreate(
+                    [
+                        'rota_roster_id' => $roster->getKey(),
+                        'user_id' => $user->getKey(),
+                        'removed_at' => $this->today->subWeeks(2),
+                    ],
+                    [
+                        'added_at' => $this->today->subMonths(3),
+                        'added_by' => $supervisor?->getKey(),
+                        'removed_by' => $supervisor?->getKey(),
+                        'auto_added' => false,
+                        'never_auto_add_again' => true,
+                    ],
+                );
+
+                continue;
+            }
+
+            if ($rosterMembers->activeMember($roster, $user) === null) {
+                $row = $rosterMembers->add($roster, $user, $supervisor, autoAdded: $autoAdded);
+                if ($autoAdded) {
+                    $row->forceFill(['added_at' => $this->today->subMonths(1)])->save();
+                }
+            }
+        }
+
+        $weekStart = $this->today->copy()->startOfWeek();
+        $week = RotaWeek::query()
+            ->where('site_id', $mainShelterSite->id)
+            ->whereDate('week_start', $weekStart)
+            ->first()
+            ?? RotaWeek::query()->create([
+                'site_id' => $mainShelterSite->id,
+                'week_start' => $weekStart->toDateString(),
+                'status' => RotaWeek::STATUS_PUBLISHED,
+                'published_at' => $weekStart->copy()->subDays(2)->setTime(16, 0),
+            ]);
+        $week->forceFill([
+            'status' => RotaWeek::STATUS_PUBLISHED,
+            'published_at' => $week->published_at ?? $weekStart->subDays(2)->setTime(16, 0),
+        ])->save();
+
+        $eveningStart = $weekStart->addDays(3)->setTime(17, 0);
+        Shift::query()->firstOrCreate(
+            [
+                'site_id' => $mainShelterSite->id,
+                'role' => 'Evening feed',
+                'starts_at' => $eveningStart,
+            ],
+            [
+                'rota_week_id' => $week->id,
+                'user_id' => null,
+                'ends_at' => $eveningStart->addHours(4),
+            ],
+        );
     }
 
     private function seedPlacements(): void
@@ -399,7 +610,7 @@ class DemoSeeder extends Seeder
 
         $checklist = ChecklistTemplate::query()->updateOrCreate(
             ['site_id' => $reptiles->id, 'name' => 'Reptile house checks (demo)'],
-            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30°C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
+            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30 degrees C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
         );
 
         $pool = $this->people->filter(fn (User $u) => $u->team === 'Animal care')->values()

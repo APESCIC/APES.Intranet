@@ -47,6 +47,7 @@ data. Dates are set relative to today, so "upcoming" events stay upcoming.
 | --- | --- |
 | People | 50 people, `person01@example.test` to `person50@example.test`: 17 staff, 17 volunteers and 16 students, with job titles, teams, skills, phone numbers and emergency contacts |
 | Permission roles | `person01` admin, `person04` management, `person07` HR, `person10` legal, and `person13`, `person16` and `person19` supervisors (all staff) |
+| Organisation units | Fictional rescue tree: Animal Care → Small Mammals → Rabbit and Guinea Pig Care, and Reptiles and Amphibians → Reptile Husbandry, plus Main Shelter and Small Mammal Room. People alternate between the two teams as primary membership |
 | Organisation chart | `person01` at the top, staff managing staff in fours, and every volunteer and student reporting to a member of staff |
 | QA accounts | 12 accounts for the QA role switcher (see below) |
 | Placements | One placement for each of the 16 students, at made-up providers, each with a supervisor |
@@ -57,7 +58,7 @@ data. Dates are set relative to today, so "upcoming" events stay upcoming.
 | Policies | 8 policy documents (one overdue for review) with 100 reads |
 | Microsoft 365 links | The 8 deploy-safe links |
 | Operations sites | Reptile house (demo), team Animal care, and Visitor centre (demo), team Office |
-| Rota | Morning feed and Afternoon clean templates for every day, this week's rota published and next week's in draft (28 shifts, every fifth open), 3 holidays next week and 1 claim waiting for approval |
+| Rota (module) | Morning feed and Afternoon clean templates for every day at Reptile house (demo); this week's rota published and next week's in draft (28 shifts, every fifth open); Main Shelter roster with demo members (one removed with never auto-add again); 3 holidays next week and 1 claim waiting for approval. Open `/rota/calendar` as `qa-supervisor` |
 | Clock and timesheets | Clock records for this week's finished shifts and last week's volunteer work; last week's volunteer timesheets, most approved and locked, some waiting for approval |
 | Tasks | 5 tasks for a person or the Animal care team: one overdue, one weekly, one monthly and one done |
 | Forms | Incident report (to HR, with photo and signature fields) and Maintenance request (to `person04`, with one submission) |

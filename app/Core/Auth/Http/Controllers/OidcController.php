@@ -8,6 +8,8 @@ use App\Core\Auth\Exceptions\IdentityProviderUnavailable;
 use App\Core\Auth\FreshSignIn;
 use App\Core\Auth\GroupRoleMapper;
 use App\Core\Auth\OidcConfig;
+use App\Core\Organisation\AssignDefaultOrganisationMembership;
+use App\Core\Organisation\OrganisationMemberships;
 use App\Core\Qa\QaLogin;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +18,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Modules\Rota\AssignDefaultRosterMembership;
 
 class OidcController
 {
@@ -116,6 +119,7 @@ class OidcController
                         'is_active' => false,
                         'deactivated_at' => now(),
                     ])->save();
+                    app(OrganisationMemberships::class)->endAllOpenFor($user);
                     $this->audit->record('people.member_deactivated', $user, ['source' => 'cloudron_sign_in']);
                 }
             }
@@ -141,6 +145,9 @@ class OidcController
         $before = $user->getRoleNames()->all();
         $user->syncRoles($roles);
         $this->audit->recordRoleChange($user, $before, $roles, 'cloudron');
+
+        app(AssignDefaultOrganisationMembership::class)->handle($user);
+        app(AssignDefaultRosterMembership::class)->handle($user);
 
         $fresh = new FreshSignIn($request->session());
         $requestedAt = $fresh->pullRequestedAt();

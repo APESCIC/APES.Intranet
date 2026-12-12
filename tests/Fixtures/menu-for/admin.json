@@ -31,9 +31,8 @@
     },
     {
         "key": "operations",
-        "heading": "Work and rota",
+        "heading": "Work",
         "items": [
-            "rota",
             "clock",
             "team-clock",
             "timesheets",
@@ -111,11 +110,17 @@
         ]
     },
     {
+        "key": "rota",
+        "heading": "Rota",
+        "items": [
+            "rota-home"
+        ]
+    },
+    {
         "key": "manage",
         "heading": "Manage",
         "items": [
             "m365-links",
-            "operations-sites",
             "operations-forms",
             "helpdesk-topics"
         ]

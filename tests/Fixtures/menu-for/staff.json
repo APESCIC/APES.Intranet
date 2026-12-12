@@ -28,9 +28,8 @@
     },
     {
         "key": "operations",
-        "heading": "Work and rota",
+        "heading": "Work",
         "items": [
-            "rota",
             "clock",
             "timesheets",
             "tasks",
@@ -79,6 +78,13 @@
             "hr-training",
             "hr-recognition",
             "hr-appraisals"
+        ]
+    },
+    {
+        "key": "rota",
+        "heading": "Rota",
+        "items": [
+            "rota-home"
         ]
     }
 ]

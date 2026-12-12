@@ -8,6 +8,7 @@ use Database\Seeders\HelpdeskPermissionsSeeder;
 use Database\Seeders\Microsoft365PermissionsSeeder;
 use Database\Seeders\OperationsPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\RotaPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Operations\Models\ClockRecord;
 use Spatie\Permission\PermissionRegistrar;
@@ -19,12 +20,14 @@ beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->seed(HelpdeskPermissionsSeeder::class);
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(RotaPermissionsSeeder::class);
     $this->seed(Microsoft365PermissionsSeeder::class);
 });
 
 it('shows the first set of admin analytics cards for a full admin', function () {
     Helpdesk::seed();
     $this->seed(OperationsPermissionsSeeder::class);
+    $this->seed(RotaPermissionsSeeder::class);
     $admin = User::factory()->create();
     $admin->assignRole(RoleName::Admin->value);
     app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -53,7 +56,7 @@ it('shows the first set of admin analytics cards for a full admin', function () 
         ->toContain('data-admin-card="helpdesk-admin-by-status"')
         ->toContain('data-admin-card="helpdesk-admin-past-sla"')
         ->toContain('data-admin-card="operations-admin-clocked-in"')
-        ->toContain('data-admin-card="operations-admin-rota-cover"')
+        ->toContain('data-admin-card="rota-admin-cover"')
         ->toContain('sg-admin-dashboard-chart')
         ->toContain('1 person is clocked in');
 });

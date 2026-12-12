@@ -4,6 +4,8 @@ namespace Modules\Operations\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Rota\Models\Shift;
+use Modules\Rota\Models\ShiftTemplate;
 
 class ChecklistTemplate extends Model
 {
