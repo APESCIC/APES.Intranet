@@ -110,6 +110,10 @@ Do not change any of them without her approval. Terms are explained in the
   Actions (`deploy-cloudron.yml`). Local `deploy.ps1` is retired. The release
   stamps `VERSION` with the full tag `vX.Y.Z` at build time; that file is not
   committed.
+- Decided 1 December 2026 (#617): merge, release and deploy approval is only the
+  ship-gate answer in chat. GitHub Environment required reviewers stay off,
+  and this repository does not use rulesets as a merge or deploy approval
+  gate. Agents must not re-add those GitHub gates unless Bambie asks again.
 
 ## Local development
 

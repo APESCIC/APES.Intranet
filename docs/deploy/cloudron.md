@@ -208,6 +208,11 @@ gh workflow run deploy-cloudron.yml -f tag=vX.Y.Z
 gh run watch --exit-status
 ```
 
+The GitHub Environment `cloudron-deploy` holds the Cloudron secrets and
+restricts deployments to `main`. It must **not** use required reviewers: the
+only approval is the ship-gate answer in chat. Do not wait for a GitHub UI
+“Approve deployment” click.
+
 The workflow (`.github/workflows/deploy-cloudron.yml`):
 
 1. Refuses unless the tag is on `main`, has a published GitHub Release, and
@@ -224,7 +229,10 @@ The workflow (`.github/workflows/deploy-cloudron.yml`):
    restarts, and fails the job.
 
 Evidence is the Actions run URL plus `/healthz` showing the new version and
-revision. Paste both on the version's Epic.
+revision, then a Herd ↔ live match: sync `main` to the tag and run
+`scripts\preview.ps1 -RequireLiveMatch -ExpectedVersion vX.Y.Z` so Herd's
+`local.git_revision` equals live `revision` (Herd's top-level `version` stays
+`dev`). Paste all three on the version's Epic.
 
 `activate-release.sh` may print a PHP warning that JIT is disabled. It is
 harmless. A rollback does not undo migrations; if a migration broke the data,
@@ -330,9 +338,12 @@ Sign-in detail: [cloudron-sign-in.md](../cloudron-sign-in.md). Directory sync:
 ### After deploy
 
 1. Check `/healthz` shows the new tag (`version` and `revision`).
-2. Smoke sign-in: an `intranet.admin` member, a staff member, and a Cloudron
+2. Sync Herd to that tag (`git switch main`, `repo-sync`) and run
+   `scripts\preview.ps1 -RequireLiveMatch -ExpectedVersion vX.Y.Z` so Herd
+   matches live on revision.
+3. Smoke sign-in: an `intranet.admin` member, a staff member, and a Cloudron
    user in none of the eight groups (expect "No intranet access").
-3. Open **Admin > System status**: directory source should read `cloudron`,
+4. Open **Admin > System status**: directory source should read `cloudron`,
    OIDC client (groups claim) and Cloudron API checks should be `ok`, with the
    API token shown only as `•••••• (set)`. There is no LDAP row.
 

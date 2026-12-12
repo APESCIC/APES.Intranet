@@ -27,7 +27,7 @@ The private intranet for APES CIC staff, volunteers and students: updates, the d
 | Clone | `C:\Users\BambieMurphy\Documents\GitHub\APES.Intranet` |
 | Herd site | `apes-intranet` (linked; PHP 8.4 isolated) |
 | Preview URL | `https://apes-intranet.test` (Herd secure; `http://` redirects) |
-| Preview command | `scripts\preview.ps1` (live preview gate: syncs code, runs pending migrations locally, idempotent `LegalPagesSeeder` only, `/healthz`, Vite), then `npm run dev` / Vite |
+| Preview command | `scripts\preview.ps1` (live preview gate: syncs code, runs pending migrations locally, idempotent `LegalPagesSeeder` only, `/healthz`, Vite); after deploy use `-RequireLiveMatch -ExpectedVersion vX.Y.Z`, then `npm run dev` / Vite |
 | HMR port | 5174 (Vite) |
 | Env file | `.env.example` (key names only, never values) |
 | Database | MySQL `apes_intranet_local` (Herd MySQL 8.4 on 127.0.0.1:3306, `root`, empty password) |
@@ -108,9 +108,10 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 | Domain | <https://intranet.apes.org.uk> |
 | Deploy command | `gh workflow run deploy-cloudron.yml -f tag=vX.Y.Z` then `gh run watch` |
 | Deploys | The published release tag only, via GitHub Actions (never a branch, never local `deploy.ps1`). Merge and release do not auto-deploy |
+| Ship approval | Ship-gate AskQuestion in chat only. No GitHub Environment required reviewers; no repository rulesets as merge/deploy approval gates (#617) |
 | Auto-deploy couplings | None |
 | Health URL | <https://intranet.apes.org.uk/healthz> |
-| Version field | JSON `version` (tag) and `revision` (first 12 chars of the tag commit) |
+| Version field | JSON `version` (tag) and `revision` (first 12 chars of the tag commit). Deploy evidence also requires Herd `local.git_revision` to match live `revision` via `preview.ps1 -RequireLiveMatch -ExpectedVersion vX.Y.Z` (Herd top-level `version` stays `dev`) |
 | Secrets live in | APES Vault; Cloudron `shared/.env` (never commit values) |
 
 ## Rules you must follow
@@ -128,6 +129,7 @@ Development is tracked only in GitHub issues, sub-issues and `vMAJOR.MINOR.PATCH
 
 ## Decisions and gotchas
 
+- 2026-12-01 (#617): Chat ship-gate is the only merge/release/deploy approval. Do not re-add GitHub Environment required reviewers or repository rulesets for that gate unless Bambie asks.
 - 2026-11-22: Admin dashboard shared default is gated by `INTRANET_DIRECTOR_EMAIL` → `config('intranet.director_email')` (email match, not a Spatie role). Name only in `.env.example`; value in APES Vault / Cloudron env.
 - 2026-11-14: Laravel Herd Pro is the only local set-up (Bambie, #282), replacing Laragon (#213, #344).
 - Herd's global `php` may be newer than 8.4: always use `herd-env.ps1` / `herd php`.

@@ -37,7 +37,7 @@ Plain-English meanings of the terms used in this repository's docs.
 | Semantic versioning (semver) | Version numbers in the form MAJOR.MINOR.PATCH: MAJOR for breaking changes, MINOR for new features, PATCH for fixes. |
 | Next version | The open milestone with the lowest version above the latest tag. `composer milestone:next` prints it. |
 | Release note | The JSON file in `changelog/releases/` that people read in the intranet's change log. |
-| Ship gate | The question with options a to e that Bambie answers before any merge into `main`, release or deploy. |
+| Ship gate | The question with options a to e that Bambie answers before any merge into `main`, release or deploy. It is the only human approval for those steps: this repo does not use GitHub PR/deploy approval clicks or rulesets for that gate. |
 | Deploy | Putting a release live on Cloudron. |
 | Hotfix | An urgent fix shipped outside the normal version, only with Bambie's written approval on the issue. |
 | Rollback | Going back to the previous release when a deploy fails. The Cloudron Actions workflow does it automatically. |

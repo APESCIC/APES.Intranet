@@ -3,6 +3,7 @@
     "herdSite": "apes-intranet",
     "hostname": "apes-intranet.test",
     "appUrl": "https://apes-intranet.test",
+    "liveUrl": "https://intranet.apes.org.uk",
     "documentRoot": "public",
     "webServer": "nginx",
     "php": "8.4",

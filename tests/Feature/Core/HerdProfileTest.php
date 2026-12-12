@@ -43,6 +43,14 @@ it('names the Herd site after the hostname', function () {
         ->and($profile['appUrl'])->toBe('https://'.$profile['hostname']);
 });
 
+it('points liveUrl at the Cloudron intranet', function () {
+    $profile = herdProfile();
+
+    expect($profile['liveUrl'])->toBe('https://intranet.apes.org.uk')
+        ->and(file_get_contents(base_path('docs/herd/profile.md')))->toContain($profile['liveUrl'])
+        ->and(file_get_contents(base_path('docs/herd/profile.md')))->toContain('RequireLiveMatch');
+});
+
 it('documents that the local site is secured for HTTPS', function () {
     $doc = file_get_contents(base_path('docs/herd/profile.md'));
 
