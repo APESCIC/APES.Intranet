@@ -124,6 +124,12 @@
                 >{{ $layoutLabel }}</a>
             @endforeach
         </div>
+
+        @if (($week ?? null) && ! ($context->view === RotaCalendarContext::VIEW_WEEK))
+            <div class="mb-4 flex flex-wrap items-center gap-2" data-rota-week-quick-actions>
+                @include('rota::rota.partials.rota-archive-controls', ['week' => $week, 'archivedWeek' => null])
+            </div>
+        @endif
     @endif
 
     <div

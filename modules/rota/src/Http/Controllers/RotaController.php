@@ -152,12 +152,22 @@ class RotaController
         $filter = new RotaOrganisationFilter($context);
         $navigation = RotaCalendarNavigation::for($context);
         $canEdit = TeamAccess::canManageSite($user, $site, RotaPermissions::MANAGE);
+        $canArchiveSite = $canEdit && $user->can(RotaPermissions::MANAGE_ALL);
 
         $weekStart = $context->weekStart();
         $week = RotaWeek::query()
             ->where('site_id', $site->getKey())
             ->whereDate('week_start', $weekStart->toDateString())
             ->first();
+
+        $archivedWeek = null;
+        if ($week === null && $canEdit) {
+            $archivedWeek = RotaWeek::withArchived()
+                ->where('site_id', $site->getKey())
+                ->whereDate('week_start', $weekStart->toDateString())
+                ->whereNotNull('archived_at')
+                ->first();
+        }
 
         $weekPayload = null;
         if ($week !== null) {
@@ -206,7 +216,10 @@ class RotaController
             'context' => $context,
             'navigation' => $navigation,
             'canEdit' => $canEdit,
+            'canArchiveSite' => $canArchiveSite,
             'canManageRota' => $user->can(RotaPermissions::MANAGE),
+            'archivedWeek' => $archivedWeek,
+            'week' => $week,
             'orgOptions' => $canEdit ? RotaCalendarOrganisationOptions::all() : [],
             'weekPayload' => $weekPayload,
             'month' => $month,

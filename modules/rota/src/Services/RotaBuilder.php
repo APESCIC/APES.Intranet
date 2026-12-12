@@ -7,10 +7,10 @@ use App\Core\Hr\Contracts\ApprovedLeaveLookup;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Modules\Operations\Models\Site;
 use Modules\Rota\Models\RotaWeek;
 use Modules\Rota\Models\Shift;
 use Modules\Rota\Models\ShiftTemplate;
-use Modules\Operations\Models\Site;
 use RuntimeException;
 
 final class RotaBuilder
@@ -27,7 +27,7 @@ final class RotaBuilder
     {
         $weekStart = $anyDayInWeek->startOfWeek(CarbonImmutable::MONDAY)->startOfDay();
 
-        if (RotaWeek::query()->where('site_id', $site->id)->whereDate('week_start', $weekStart)->exists()) {
+        if (RotaWeek::query()->where('site_id', $site->id)->whereDate('week_start', $weekStart->toDateString())->exists()) {
             throw new RuntimeException('A rota for this site and week already exists.');
         }
 

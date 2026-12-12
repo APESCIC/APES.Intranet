@@ -74,6 +74,7 @@ return [
         ],
         'rota' => [
             'working_time_years' => max(1, (int) (env('ROTA_RETENTION_WORKING_TIME_YEARS') ?: 2)),
+            'restore_days' => max(1, (int) (env('ROTA_RESTORE_DAYS') ?: 14)),
         ],
     ],
 

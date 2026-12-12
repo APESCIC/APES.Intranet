@@ -4,6 +4,7 @@ use App\Core\Access\AccessMatrix;
 use Illuminate\Support\Facades\Route;
 use Modules\Rota\Http\Controllers\AvailabilityController;
 use Modules\Rota\Http\Controllers\RosterController;
+use Modules\Rota\Http\Controllers\RotaArchiveController;
 use Modules\Rota\Http\Controllers\RotaController;
 use Modules\Rota\Http\Controllers\ShiftRequestController;
 use Modules\Rota\Http\Controllers\ShiftTemplateController;
@@ -19,6 +20,10 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::post('/weeks/{week}/copy', [RotaController::class, 'copyWeek'])->name('weeks.copy');
         Route::post('/weeks/{week}/copy-day', [RotaController::class, 'copyDay'])->name('weeks.copy-day');
         Route::post('/weeks/{week}/publish', [RotaController::class, 'publish'])->name('weeks.publish');
+        Route::post('/weeks/{week}/archive', [RotaArchiveController::class, 'archiveWeek'])->name('weeks.archive');
+        Route::post('/weeks/archive-range', [RotaArchiveController::class, 'archiveRange'])->name('weeks.archive-range');
+        Route::post('/weeks/archive-site', [RotaArchiveController::class, 'archiveSite'])->name('weeks.archive-site');
+        Route::post('/weeks/{week}/restore', [RotaArchiveController::class, 'restoreWeek'])->whereNumber('week')->name('weeks.restore');
         Route::patch('/shifts/{shift}', [RotaController::class, 'updateShift'])->name('shifts.update');
         Route::delete('/shifts/{shift}', [RotaController::class, 'destroyShift'])->name('shifts.destroy');
 

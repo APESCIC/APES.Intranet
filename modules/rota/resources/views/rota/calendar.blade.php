@@ -25,7 +25,11 @@
         </div>
     @endif
 
-    @include('rota::rota.partials.calendar-chrome')
+    @include('rota::rota.partials.calendar-chrome', [
+        'week' => $week,
+        'canEdit' => $canEdit,
+        'canArchiveSite' => $canArchiveSite ?? false,
+    ])
 
     @if ($context->view === RotaCalendarContext::VIEW_MONTH && $month)
         @include('rota::rota.partials.calendar-month')
@@ -40,6 +44,21 @@
             'pendingClaimShiftIds' => $pendingClaimShiftIds,
         ])
     @elseif ($week === null)
-        <p class="sg-card p-6 text-sg-muted">No rota week exists for this period yet.</p>
+        <section class="sg-card mb-6 p-6 space-y-4" data-rota-missing-week>
+            <p class="text-sg-muted">No rota week exists for this period yet.</p>
+            @include('rota::rota.partials.rota-archive-controls', [
+                'week' => null,
+                'archivedWeek' => $archivedWeek ?? null,
+                'canEdit' => $canEdit,
+            ])
+            @if ($canEdit)
+                <form method="post" action="{{ route('rota.weeks.store') }}" class="flex flex-wrap items-end gap-3">
+                    @csrf
+                    <input type="hidden" name="site_id" value="{{ $site->id }}">
+                    <input type="hidden" name="week_of" value="{{ $context->weekStart()->toDateString() }}">
+                    <button type="submit" class="sg-btn sg-btn-primary sg-btn-sm">Create draft week</button>
+                </form>
+            @endif
+        </section>
     @endif
 </x-layouts.app>

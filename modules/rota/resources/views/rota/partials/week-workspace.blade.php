@@ -27,6 +27,7 @@
                     @csrf
                     <button type="submit" class="sg-btn sg-btn-secondary sg-btn-sm">Copy to next week</button>
                 </form>
+                @include('rota::rota.partials.rota-archive-controls', ['week' => $week, 'archivedWeek' => null])
             </div>
         @endif
         <button type="button" class="sg-btn sg-btn-secondary sg-btn-sm" data-rota-print onclick="window.print()">Print week</button>
