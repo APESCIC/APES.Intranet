@@ -1,0 +1,31 @@
+{
+    "version": "v0.14.1",
+    "released_at": "2026-12-12",
+    "title": "Rota view-cache hotfix",
+    "summary": "Fixes the Cloudron install step for the new Rota module so the v0.14 rota features can go live.",
+    "audiences": [
+        "staff"
+    ],
+    "changes": {
+        "fixed": [
+            "The Rota module no longer blocks Cloudron activate when compiling views."
+        ]
+    },
+    "internal_notes": [
+        "Hotfix #652. Guarantees modules/rota/resources/views/components exists and only registers the Blade anonymous component path when the directory is present. Closes the failed v0.14.0 deploy."
+    ],
+    "module_versions": {
+        "core": "v0.14.1",
+        "agreements": "0.1.0",
+        "communications": "0.1.0",
+        "helpdesk": "0.1.0",
+        "hiring": "0.1.0",
+        "hr": "0.1.0",
+        "learning": "0.1.0",
+        "microsoft-365": "0.1.0",
+        "operations": "0.1.0",
+        "people": "0.1.0",
+        "rota": "0.1.0"
+    },
+    "published": true
+}

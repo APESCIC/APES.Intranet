@@ -27,7 +27,10 @@ class RotaServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'rota');
-        Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'rota');
+        $componentsPath = __DIR__.'/../resources/views/components';
+        if (is_dir($componentsPath)) {
+            Blade::anonymousComponentPath($componentsPath, 'rota');
+        }
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->commands([PruneRetained::class]);
 
