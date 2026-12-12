@@ -58,7 +58,7 @@ it('fills every main list', function () {
     seedDemo();
 
     $counts = demoCounts();
-    expect($counts['User'])->toBe(DemoSeeder::PEOPLE + count(QaLogin::profiles()))
+    expect($counts['User'])->toBe(DemoSeeder::PEOPLE + count(QaLogin::profiles()) + DemoSeeder::ROSTER_DEMO_PEOPLE)
         ->and($counts['UpdatePost'])->toBe(30)
         ->and($counts['Event'])->toBe(12)
         ->and($counts['PolicyDocument'])->toBe(8)
@@ -67,8 +67,8 @@ it('fills every main list', function () {
         ->and($counts['PlacementHour'])->toBe($counts['Placement'] * 6)
         ->and($counts['UpdateComment'])->toBeGreaterThan(40)
         ->and($counts['EventRsvp'])->toBeGreaterThan(100)
-        ->and($counts['RotaWeek'])->toBe(2)
-        ->and($counts['Shift'])->toBe(28)
+        ->and($counts['RotaWeek'])->toBe(3)
+        ->and($counts['Shift'])->toBe(29)
         ->and($counts['Timesheet'])->toBeGreaterThan(0)
         ->and($counts['Task'])->toBe(5)
         ->and($counts['Form'])->toBe(2)

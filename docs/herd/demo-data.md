@@ -58,7 +58,7 @@ data. Dates are set relative to today, so "upcoming" events stay upcoming.
 | Policies | 8 policy documents (one overdue for review) with 100 reads |
 | Microsoft 365 links | The 8 deploy-safe links |
 | Operations sites | Reptile house (demo), team Animal care, and Visitor centre (demo), team Office |
-| Rota | Morning feed and Afternoon clean templates for every day, this week's rota published and next week's in draft (28 shifts, every fifth open), 3 holidays next week and 1 claim waiting for approval |
+| Rota (module) | Morning feed and Afternoon clean templates for every day at Reptile house (demo); this week's rota published and next week's in draft (28 shifts, every fifth open); Main Shelter roster with demo members (one removed with never auto-add again); 3 holidays next week and 1 claim waiting for approval. Open `/rota/calendar` as `qa-supervisor` |
 | Clock and timesheets | Clock records for this week's finished shifts and last week's volunteer work; last week's volunteer timesheets, most approved and locked, some waiting for approval |
 | Tasks | 5 tasks for a person or the Animal care team: one overdue, one weekly, one monthly and one done |
 | Forms | Incident report (to HR, with photo and signature fields) and Maintenance request (to `person04`, with one submission) |

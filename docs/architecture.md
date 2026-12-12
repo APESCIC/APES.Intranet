@@ -35,7 +35,7 @@ modules/<slug>/{routes,resources/views,lang,config,database/migrations}
 ```
 
 Shipped modules today: `people`, `communications`, `microsoft-365`
-(Integration), `operations`, `helpdesk`, `learning` and `hr`. The checklist in
+(Integration), `operations`, `rota`, `helpdesk`, `learning` and `hr`. The checklist in
 [modules/README.md](../modules/README.md) lists every piece a new folder must
 include; `tests/Feature/Core/ModuleConventionTest.php` enforces the required
 parts (manifest with SemVer version, provider registration, routes and menu).

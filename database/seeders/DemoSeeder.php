@@ -62,6 +62,8 @@ class DemoSeeder extends Seeder
 
     public const PEOPLE = 50;
 
+    public const ROSTER_DEMO_PEOPLE = 5;
+
     public const REFUSAL = 'The demo data is fake and only loads when APP_ENV is local.';
 
     private const AUDIT_MARKER = 'APES demo seeder';
@@ -355,11 +357,17 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $weekStart = $this->today->startOfWeek();
-        $week = RotaWeek::query()->firstOrCreate(
-            ['site_id' => $mainShelterSite->id, 'week_start' => $weekStart->toDateString()],
-            ['status' => RotaWeek::STATUS_PUBLISHED, 'published_at' => $weekStart->subDays(2)->setTime(16, 0)],
-        );
+        $weekStart = $this->today->copy()->startOfWeek();
+        $week = RotaWeek::query()
+            ->where('site_id', $mainShelterSite->id)
+            ->whereDate('week_start', $weekStart)
+            ->first()
+            ?? RotaWeek::query()->create([
+                'site_id' => $mainShelterSite->id,
+                'week_start' => $weekStart->toDateString(),
+                'status' => RotaWeek::STATUS_PUBLISHED,
+                'published_at' => $weekStart->copy()->subDays(2)->setTime(16, 0),
+            ]);
         $week->forceFill([
             'status' => RotaWeek::STATUS_PUBLISHED,
             'published_at' => $week->published_at ?? $weekStart->subDays(2)->setTime(16, 0),
@@ -601,7 +609,7 @@ class DemoSeeder extends Seeder
 
         $checklist = ChecklistTemplate::query()->updateOrCreate(
             ['site_id' => $reptiles->id, 'name' => 'Reptile house checks (demo)'],
-            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30°C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
+            ['due_time' => '11:00', 'items' => ['Basking lamps on and working', 'Thermostats between 26 and 30 degrees C', 'Water bowls cleaned and refilled', 'Enclosures locked'], 'active' => true],
         );
 
         $pool = $this->people->filter(fn (User $u) => $u->team === 'Animal care')->values()
